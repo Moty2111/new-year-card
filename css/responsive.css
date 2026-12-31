@@ -36,7 +36,6 @@
       max(clamp(14px, 3vw, 28px), env(safe-area-inset-right, 0px))
       max(18px, env(safe-area-inset-bottom, 0px))
       max(clamp(14px, 3vw, 28px), env(safe-area-inset-left, 0px));
-    perspective: 1800px;
   }
 
   .postcard {
@@ -791,10 +790,6 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
     transition-delay: 0s !important;
-  }
-
-  .postcard {
-    transition: none;
   }
 
   .title__line--accent em,

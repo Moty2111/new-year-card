@@ -5,7 +5,7 @@
  * API: window.Snowfall.{ init, setEnabled, burst, setWind, destroy, isEnabled }
  *   Snowfall.init(canvas, options?)  — инициализация/переинициализация на <canvas>
  *   Snowfall.setEnabled(bool)        — вкл/выкл снег (false: стоп цикла + очистка)
- *   Snowfall.burst(x, y, count=24)   — праздничный всплеск снежинок из точки (CSS px)
+ *   Snowfall.burst(x, y, count=12)   — праздничный всплеск снежинок из точки (CSS px)
  *   Snowfall.setWind(x, y)           — мягкий ветер, x/y в диапазоне -1..1
  *   Snowfall.destroy()               — снять слушатели и остановить цикл
  *   Snowfall.isEnabled()             — текущее состояние
@@ -23,33 +23,34 @@
   // Значения по умолчанию (можно переопределить в init(canvas, options)).
   var DEFAULTS = {
     density: 0.62,                              // относительная плотность снега (облегчено для слабых ПК)
-    maxFlakes: null,                            // потолок частиц (null => авто: 56 desktop / 30 mobile)
+    maxFlakes: null,                            // потолок частиц (null => авто: 32 desktop / 16 mobile)
     colors: ['#ffffff', '#edf8ff', '#fff3d6'],  // белые / голубоватые / тёплые
     respectReducedMotion: false                  // уважать prefers-reduced-motion
   };
 
   // Слои глубины: доля частиц, размер (CSS px), скорость (px/s), прозрачность,
-  // покачивание, вращение, множитель ветра и параметры спрайта.
+  // покачивание, множитель ветра и параметры спрайта. Частицы не вращаются —
+  // так в кадре нет матриц поворота и лишних трансформаций canvas.
   var LAYERS = [
     {
       // Дальний план: мелкие мягкие боке-пятна, почти не реагируют на ветер.
       share: 0.44, rMin: 1.2, rMax: 2.2, speedMin: 16, speedMax: 28,
       alphaMin: 0.42, alphaMax: 0.62, swayMin: 5, swayMax: 14,
-      freqMin: 0.25, freqMax: 0.55, rotSpeed: 0.3, wind: 0.35,
+      freqMin: 0.25, freqMax: 0.55, wind: 0.35,
       type: 'soft', halo: 1.4, spriteSize: 48, blur: 0
     },
     {
       // Средний план: небольшие звёздчатые снежинки (без размытия — легче рендер).
       share: 0.34, rMin: 2.1, rMax: 3.3, speedMin: 32, speedMax: 52,
       alphaMin: 0.62, alphaMax: 0.84, swayMin: 9, swayMax: 22,
-      freqMin: 0.32, freqMax: 0.75, rotSpeed: 0.55, wind: 0.65,
+      freqMin: 0.32, freqMax: 0.75, wind: 0.65,
       type: 'star', halo: 1.6, spriteSize: 64, blur: 0
     },
     {
       // Ближний план: крупные яркие снежинки, полный ветер (без размытия).
       share: 0.22, rMin: 3.4, rMax: 5.6, speedMin: 58, speedMax: 90,
       alphaMin: 0.82, alphaMax: 0.98, swayMin: 14, swayMax: 30,
-      freqMin: 0.4, freqMax: 0.9, rotSpeed: 0.75, wind: 1,
+      freqMin: 0.4, freqMax: 0.9, wind: 1,
       type: 'star', halo: 1.85, spriteSize: 96, blur: 0
     }
   ];
@@ -112,7 +113,7 @@
     canvas.width = size;
     canvas.height = size;
     // halo — запас вокруг видимого радиуса, чтобы ореол не обрезался краем.
-    var sp = { canvas: canvas, halo: layer.halo, rotate: layer.type === 'star' };
+    var sp = { canvas: canvas, halo: layer.halo };
     var g = canvas.getContext('2d');
     if (!g) return sp;
 
@@ -201,9 +202,6 @@
     // Лёгкая адаптация размера/скорости к площади и высоте окна.
     var sizeScale = clamp(Math.sqrt((st.W * st.H) / (1280 * 720)), 0.72, 1.2);
     var speedScale = clamp(st.H / 800, 0.65, 1.35);
-    // Направление вращения случайное; нулевая скорость заменяется на +rotSpeed.
-    var rotSpeed = rand(-L.rotSpeed, L.rotSpeed);
-    if (!rotSpeed) rotSpeed = L.rotSpeed;
     return {
       layer: li,
       x: rand(-24, st.W + 24),                    // запас за краями, чтобы снежинки влетали плавно
@@ -215,8 +213,6 @@
       swayAmp: rand(L.swayMin, L.swayMax),
       swayFreq: rand(L.freqMin, L.freqMax),
       swayPhase: rand(0, TAU),
-      rot: rand(0, TAU),
-      rotSpeed: rotSpeed,
       wind: L.wind
     };
   }
@@ -226,9 +222,9 @@
     var mobile = st.W < 768;
     var max = st.opts.maxFlakes != null
       ? clamp(st.opts.maxFlakes, 1, 400)
-      : (mobile ? 30 : 56);
-    // Базовое количество при density по умолчанию (0.62): 26 (mobile) / 50 (desktop).
-    var base = mobile ? 26 : 50;
+      : (mobile ? 16 : 32);
+    // Базовое количество при density по умолчанию (0.62): 16 (mobile) / 32 (desktop).
+    var base = mobile ? 16 : 32;
     var n = Math.round(base * st.opts.density / DEFAULTS.density);
     return clamp(n, 1, max);
   }
@@ -243,15 +239,15 @@
 
   /* ---------- Размеры и DPR ---------- */
 
-  // Измеряет canvas, выставляет буфер с учётом DPR (не выше 1.25 — экономия
+  // Измеряет canvas, выставляет буфер в CSS-пикселях (DPR не выше 1 — экономия
   // производительности на слабом рендере), переносит снежинки при изменении
   // размера и синхронизирует их количество.
   function measure(st) {
     var canvas = st.canvas;
     var W = canvas.clientWidth || window.innerWidth || 1;
     var H = canvas.clientHeight || window.innerHeight || 1;
-    // Ограничение DPR: буфер меньше в разы, снег всё равно мягкий и лёгкий.
-    var dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+    // Ограничение DPR: буфер в 1× (CSS-пиксели), снег всё равно мягкий и лёгкий.
+    var dpr = Math.min(window.devicePixelRatio || 1, 1);
     if (!(dpr > 0)) dpr = 1;
 
     var bw = Math.max(1, Math.round(W * dpr));
@@ -286,7 +282,7 @@
       if (S !== st) return; // состояние уже переинициализировано/уничтожено
       var W = st.canvas.clientWidth || window.innerWidth || 1;
       var H = st.canvas.clientHeight || window.innerHeight || 1;
-      var dpr = Math.min(window.devicePixelRatio || 1, 1.25) || 1;
+      var dpr = Math.min(window.devicePixelRatio || 1, 1) || 1;
       if (W === st.W && H === st.H && dpr === st.dpr) return; // размер не изменился — не трогаем canvas
       measure(st);
     }, 120);
@@ -318,9 +314,6 @@
         var swayV = Math.cos(f.swayPhase) * f.swayAmp * f.swayFreq;
         f.x += (swayV + windX * f.wind) * dt;
         f.y += (f.v + windY * f.wind) * dt;
-        f.rot += f.rotSpeed * dt;
-        if (f.rot > TAU) f.rot -= TAU;
-        else if (f.rot < 0) f.rot += TAU;
 
         // Запас m — радиус снежинки плюс 6 px, чтобы переносить за экран целиком.
         var m = f.r * 2 + 6;
@@ -345,19 +338,16 @@
       p.vy = p.vy * drag + p.gravity * dt;
       p.x += p.vx * dt;
       p.y += p.vy * dt;
-      p.rot += p.rotSpeed * dt;
     }
   }
 
   // Рисует фоновые снежинки по слоям.
   function drawFlakes(st) {
-    var ctx = st.ctx, dpr = st.dpr, W = st.W, H = st.H;
-    // По слоям: дальний — без вращения (одна трансформация на слой),
-    // средний/ближний — с поворотом спрайта.
+    var ctx = st.ctx, W = st.W, H = st.H;
+    // Одна базовая трансформация на весь кадр: частицы не вращаются,
+    // поэтому каждая рисуется простым drawImage без setTransform/поворотов.
     for (var li = 0; li < LAYERS.length; li++) {
       var row = st.sprites[li];
-      var rotMode = LAYERS[li].type === 'star';
-      if (!rotMode) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       for (var i = 0; i < st.flakes.length; i++) {
         var f = st.flakes[i];
         if (f.layer !== li) continue;
@@ -366,18 +356,9 @@
         var sp = row[f.ci] || row[0];
         var half = f.r * sp.halo;
         ctx.globalAlpha = f.a;
-        if (rotMode) {
-          // Матрица поворота сразу в пикселях буфера (dpr) с переносом в (f.x, f.y).
-          var c = Math.cos(f.rot) * dpr, s = Math.sin(f.rot) * dpr;
-          ctx.setTransform(c, s, -s, c, f.x * dpr, f.y * dpr);
-          ctx.drawImage(sp.canvas, -half, -half, half * 2, half * 2);
-        } else {
-          ctx.drawImage(sp.canvas, f.x - half, f.y - half, half * 2, half * 2);
-        }
+        ctx.drawImage(sp.canvas, f.x - half, f.y - half, half * 2, half * 2);
       }
     }
-    // Возвращаем базовую трансформацию и прозрачность.
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.globalAlpha = 1;
   }
 
@@ -386,7 +367,7 @@
   function drawBursts(st) {
     var arr = st.bursts;
     if (!arr.length) return;
-    var ctx = st.ctx, dpr = st.dpr;
+    var ctx = st.ctx;
     var row = st.sprites[st.sprites.length - 1]; // ближние звёздные спрайты
     for (var i = 0; i < arr.length; i++) {
       var p = arr[i];
@@ -394,12 +375,9 @@
       var sp = row[p.ci % row.length];
       var r = p.r * (0.55 + 0.45 * t);          // плавное уменьшение радиуса
       var half = r * sp.halo;
-      var c = Math.cos(p.rot) * dpr, s = Math.sin(p.rot) * dpr;
       ctx.globalAlpha = p.alpha * Math.pow(t, 1.4); // нелинейное затухание прозрачности
-      ctx.setTransform(c, s, -s, c, p.x * dpr, p.y * dpr);
-      ctx.drawImage(sp.canvas, -half, -half, half * 2, half * 2);
+      ctx.drawImage(sp.canvas, p.x - half, p.y - half, half * 2, half * 2);
     }
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.globalAlpha = 1;
   }
 
@@ -431,9 +409,9 @@
       st.lastPaint = 0;
       return;
     }
-    // Ограничение ~30 кадрами в секунду: на слабом рендере снег остаётся
-    // плавным, но не отнимает каждый кадр у остальной страницы.
-    if (st.lastPaint && now - st.lastPaint < 30) {
+    // Ограничение ~20 кадрами в секунду (шаг 50 мс): на слабом рендере снег
+    // остаётся плавным, но не отнимает каждый кадр у остальной страницы.
+    if (st.lastPaint && now - st.lastPaint < 50) {
       st.raf = requestAnimationFrame(tick);
       return;
     }
@@ -442,7 +420,7 @@
     var dt = st.lastTime == null ? 0 : (now - st.lastTime) / 1000;
     st.lastTime = now;
     if (!(dt > 0)) dt = 0;
-    if (dt > 0.05) dt = 0.05; // кламп: после паузы/скрытия вкладки нет скачка
+    if (dt > 0.1) dt = 0.1; // кламп: после паузы/скрытия вкладки нет скачка (при 20 fps dt ≈ 0.05)
 
     step(st, dt);
     render(st);
@@ -581,14 +559,14 @@
   }
 
   // Праздничный всплеск из точки (x, y) в CSS-пикселях:
-  // count частиц (по умолчанию 24, максимум 200) разлетаются веером
+  // count частиц (по умолчанию 12, максимум 200) разлетаются веером
   // с лёгким подбросом вверх, трением и гравитацией.
   function burst(x, y, count) {
     var st = S;
     if (!st) return;
     if (st.reduced) return; // уважаем reduced-motion: без анимации
     if (!isNum(x) || !isNum(y)) return;
-    var n = count === undefined || count === null ? 24 : clamp(Math.floor(Number(count) || 0), 0, 200);
+    var n = count === undefined || count === null ? 12 : clamp(Math.floor(Number(count) || 0), 0, 200);
     if (!n) return;
 
     var colors = st.sprites[st.sprites.length - 1].length;
@@ -606,14 +584,12 @@
         life: life,
         maxLife: life,
         r: rand(2.2, 4.4),
-        rot: rand(0, TAU),
-        rotSpeed: rand(-4, 4),
         ci: (Math.random() * colors) | 0,
         alpha: rand(0.75, 1)
       });
     }
-    // Потолок в 320 частиц: при частых кликах старые удаляются первыми.
-    if (st.bursts.length > 320) st.bursts.splice(0, st.bursts.length - 320);
+    // Потолок в 120 частиц: при частых кликах старые удаляются первыми.
+    if (st.bursts.length > 120) st.bursts.splice(0, st.bursts.length - 120);
 
     // Если основной снег выключен — цикл всё равно временно стартует ради всплеска.
     if (!st.running && st.visible && !st.reduced) startLoop(st);

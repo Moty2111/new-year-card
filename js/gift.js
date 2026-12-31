@@ -99,8 +99,7 @@
       s.style.top = cy + 'px';
       s.style.setProperty('--dx', dx.toFixed(1) + 'px');
       s.style.setProperty('--dy', dy.toFixed(1) + 'px');
-      s.style.setProperty('--rot', (Math.random() * 520 - 260).toFixed(0) + 'deg');
-      s.style.setProperty('--dur', (0.85 + Math.random() * 0.75).toFixed(2) + 's');
+      s.style.setProperty('--dur', (0.55 + Math.random() * 0.45).toFixed(2) + 's');
       s.style.setProperty('--sz', (6 + Math.random() * 9).toFixed(1) + 'px');
       s.style.setProperty('--clr', COLORS[i % COLORS.length]);
 
@@ -118,15 +117,15 @@
     const cy = r.top + r.height * 0.38;
 
     if (first) {
-      // Центральный всплеск + два боковых симметричных + 18 искр.
-      snowBurst(cx, cy, 40);
-      snowBurst(r.left + r.width * 0.22, r.top + r.height * 0.5, 12);
-      snowBurst(r.left + r.width * 0.78, r.top + r.height * 0.5, 12);
-      spawnSparks(18);
+      // Центральный всплеск + два боковых симметричных + 8 искр (облегчено).
+      snowBurst(cx, cy, 14);
+      snowBurst(r.left + r.width * 0.22, r.top + r.height * 0.5, 6);
+      snowBurst(r.left + r.width * 0.78, r.top + r.height * 0.5, 6);
+      spawnSparks(8);
     } else {
       // Повторное открытие — компактнее, чтобы не перегружать экран.
-      snowBurst(cx, cy, 18);
-      spawnSparks(8);
+      snowBurst(cx, cy, 6);
+      spawnSparks(4);
     }
   }
 
@@ -168,9 +167,9 @@
   /* ---------- Открытие подарка ---------- */
 
   // Клик по #big-gift-btn:
-  // 1) первый раз — тряска (620 мс), затем крышка «взлетает» (класс is-open,
-  //    карточка is-revealed), салют и через 520 мс открывается диалог;
-  // 2) повторно — пульсация, компактный всплеск и диалог через 220 мс.
+  // 1) первый раз — тряска (400 мс), затем крышка «взлетает» (класс is-open,
+  //    карточка is-revealed), салют и через 320 мс открывается диалог;
+  // 2) повторно — пульсация, компактный всплеск и диалог через 160 мс.
   if (btn) {
     btn.addEventListener('click', () => {
       if (busy) return;
@@ -182,7 +181,7 @@
         void btn.offsetWidth;
         btn.classList.add('is-shaking');
 
-        // 620 мс — длительность тряски до «взлёта» крышки.
+        // 400 мс — длительность тряски до «взлёта» крышки.
         window.setTimeout(() => {
           btn.classList.remove('is-shaking');
           btn.classList.add('is-open');
@@ -196,8 +195,8 @@
           openTimer = window.setTimeout(() => {
             busy = false;
             openDialog();
-          }, 520);
-        }, 620);
+          }, 320);
+        }, 400);
       } else {
         busy = true;
         // Перезапуск анимации пульсации кнопки.
@@ -206,12 +205,12 @@
         btn.classList.add('is-pulse');
         burstAroundGift(false);
 
-        // 220 мс — успевает пройти короткая пульсация перед показом диалога.
+        // 160 мс — успевает пройти короткая пульсация перед показом диалога.
         window.clearTimeout(openTimer);
         openTimer = window.setTimeout(() => {
           busy = false;
           openDialog();
-        }, 220);
+        }, 160);
       }
     });
   }

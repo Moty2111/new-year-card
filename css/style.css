@@ -12,7 +12,6 @@
      -2  .bg (фон)
       1  .scene, .scene__layer
       2  .greeting, .scene__badge, .scene__side-note, .scene__border
-      3  блик .scene__frame::before
       6  внутренняя рамка .postcard__inner::before
       7  зерно .postcard__inner::after
      12  .cover (обложка, cover.css)
@@ -483,7 +482,7 @@ canvas {
   border-radius: 999px;
   background: rgba(99, 230, 200, 0.2);
   box-shadow: inset 0 0 0 1px rgba(99, 230, 200, 0.32);
-  transition: background-color 0.3s ease, box-shadow 0.3s ease;
+  transition: background-color 0.3s ease;
 }
 
 .switch::after {
@@ -496,7 +495,7 @@ canvas {
   border-radius: 50%;
   background: var(--mint);
   box-shadow: 0 0 10px rgba(99, 230, 200, 0.6);
-  transition: transform 0.35s var(--ease-out), background-color 0.3s ease, box-shadow 0.3s ease;
+  transition: transform 0.35s var(--ease-out), background-color 0.3s ease;
 }
 
 .snow-toggle:hover .switch {
@@ -524,7 +523,7 @@ canvas {
 }
 
 /* ---------- Сцена и открытка ---------- */
-/* .stage — центрирующая колонка под панелью; perspective задаёт глубину 3D-наклона */
+/* .stage — центрирующая колонка под панелью (без perspective: 3D-наклон убран) */
 .stage {
   position: relative;
   z-index: 10;
@@ -535,20 +534,16 @@ canvas {
   justify-content: center;
   gap: 14px;
   padding: 8px clamp(16px, 4vw, 44px) 20px;
-  perspective: 2400px; /* чем больше значение, тем деликатнее наклон карточки */
 }
 
-/* Карточка: наклоняется за курсором через --rx/--ry (их пишет js/main.js) */
+/* Карточка статична: 3D-наклон убран, чтобы не перерисовывать большую сцену
+   и градиенты при каждом движении курсора */
 .postcard {
   --card-h: clamp(640px, calc(100svh - 132px), 840px); /* высота = экран минус панель и подсказка, но в пределах 640–840px */
   position: relative;
   width: min(100%, 1300px);
   height: var(--card-h);
   border-radius: var(--radius-card);
-  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-  transform-style: preserve-3d;
-  transition: transform 0.55s var(--ease-out); /* сглаживает рывки, если курсор двигается скачками */
-  will-change: transform;
 }
 
 /* Внутренняя поверхность: двухколоночная сетка «текст 53% / иллюстрация 47%» */
@@ -594,7 +589,6 @@ canvas {
   border-radius: 22px; /* на 8px меньше радиуса карточки — концентрично скруглению */
   box-shadow: inset 0 0 30px -14px rgba(255, 214, 140, 0.22);
   pointer-events: none;
-  transition: border-color 0.9s ease, box-shadow 0.9s ease;
 }
 
 .postcard.is-open .postcard__inner::before {
@@ -697,7 +691,6 @@ canvas {
   width: 9px;
   height: 9px;
   color: var(--gold-400);
-  filter: drop-shadow(0 0 6px rgba(246, 206, 139, 0.55));
   transform-origin: center;
 }
 
@@ -718,7 +711,7 @@ canvas {
 }
 
 .title__line--top {
-  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.16), 0 20px 44px rgba(0, 0, 0, 0.42), 0 0 42px rgba(255, 214, 140, 0.1);
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.16), 0 10px 24px rgba(0, 0, 0, 0.36);
 }
 
 .title__line--accent {
@@ -726,8 +719,9 @@ canvas {
   padding-left: 0.12em; /* курсивному «годом!» нужно чуть больше воздуха слева */
 }
 
-/* Акцентное слово: статичный золотой градиент по буквам, тень — через drop-shadow,
-   потому что text-shadow не виден при прозрачной заливке текста */
+/* Акцентное слово: статичный золотой градиент по буквам.
+   Без filter: drop-shadow — крупный заголовок анимируется при открытии,
+   и фильтр пересчитывался бы каждый кадр. */
 .title__line--accent em {
   display: inline-block;
   padding-right: 0.08em;
@@ -741,7 +735,6 @@ canvas {
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 10px 26px rgba(226, 169, 86, 0.38));
 }
 
 /* Фолбэк для браузеров без background-clip: text — сплошное золото вместо градиента */
@@ -864,7 +857,6 @@ canvas {
   -webkit-tap-highlight-color: transparent;
   transition:
     transform 0.35s var(--ease-out),
-    box-shadow 0.35s var(--ease-out),
     background-color 0.3s ease,
     border-color 0.3s ease,
     color 0.3s ease;
@@ -876,25 +868,11 @@ canvas {
   transition: transform 0.35s var(--ease-out);
 }
 
-/* Основная золотая кнопка: изолированный контекст нужен, чтобы блик ::before с z-index: -1
-   лёг между фоном кнопки и её текстом */
+/* Основная золотая кнопка: статичный градиент и тень, без бегущего блика */
 .btn--primary {
-  isolation: isolate;
-  overflow: hidden;
   background: var(--gold-gradient-btn);
   box-shadow: var(--shadow-btn);
   color: var(--gold-ink);
-}
-
-/* Блик-«зайчик», который проезжает по кнопке при наведении: полоса 110deg внутри */
-.btn--primary::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, 0.55) 45%, transparent 68%);
-  transform: translateX(-130%);
-  transition: transform 0.8s var(--ease-out);
 }
 
 .btn--primary:hover {
@@ -949,24 +927,12 @@ canvas {
 }
 
 /* Вторичные кнопки на открытке («Подарок», «Поделиться») — в том же золотом
-   стиле с бликом, что и основная кнопка «Загадать желание» (требование дизайна) */
+   стиле, что и основная кнопка «Загадать желание» (требование дизайна) */
 .actions .btn--ghost {
-  isolation: isolate;
-  overflow: hidden;
   border-color: transparent;
   background: var(--gold-gradient-btn);
   box-shadow: var(--shadow-btn);
   color: var(--gold-ink);
-}
-
-.actions .btn--ghost::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, 0.55) 45%, transparent 68%);
-  transform: translateX(-130%);
-  transition: transform 0.8s var(--ease-out);
 }
 
 .actions .btn--ghost .icon {
@@ -978,10 +944,6 @@ canvas {
   background: var(--gold-gradient-btn-hover);
   box-shadow: var(--shadow-btn-hover);
   transform: translateY(-2px);
-}
-
-.actions .btn--ghost:hover::before {
-  transform: translateX(130%);
 }
 
 .actions .btn--ghost:hover .icon {
@@ -1035,7 +997,7 @@ canvas {
   padding: 14px 14px 14px 0;
 }
 
-/* Рамка иллюстрации: обрезает слои параллакса, держит тени и 3D-origin для появления */
+/* Рамка иллюстрации: обрезает статичные слои сцены и держит тени */
 .scene__frame {
   position: relative;
   height: 100%;
@@ -1050,36 +1012,13 @@ canvas {
     inset 0 0 0 1px rgba(255, 255, 255, 0.08),
     inset 0 0 60px -24px rgba(2, 10, 18, 0.7);
   isolation: isolate;
-  transform-origin: 52% 58%; /* точка роста при появлении — ближе к ёлке и снеговику, а не к геометрическому центру */
 }
 
-/* Блик по стеклу при открытии: полоса 42% ширины, наклон -14deg, проезжает слева направо */
-.scene__frame::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  z-index: 3;
-  width: 42%;
-  background: linear-gradient(100deg, transparent 0%, rgba(255, 240, 212, 0.22) 50%, transparent 100%);
-  opacity: 0;
-  pointer-events: none;
-  transform: translateX(-140%) skewX(-14deg);
-}
-
-/* Слой параллакса: --mx/--my (от -1 до 1, пишет js) умножаются на --d (глубина в px).
-   inset: -5% даёт запас, чтобы сдвиг слоёв не открывал края рамки */
+/* Слой иллюстрации: статичен и заполняет рамку без запаса под параллакс */
 .scene__layer {
   position: absolute;
-  inset: -5%;
+  inset: 0;
   pointer-events: none;
-  transform: translate3d(
-    calc(var(--mx, 0) * var(--d, 8) * 1px),
-    calc(var(--my, 0) * var(--d, 8) * 1px),
-    0
-  );
-  will-change: transform;
 }
 
 .scene__layer img {
@@ -1218,45 +1157,38 @@ canvas {
 /* До открытия (только при работающем JS) текст скрыт и слегка опущен — чтобы не мигал до старта анимации */
 .js .postcard:not(.is-open) .greeting > :not(.greeting__watermark) {
   opacity: 0;
-  transform: translateY(20px);
+  transform: translateY(12px);
 }
 
-/* После открытия каждый блок поднимается снизу вверх (rise-in, 0.9s, ease-out) */
+/* После открытия каждый блок поднимается снизу вверх (rise-in, 0.45s, ease-out) */
 .postcard.is-open .greeting > :not(.greeting__watermark) {
-  animation: rise-in 0.9s var(--ease-out) both;
+  animation: rise-in 0.45s var(--ease-out) both;
 }
 
-/* Каскад задержек: сцена появляется на 0.32s, обложка уходит к ~1s,
-   а текст догоняет её с шагом ~0.1s, чтобы глаз успевал за композицией */
-.postcard.is-open .eyebrow { animation-delay: 0.46s; }
-.postcard.is-open .title { animation-delay: 0.54s; }
-.postcard.is-open .greeting__lead { animation-delay: 0.68s; }
-.postcard.is-open .countdown-block { animation-delay: 0.78s; }
-.postcard.is-open .actions { animation-delay: 0.9s; }
-.postcard.is-open .signature { animation-delay: 1.02s; }
+/* Каскад коротких задержек: текст догоняет уходящую обложку за ~0.6s */
+.postcard.is-open .eyebrow { animation-delay: 0.12s; }
+.postcard.is-open .title { animation-delay: 0.17s; }
+.postcard.is-open .greeting__lead { animation-delay: 0.24s; }
+.postcard.is-open .countdown-block { animation-delay: 0.3s; }
+.postcard.is-open .actions { animation-delay: 0.36s; }
+.postcard.is-open .signature { animation-delay: 0.42s; }
 
-/* Водяной знак года проявляется медленнее остальных (1.6s) и с задержкой 0.9s */
+/* Водяной знак года проявляется мягко (0.8s) с задержкой 0.45s */
 .js .postcard:not(.is-open) .greeting__watermark {
   opacity: 0;
 }
 
 .postcard.is-open .greeting__watermark {
-  animation: fade-in 1.6s ease 0.9s both;
+  animation: fade-in 0.8s ease 0.45s both;
 }
 
-/* Иллюстрация до открытия скрыта и чуть уменьшена; после — всплывает за 1.35s с задержкой 0.32s */
+/* Иллюстрация до открытия скрыта; после — только плавно проявляется (без scale) */
 .js .postcard:not(.is-open) .scene__frame {
   opacity: 0;
-  transform: scale(0.97) translateY(10px);
 }
 
 .postcard.is-open .scene__frame {
-  animation: scene-in 1.35s var(--ease-out) 0.32s both;
-}
-
-/* Блик по стеклу запускается на 0.85s — в момент, когда обложка уже отходит */
-.postcard.is-open .scene__frame::before {
-  animation: scene-sheen 2.3s var(--ease-out) 0.85s both;
+  animation: scene-in 0.55s ease 0.12s both;
 }
 
 /* ---------- Тост ---------- */
@@ -1334,10 +1266,10 @@ html.no-js .stage__hint {
 
 /* ---------- Ключевые кадры ---------- */
 
-/* Подъём блоков текста при открытии: снизу на 22px с растворением */
+/* Подъём блоков текста при открытии: снизу на 12px с растворением */
 @keyframes rise-in {
-  from { opacity: 0; transform: translateY(22px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
 }
 
 /* Простое проявление прозрачности (водяной знак года) */
@@ -1346,16 +1278,9 @@ html.no-js .stage__hint {
   to { opacity: 1; }
 }
 
-/* Появление рамки иллюстрации: из масштаба 0.97 с подъёмом на 10px к чёткости.
-   Без filter: blur — так появление не грузит софтверный рендер */
+/* Появление иллюстрации: только прозрачность (без blur и scale — легче рендер) */
 @keyframes scene-in {
-  from { opacity: 0; transform: scale(0.97) translateY(10px); }
-  to { opacity: 1; transform: scale(1) translateY(0); }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
-/* Блик по стеклу: проход полосы слева направо (от -140% до 340%), гаснет к концу */
-@keyframes scene-sheen {
-  0% { opacity: 0; transform: translateX(-140%) skewX(-14deg); }
-  25% { opacity: 1; }
-  100% { opacity: 0; transform: translateX(340%) skewX(-14deg); }
-}

@@ -121,7 +121,7 @@
     </button>
   </header>
 
-  <!-- Сцена: открытка-посткарточка и подсказка о 3D-эффекте -->
+  <!-- Сцена: открытка-посткарточка и подсказка под ней -->
   <main class="stage" id="stage">
     <!-- Посткарточка: при закрытой обложке внутренняя часть недоступна (inert + aria-hidden из js/main.js) -->
     <section class="postcard" id="postcard" data-state="closed" aria-label="Новогодняя открытка">
@@ -175,17 +175,17 @@
           </p>
         </div>
 
-        <!-- Иллюстрация (декоративная, скрыта от скринридеров): три параллакс-слоя, тень, бейдж, подпись и рамка -->
+        <!-- Иллюстрация (декоративная, скрыта от скринридеров): три статичных слоя, тень, бейдж, подпись и рамка -->
         <div class="scene" aria-hidden="true">
           <div class="scene__frame">
-            <!-- Слои сцены: небо, средний план, передний план; переменная style задаёт глубину параллакса -->
-            <div class="scene__layer scene__layer--sky" style="--d: 4">
+            <!-- Слои сцены: небо, средний план, передний план (статичны, без параллакса) -->
+            <div class="scene__layer scene__layer--sky">
               <img src="assets/scene/sky.svg" alt="" width="640" height="760" decoding="async">
             </div>
-            <div class="scene__layer scene__layer--mid" style="--d: 11">
+            <div class="scene__layer scene__layer--mid">
               <img src="assets/scene/mid.svg" alt="" width="640" height="760" decoding="async">
             </div>
-            <div class="scene__layer scene__layer--front" style="--d: 20">
+            <div class="scene__layer scene__layer--front">
               <img src="assets/scene/front.svg" alt="" width="640" height="760" decoding="async">
             </div>
             <!-- Затемнение, бейдж «Полярная сказка», подпись с широтой и рамка -->
@@ -1298,7 +1298,7 @@
           <span class="cover__spark cover__spark--d" aria-hidden="true"></span>
           <span class="cover__spark cover__spark--e" aria-hidden="true"></span>
         </div>
-        <!-- Оборотная сторона обложки (декор, видна при раскрытии) -->
+        <!-- Оборотная сторона обложки (скрыта: створка уходит сдвигом, без 3D-переворота) -->
         <div class="cover__back" aria-hidden="true">
           <span class="cover__back-mark" data-year>2027</span>
         </div>

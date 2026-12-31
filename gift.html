@@ -53,9 +53,9 @@
     <!-- Карточка подарка: гирлянда, заголовок, сцена, мини-подарки и кнопка возврата -->
     <section class="gift-page-card" id="gift-card" aria-labelledby="gift-title">
 
-      <!-- Гирлянда: провод и восемь лампочек; задержку мерцания задаёт CSS-переменная d -->
+      <!-- Гирлянда: провод и восемь лампочек (статичны, без мерцания) -->
       <svg class="garland" viewBox="0 0 700 70" preserveAspectRatio="xMidYMin meet" aria-hidden="true" focusable="false">
-        <!-- Группа покачивания: вся гирлянда плавно «дышит» вокруг центра провода -->
+        <!-- Группа провода: статична, точка опоры оставлена для единообразия -->
         <g class="garland__sway">
           <!-- Провод гирлянды: дуга от верхнего левого до верхнего правого угла -->
           <path d="M 20 0 Q 350 96 680 0" fill="none" stroke="rgba(246,208,147,.42)" stroke-width="2.2" stroke-linecap="round"/>
@@ -85,7 +85,7 @@
 
       <!-- Сцена подарка: ночное небо, большой подарок и его SVG-анимации -->
       <div class="gift-stage" id="gift-stage">
-        <!-- Ночное небо сцены: мерцающие звёзды и месяц (декоративно) -->
+        <!-- Ночное небо сцены: статичные звёзды и месяц (декоративно) -->
         <div class="gift-stage__sky" aria-hidden="true">
           <i class="tw" style="left:6%;top:20%;--d:.2s"></i>
           <i class="tw" style="left:14%;top:56%;--d:1.1s"></i>
@@ -226,7 +226,7 @@
               <ellipse cx="180" cy="174" rx="96" ry="22" fill="url(#gGlowGrad)"/>
             </g>
 
-            <!-- Искры вокруг подарка: мерцают с разными задержками (CSS-переменная d) -->
+            <!-- Искры вокруг подарка: статичные звёздочки, --d хранит исходную задержку -->
             <use class="gift-sp" href="#gSpark" transform="translate(42 138) scale(.9)" style="--d:.2s"/>
             <use class="gift-sp" href="#gSpark" transform="translate(318 128) scale(1)" style="--d:.9s"/>
             <use class="gift-sp" href="#gSpark" transform="translate(34 214) scale(.55)" style="--d:1.4s"/>
@@ -396,7 +396,7 @@
         <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
 
-      <!-- Декоративные эффекты окна: спрайт снежинки, сияние, лента, блик и снежинки -->
+      <!-- Декоративные эффекты окна: спрайт снежинки, сияние, лента и снежинки -->
       <div class="gift-modal__fx" aria-hidden="true">
         <!-- Скрытый SVG-спрайт: один луч и снежинка из шести повёрнутых копий -->
         <svg class="gift-modal__sprite" width="0" height="0" focusable="false">
@@ -423,9 +423,7 @@
         <span class="gift-modal__halo"></span>
         <!-- Тонкая золотая лента-блик по верхней кромке -->
         <span class="gift-modal__ribbon"></span>
-        <!-- Световой блик, пробегающий по карточке при открытии -->
-        <span class="gift-modal__sheen"></span>
-        <!-- Шесть вращающихся снежинок по краям карточки -->
+        <!-- Шесть статичных снежинок по краям карточки -->
         <svg class="gift-modal__flake gift-modal__flake--1" viewBox="0 0 32 32"><use href="#gmSnow"/></svg>
         <svg class="gift-modal__flake gift-modal__flake--2" viewBox="0 0 32 32"><use href="#gmSnow"/></svg>
         <svg class="gift-modal__flake gift-modal__flake--3" viewBox="0 0 32 32"><use href="#gmSnow"/></svg>
@@ -440,7 +438,7 @@
       <span class="gift-modal__corner gift-modal__corner--bl" aria-hidden="true"></span>
       <span class="gift-modal__corner gift-modal__corner--br" aria-hidden="true"></span>
 
-      <!-- Надзаголовок с двумя мерцающими снежинками -->
+      <!-- Надзаголовок с двумя статичными снежинками -->
       <p class="gift-modal__kicker">
         <svg class="gift-modal__kflake" aria-hidden="true" viewBox="0 0 32 32"><use href="#gmSnow"/></svg>
         <span>Подарок открыт</span>

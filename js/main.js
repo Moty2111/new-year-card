@@ -3,14 +3,13 @@
    --------------------------------------------------------------------------
    Содержит:
    - initCalendar()     — год в заголовках и обратный отсчёт до Нового года;
-   - initTilt()         — объёмный 3D-наклон открытки за курсором;
    - initSnow()         — запуск снега (window.Snowfall), кнопка вкл/выкл, burst;
    - initCard()         — открытие/закрытие открытки, фокус и доступность;
    - initWishDialog()   — модальное окно с пожеланиями и анимацией смены;
    - showToast/copyText/initShare() — «Поделиться» и всплывающее уведомление;
    - init()             — точка запуска после загрузки DOM.
    Снег идёт всегда, независимо от prefers-reduced-motion; на главной
-   reduced-motion отключает только 3D-наклон и анимации текста пожеланий.
+   reduced-motion отключает только анимации текста пожеланий.
    ========================================================================== */
 (() => {
   'use strict';
@@ -22,15 +21,13 @@
   // Ключ localStorage с настройкой снега ('on' / 'off').
   const SNOW_KEY = 'ny-snow';
 
-  // Системные предпочтения: уменьшенная анимация, точный курсор (мышь), грубый (тач).
+  // Системные предпочтения: уменьшенная анимация и грубый указатель (тач).
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
   const coarsePointer = window.matchMedia('(hover: none), (pointer: coarse)');
 
-  // Короткие обёртки для поиска элементов и ограничения значения.
+  // Короткие обёртки для поиска элементов.
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
-  const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
 
   // Тексты пожеланий для диалога на главной странице.
   const WISHES = [
@@ -137,82 +134,6 @@
     }
   }
 
-  /* ---------- Объёмный наклон ---------- */
-
-  // 3D-параллакс открытки: наклон следует за курсором над #stage.
-  // Работает только при точном указателе и без prefers-reduced-motion.
-  function initTilt() {
-    const stage = $('#stage');
-    const card = $('#postcard');
-    if (!stage || !card) return { reset() {} };
-
-    // Нормализованное положение курсора в диапазоне -1..1.
-    let targetX = 0;
-    let targetY = 0;
-    // id запланированного requestAnimationFrame (0 — кадр не запланирован).
-    let rafId = 0;
-
-    // Применяет накопленные углы к CSS-переменным карточки.
-    const apply = () => {
-      rafId = 0;
-      const open = card.classList.contains('is-open');
-      // Открытая карточка наклоняется слабее, чтобы не мешать чтению.
-      const max = open ? 2.4 : 3.2;
-      card.style.setProperty('--ry', (targetX * max).toFixed(2) + 'deg');
-      card.style.setProperty('--rx', (-targetY * max).toFixed(2) + 'deg');
-      card.style.setProperty('--mx', targetX.toFixed(3));
-      card.style.setProperty('--my', targetY.toFixed(3));
-    };
-
-    // Планирует обновление один раз на кадр (троттлинг pointermove).
-    const schedule = () => {
-      if (!rafId) rafId = window.requestAnimationFrame(apply);
-    };
-
-    // Наклон разрешён только мыши/трекпаду и при обычной анимации.
-    const canTilt = () => finePointer.matches && !reduceMotion.matches;
-
-    stage.addEventListener('pointermove', (event) => {
-      if (!canTilt() || event.pointerType === 'touch') return;
-      const rect = stage.getBoundingClientRect();
-      // Смещение от центра сцены, приведённое к -1..1.
-      targetX = clamp((event.clientX - (rect.left + rect.width / 2)) / (rect.width / 2), -1, 1);
-      targetY = clamp((event.clientY - (rect.top + rect.height / 2)) / (rect.height / 2), -1, 1);
-      schedule();
-    });
-
-    // Мгновенный сброс наклона (используется при открытии/закрытии и смене настроек).
-    const reset = () => {
-      targetX = 0;
-      targetY = 0;
-      if (rafId) {
-        window.cancelAnimationFrame(rafId);
-        rafId = 0;
-      }
-      apply();
-    };
-
-    // Курсор ушёл со сцены или окно потеряло фокус — плавно возвращаем в ноль.
-    stage.addEventListener('pointerleave', () => {
-      targetX = 0;
-      targetY = 0;
-      schedule();
-    });
-    window.addEventListener('blur', () => {
-      targetX = 0;
-      targetY = 0;
-      schedule();
-    });
-    // Если пользователь включил reduced-motion на лету — сбрасываем наклон.
-    if (typeof reduceMotion.addEventListener === 'function') {
-      reduceMotion.addEventListener('change', () => {
-        if (reduceMotion.matches) reset();
-      });
-    }
-
-    return { reset };
-  }
-
   /* ---------- Снег ---------- */
 
   // Подключает движок window.Snowfall к #snow-canvas, восстанавливает
@@ -276,7 +197,7 @@
         sync();
         if (next) {
           const rect = btn.getBoundingClientRect();
-          burst(rect.left + rect.width / 2, rect.bottom, 18);
+          burst(rect.left + rect.width / 2, rect.bottom, 10);
         }
       });
     }
@@ -289,7 +210,7 @@
   // Управляет раскрытием/закрытием открытки: классы is-open, data-state,
   // inert/aria-hidden для передней и задней створок, блокировкой на время
   // анимации, фокусом и снежными всплесками.
-  function initCard(snow, tilt) {
+  function initCard(snow) {
     const stage = $('#stage');
     const card = $('#postcard');
     const inner = $('#postcard-inner');
@@ -338,41 +259,39 @@
     // Открывает открытку; origin — точка (x, y) для снежного всплеска.
     const open = (origin) => {
       if (locked || card.classList.contains('is-open')) return;
-      tilt.reset();
       card.classList.add('is-open');
       card.dataset.state = 'open';
       if (stage) stage.classList.add('is-open');
       setOpenA11y();
       // Длительность совпадает с CSS-переходом открытия; при reduced-motion — почти мгновенно.
-      lockFor(isReduced() ? 40 : 1250);
-      if (origin) snow.burst(origin.x, origin.y, 42);
+      lockFor(isReduced() ? 40 : 700);
+      if (origin) snow.burst(origin.x, origin.y, 16);
       // Два дополнительных всплеска по «углам» раскрывающейся открытки.
       const r = card.getBoundingClientRect();
-      snow.burst(r.left + r.width * 0.72, r.top + r.height * 0.28, 18);
-      snow.burst(r.left + r.width * 0.52, r.top + r.height * 0.12, 14);
+      snow.burst(r.left + r.width * 0.72, r.top + r.height * 0.28, 6);
+      snow.burst(r.left + r.width * 0.52, r.top + r.height * 0.12, 5);
       // Переводим фокус на заголовок, когда створка уже раскрылась.
       window.setTimeout(() => {
         if (card.classList.contains('is-open') && title) {
           title.focus({ preventScroll: true });
         }
-      }, isReduced() ? 40 : 720);
+      }, isReduced() ? 40 : 350);
     };
 
     // Закрывает открытку и возвращает фокус на кнопку-обложку.
     const close = () => {
       if (locked || !card.classList.contains('is-open')) return;
-      tilt.reset();
       card.classList.remove('is-open');
       card.dataset.state = 'closed';
       if (stage) stage.classList.remove('is-open');
       setClosedA11y();
       // Чуть дольше, чем анимация закрытия, чтобы не поймать промежуточный клик.
-      lockFor(isReduced() ? 60 : 1150);
+      lockFor(isReduced() ? 60 : 650);
       window.setTimeout(() => {
         if (!card.classList.contains('is-open')) {
           openBtn.focus({ preventScroll: true });
         }
-      }, isReduced() ? 70 : 1180);
+      }, isReduced() ? 70 : 680);
     };
 
     // Центр кнопки (или обложки) — точка всплеска снега при клике.
@@ -448,10 +367,10 @@
       if (isReduced() || typeof quote.animate !== 'function') return;
       quote.animate(
         [
-          { opacity: 0, transform: 'translateY(14px) scale(.985)' },
-          { opacity: 1, transform: 'translateY(0) scale(1)' }
+          { opacity: 0, transform: 'translateY(10px)' },
+          { opacity: 1, transform: 'translateY(0)' }
         ],
-        { duration: 600, delay, easing: EASE_OUT, fill: 'backwards' }
+        { duration: 350, delay, easing: EASE_OUT, fill: 'backwards' }
       );
     };
 
@@ -467,7 +386,7 @@
         dialog.setAttribute('open', '');
       }
       // Небольшая задержка, чтобы анимация началась после открытия окна.
-      animateIn(140);
+      animateIn(60);
     };
 
     // Меняет пожелание: короткое исчезновение, подмена текста, появление.
@@ -488,7 +407,7 @@
           { opacity: 1, transform: 'translateY(0)' },
           { opacity: 0, transform: 'translateY(-8px)' }
         ],
-        { duration: 150, easing: 'ease-in', fill: 'forwards' }
+        { duration: 100, easing: 'ease-in', fill: 'forwards' }
       );
 
       out.onfinish = () => {
@@ -498,10 +417,10 @@
         out.cancel();
         quote.animate(
           [
-            { opacity: 0, transform: 'translateY(12px) scale(.985)' },
-            { opacity: 1, transform: 'translateY(0) scale(1)' }
+            { opacity: 0, transform: 'translateY(8px)' },
+            { opacity: 1, transform: 'translateY(0)' }
           ],
-          { duration: 500, easing: EASE_OUT }
+          { duration: 300, easing: EASE_OUT }
         );
       };
     };
@@ -610,7 +529,7 @@
 
       if (copied) {
         const rect = btn.getBoundingClientRect();
-        snow.burst(rect.left + rect.width / 2, rect.top + rect.height / 2, 22);
+        snow.burst(rect.left + rect.width / 2, rect.top + rect.height / 2, 8);
       }
     });
   }
@@ -620,9 +539,8 @@
   // Инициализирует все модули страницы в нужном порядке.
   function init() {
     initCalendar();
-    const tilt = initTilt();
     const snow = initSnow();
-    initCard(snow, tilt);
+    initCard(snow);
     initWishDialog();
     initShare(snow);
   }

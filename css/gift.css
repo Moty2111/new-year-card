@@ -65,7 +65,6 @@ body.gift-page {
     opacity 0.25s ease,
     background-color 0.25s ease,
     border-color 0.25s ease,
-    box-shadow 0.3s ease,
     transform 0.3s var(--ease-out);
 }
 
@@ -145,15 +144,14 @@ body.gift-page {
     radial-gradient(55% 42% at 90% 100%, rgba(255, 172, 122, 0.11), transparent 72%),
     linear-gradient(180deg, #266b78 0%, #184555 54%, #102e3b 100%);
   box-shadow:
-    0 34px 96px rgba(0, 0, 0, 0.46),
+    0 20px 48px rgba(0, 0, 0, 0.42),
     0 0 0 1px rgba(255, 231, 178, 0.06),
     inset 0 1px 0 rgba(255, 255, 255, 0.14),
     inset 0 -40px 70px -50px rgba(0, 0, 0, 0.55);
   text-align: center;
   overflow: hidden;
-  /* появление карточки при загрузке: лёгкий подъём и уменьшение масштаба */
-  animation: cardIn 0.8s cubic-bezier(0.2, 0.8, 0.25, 1) both;
-  transition: box-shadow 0.7s ease, border-color 0.7s ease;
+  /* появление карточки при загрузке: только проявление и подъём (без scale) */
+  animation: cardIn 0.45s ease-out both;
 }
 
 /* Внутренняя рамка-паспарту на 10px внутри карточки; повторяет скругление
@@ -187,15 +185,15 @@ body.gift-page {
 .gift-page-card.is-revealed {
   border-color: rgba(255, 222, 146, 0.55);
   box-shadow:
-    0 34px 96px rgba(0, 0, 0, 0.46),
-    0 0 60px -22px rgba(255, 204, 112, 0.45),
+    0 20px 48px rgba(0, 0, 0, 0.42),
+    0 0 40px -18px rgba(255, 204, 112, 0.45),
     inset 0 1px 0 rgba(255, 255, 255, 0.16),
     inset 0 -40px 70px -50px rgba(0, 0, 0, 0.55);
 }
 
 /* Появление карточки при загрузке страницы */
 @keyframes cardIn {
-  from { opacity: 0; transform: translateY(18px) scale(0.985); }
+  from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: none; }
 }
 
@@ -224,17 +222,18 @@ body.gift-page {
 /* Светящийся шарик лампочки: цвет берётся из color группы, вокруг — ореол */
 .garland .bulb {
   fill: currentColor;
+  opacity: 0.86;
 }
 
-/* Маленький белый блик на шарике: мерцает в такт с лампочкой */
+/* Маленький белый блик на шарике: статичный, без анимации */
 .garland .bulb-shine {
   fill: #fff;
   pointer-events: none;
 }
 
-/* После открытия подарка лампочки светятся ярче */
+/* После открытия подарка лампочки становятся ярче (через opacity, без filter) */
 .gift-page-card.is-revealed .garland .bulb {
-  filter: brightness(1.22);
+  opacity: 1;
 }
 
 /* ---------- 4. Заголовок ---------- */
@@ -330,9 +329,6 @@ body.gift-page {
   opacity: 0.55;
 }
 
-/* Звёзды мерцают медленно и мягко */
-
-
 /* Месяц: круг с внутренней тенью-«вырезом» и поворотом на -18° */
 .gift-moon {
   position: absolute;
@@ -413,27 +409,28 @@ body.gift-page {
   transform-origin: 50% 94%;
 }
 
-/* тряска перед открытием (длительность синхронизирована с js/gift.js: 620 мс) */
+/* тряска перед открытием (длительность синхронизирована с js/gift.js: 400 мс) */
 .big-gift.is-shaking {
-  animation: giftShake 0.62s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+  animation: giftShake 0.4s ease-in-out both;
 }
 
 @keyframes giftShake {
-  10%, 90% { transform: translateX(-2px) rotate(-2deg); }
-  20%, 80% { transform: translateX(3px) rotate(3deg); }
-  30%, 50%, 70% { transform: translateX(-5px) rotate(-5deg); }
-  40%, 60% { transform: translateX(5px) rotate(5deg); }
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-4px) rotate(-3deg); }
+  40% { transform: translateX(4px) rotate(3deg); }
+  60% { transform: translateX(-3px) rotate(-2deg); }
+  80% { transform: translateX(3px) rotate(2deg); }
 }
 
 /* повторный клик — мягкий импульс (класс is-pulse ставит js/gift.js) */
 .big-gift.is-pulse .big-gift__svg {
-  animation: giftPulse 0.65s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+  animation: giftPulse 0.35s ease-out both;
   transform-origin: 50% 94%;
 }
 
 @keyframes giftPulse {
   0% { transform: scale(1); }
-  40% { transform: scale(1.06, 0.96); }
+  50% { transform: scale(1.04, 0.97); }
   100% { transform: scale(1); }
 }
 
@@ -467,13 +464,12 @@ body.gift-page {
 .big-gift.is-open #gRays {
   opacity: 1;
   transform: scaleY(1);
-  animation: raysUp 0.8s cubic-bezier(0.2, 0.85, 0.25, 1) both;
+  animation: raysUp 0.5s ease-out both;
 }
 
 @keyframes raysUp {
-  0% { transform: scaleY(0.12); }
-  65% { transform: scaleY(1.06); }
-  100% { transform: scaleY(1); }
+  from { transform: scaleY(0.12); }
+  to { transform: scaleY(1); }
 }
 
 
@@ -487,14 +483,12 @@ body.gift-page {
 /* Открытие: крышка срывается влево-вверх и замирает под углом -20° */
 .big-gift.is-open #gLidGroup {
   transform: translate(-46px, -42px) rotate(-20deg);
-  animation: lidFly 0.9s cubic-bezier(0.22, 1.25, 0.36, 1.02) both;
+  animation: lidFly 0.55s ease-out both;
 }
 
 @keyframes lidFly {
-  0% { transform: translate(0, 0) rotate(0deg); }
-  42% { transform: translate(-4px, -62px) rotate(-7deg); }
-  72% { transform: translate(-52px, -50px) rotate(-23deg); }
-  100% { transform: translate(-46px, -42px) rotate(-20deg); }
+  from { transform: translate(0, 0) rotate(0deg); }
+  to { transform: translate(-46px, -42px) rotate(-20deg); }
 }
 
 /* Искры вокруг подарка: статичные, без мерцания */
@@ -533,14 +527,14 @@ body.gift-page {
     rgba(3, 13, 22, 0.86);
 }
 
-/* Появление окна с лёгким перелётом масштаба */
+/* Появление окна: короткое всплытие без масштаба */
 .gift-dialog[open] {
-  animation: giftDialogIn 0.62s cubic-bezier(0.18, 0.9, 0.28, 1.08) both;
+  animation: giftDialogIn 0.3s ease-out both;
 }
 
 /* Плавное проявление затемнённого фона */
 .gift-dialog[open]::backdrop {
-  animation: giftBackdropIn 0.45s ease both;
+  animation: giftBackdropIn 0.25s ease both;
 }
 
 /* Карточка пожелания: изумрудный градиент, звёздная пыль точками,
@@ -603,7 +597,7 @@ body.gift-page {
   z-index: 1;
 }
 
-/* Контейнер для света, ленты, блика и снежинок: обрезает их по скруглённой
+/* Контейнер для света, ленты и снежинок: обрезает их по скруглённой
    карточке, чтобы декор не создавал лишнюю прокрутку. */
 .gift-modal__fx {
   position: absolute;
@@ -664,21 +658,6 @@ body.gift-page {
   background: linear-gradient(90deg, transparent, rgba(255, 228, 168, 0.9) 30%, #fff3d2 50%, rgba(255, 228, 168, 0.9) 70%, transparent);
   opacity: 0.9;
   pointer-events: none;
-}
-
-/* Световой блик, пробегающий по карточке при открытии: наклонная полоса
-   (skewX(-18deg)), стартует с задержкой 0.35 с — после появления окна. */
-.gift-modal__sheen {
-  position: absolute;
-  top: -25%;
-  bottom: -25%;
-  left: 0;
-  z-index: 2;
-  width: 42%;
-  background: linear-gradient(90deg, transparent 0%, rgba(255, 242, 205, 0.26) 42%, rgba(255, 255, 255, 0.18) 54%, transparent 100%);
-  pointer-events: none;
-  transform: translateX(-160%) skewX(-18deg);
-  animation: giftSheen 1.7s cubic-bezier(0.3, 0.1, 0.3, 1) 0.35s both;
 }
 
 /* Внутренняя тонкая рамка-паспарту */
@@ -753,7 +732,7 @@ body.gift-page {
   background: rgba(8, 34, 46, 0.78);
   color: var(--cream);
   cursor: pointer;
-  transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.3s var(--ease-out), box-shadow 0.25s ease;
+  transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.3s var(--ease-out);
 }
 
 .gift-modal__close:hover {
@@ -899,7 +878,7 @@ body.gift-page {
 /* Новое пожелание «выпрыгивает» с лёгким поворотом
    (класс is-new переключает js/gift.js при каждой смене текста) */
 .gift-modal__wish.is-new {
-  animation: giftWishPop 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: giftWishPop 0.3s ease-out both;
 }
 
 /* Подпись под пожеланием с короткой золотой чертой-разделителем */
@@ -970,11 +949,10 @@ body.gift-page {
 
 /* --- Ключевые кадры модального окна --- */
 
-/* Появление окна: вылет снизу с перелётом масштаба (0.82 → 1.035 → 1) */
+/* Появление окна: всплытие на 10px и прозрачность (без scale — легче для крупной карточки) */
 @keyframes giftDialogIn {
-  0% { opacity: 0; transform: translateY(32px) scale(0.82); }
-  55% { opacity: 1; transform: translateY(-8px) scale(1.035); }
-  100% { opacity: 1; transform: translateY(0) scale(1); }
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
 }
 
 /* Проявление затемнённого фона */
@@ -983,18 +961,10 @@ body.gift-page {
   to { opacity: 1; }
 }
 
-/* Смена пожелания: всплытие с лёгким наклоном и пружинящим масштабом */
+/* Смена пожелания: короткое всплытие на 8px и прозрачность */
 @keyframes giftWishPop {
-  0% { opacity: 0; transform: translateY(16px) scale(0.88) rotate(-1.5deg); }
-  60% { opacity: 1; transform: translateY(-3px) scale(1.03) rotate(0.6deg); }
-  100% { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); }
-}
-
-/* Блик пролетает слева направо: от -160% до 420% ширины карточки */
-@keyframes giftSheen {
-  0% { transform: translateX(-160%) skewX(-18deg); opacity: 0; }
-  18% { opacity: 1; }
-  100% { transform: translateX(420%) skewX(-18deg); opacity: 0; }
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
 }
 
 .gift-decor {
@@ -1050,8 +1020,6 @@ body.gift-page {
 }
 
 .gift-page-actions .btn--ghost {
-  isolation: isolate;
-  overflow: hidden;
   border-color: transparent;
   background: linear-gradient(135deg, #ffe9bd 0%, #f4c879 42%, #e5ad57 78%, #f7d290 100%);
   box-shadow:
@@ -1059,16 +1027,6 @@ body.gift-page {
     inset 0 1px 0 rgba(255, 255, 255, 0.65),
     inset 0 -1px 0 rgba(110, 64, 0, 0.2);
   color: #26180a;
-}
-
-.gift-page-actions .btn--ghost::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, 0.55) 45%, transparent 68%);
-  transform: translateX(-130%);
-  transition: transform 0.8s var(--ease-out);
 }
 
 .gift-page-actions .btn--ghost .icon {
@@ -1086,10 +1044,6 @@ body.gift-page {
   transform: translateY(-2px);
 }
 
-.gift-page-actions .btn--ghost:hover::before {
-  transform: translateX(130%);
-}
-
 .gift-page-actions .btn--ghost:hover .icon { transform: translateX(-3px); }
 
 .gift-page-actions .btn--ghost:active {
@@ -1104,20 +1058,20 @@ body.gift-page {
   overflow: hidden;
 }
 
+/* Искра без box-shadow (дорогая тень на каждом кадре): круглый блик
+   рисуется радиальным градиентом, звезда — через clip-path. */
 .spark {
   position: fixed;
   width: var(--sz, 8px);
   height: var(--sz, 8px);
   border-radius: 50%;
-  background: var(--clr, #ffe08a);
-  box-shadow: 0 0 10px var(--clr, #ffe08a);
+  background: radial-gradient(circle, #fff 0 30%, var(--clr, #ffe08a) 36% 100%);
   opacity: 0;
   animation: sparkFly var(--dur, 1s) cubic-bezier(0.15, 0.75, 0.35, 1) forwards;
 }
 
 .spark--star {
   border-radius: 0;
-  box-shadow: none;
   clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
 }
 
@@ -1125,21 +1079,17 @@ body.gift-page {
   background: radial-gradient(circle, #fff 0 28%, var(--clr, #ffe08a) 32% 100%);
 }
 
-/* Полёт искры: старт из центра подарка (translate(-50%, -50%) совмещает
-   центр элемента с координатами left/top), подъём на 34px к середине
-   траектории и плавное опускание под действием «гравитации» (+60px). */
+/* Полёт искры: только translate + scale + opacity (без rotate и промежуточных
+   calc в кадрах). translate(-50%, -50%) совмещает центр элемента с left/top,
+   к концу искра опускается на 40px под «гравитацией» и растворяется. */
 @keyframes sparkFly {
   0% {
     opacity: 1;
-    transform: translate(-50%, -50%) translate(0, 0) scale(0.3) rotate(0deg);
-  }
-  45% {
-    opacity: 1;
-    transform: translate(-50%, -50%) translate(calc(var(--dx) * 0.55), calc(var(--dy) - 34px)) scale(1.05) rotate(calc(var(--rot) * 0.5));
+    transform: translate(-50%, -50%) translate(0, 0) scale(0.4);
   }
   100% {
     opacity: 0;
-    transform: translate(-50%, -50%) translate(var(--dx), calc(var(--dy) + 60px)) scale(0.85) rotate(var(--rot));
+    transform: translate(-50%, -50%) translate(var(--dx), calc(var(--dy) + 40px)) scale(0.9);
   }
 }
 

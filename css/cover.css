@@ -5,7 +5,7 @@
    кнопки закрытия открытки, подсказки под открыткой и модального окна
    с загаданным желанием.
    Содержание:
-     1. Каркас обложки и 3D-переворот
+     1. Каркас обложки и уход створки
      2. Лицевая сторона: фон, свечения, шум, узор и рамка
      3. Центральный блок: появление, печать, тексты, кнопка, искры
      4. Оборотная сторона, кнопка закрытия и подсказка
@@ -17,37 +17,36 @@
     10. Адаптив и prefers-reduced-motion для блоков этого файла
    ========================================================================== */
 
-/* Обложка занимает всю площадь открытки и «уходит» влево, как дверца.
-   z-index: 12 — выше текстовой части и сцены (.postcard__inner), но ниже
-   диалога и служебных слоёв, поэтому обложка перекрывает содержимое. */
+/* Обложка занимает всю площадь открытки и при открытии уходит влево,
+   как дверца. z-index: 12 — выше текстовой части и сцены (.postcard__inner),
+   но ниже диалога и служебных слоёв, поэтому обложка перекрывает содержимое.
+   Вместо 3D-переворота — обычный 2D-сдвиг: без preserve-3d и тяжёлых
+   перерисовок софтверным рендером. */
 .cover {
   position: absolute;
   inset: 0;
   z-index: 12;
   border-radius: inherit; /* повторяет скругление открытки, чтобы углы совпадали */
   cursor: pointer;
-  transform: rotateY(0deg);
-  transform-origin: left center;
-  transform-style: preserve-3d;
+  transform: translateX(0);
   -webkit-tap-highlight-color: transparent;
   transition:
-    transform 1.05s var(--ease-door) 0.16s, /* задержка 0.16s — сначала лёгкий «вдох» */
-    opacity 0.35s ease 0.38s,              /* гаснет, когда створка уже повернулась */
+    transform 0.5s var(--ease-out),
+    opacity 0.3s ease 0.16s,               /* гаснет, когда створка уже сдвинулась */
     visibility 0s linear 0s;               /* мгновенно становится видимой при возврате */
 }
 
-/* Открытое состояние: поворот на -108deg (чуть больше 90deg, чтобы створка
-   точно скрылась за краем) и плавное исчезновение. visibility снимается с
-   задержкой 1.15s — ровно тогда, когда завершился поворот. */
+/* Открытое состояние: обложка сдвигается влево на 22% и растворяется.
+   visibility снимается с задержкой 0.58s — ровно тогда, когда сдвиг завершился. */
 .postcard.is-open .cover {
   visibility: hidden;
   opacity: 0;
   pointer-events: none;
-  transform: rotateY(-108deg);
+  transform: translateX(-22%);
   transition:
-    transform 1.15s var(--ease-door) 0s,
-    opacity 0.38s ease 0.82s,
-    visibility 0s linear 1.15s;
+    transform 0.55s var(--ease-out),
+    opacity 0.3s ease 0.2s,
+    visibility 0s linear 0.58s;
 }
 
 /* На время анимации открытия/закрытия (data-locked) клики по обложке
@@ -56,16 +55,13 @@
   pointer-events: none;
 }
 
-/* Общие свойства двух сторон обложки: растянуты по родителю, обрезают
-   содержимое по скруглению и скрывают изнанку при 3D-повороте. */
-.cover__front,
-.cover__back {
+/* Лицевая сторона обложки: растянута по родителю и обрезает содержимое
+   по скруглению (оборотная сторона скрыта — 3D-переворота больше нет). */
+.cover__front {
   position: absolute;
   inset: 0;
   overflow: hidden;
   border-radius: inherit;
-  -webkit-backface-visibility: hidden;
-  backface-visibility: hidden;
 }
 
 /* Лицевая сторона — вертикальная колонка: сверху и снизу служебные строки,
@@ -94,8 +90,8 @@
     inset 0 0 120px rgba(0, 0, 0, 0.34);         /* глубина у краёв конверта */
 }
 
-/* «Живой» блик, следующий за курсором: JS пишет в --mx и --my значения
-   от -1 до 1, поэтому пятно смещается в пределах ±38–42% от центра. */
+/* Два статичных световых пятна на лицевой стороне (без привязки к курсору
+   и без transition — большой градиент не перерисовывается при движении мыши). */
 .cover__front::before {
   content: "";
   position: absolute;
@@ -103,19 +99,10 @@
   z-index: 0; /* фоновый слой под контентом (у него z-index: 2) */
   border-radius: inherit;
   background:
-    radial-gradient(
-      520px circle at calc(50% + var(--mx, 0) * 38%) calc(48% + var(--my, 0) * 38%),
-      rgba(255, 227, 175, 0.2),
-      transparent 62%
-    ),
-    radial-gradient(
-      360px circle at calc(50% - var(--mx, 0) * 42%) calc(52% - var(--my, 0) * 42%),
-      rgba(120, 232, 208, 0.1),
-      transparent 64%
-    );
+    radial-gradient(520px circle at 50% 48%, rgba(255, 227, 175, 0.2), transparent 62%),
+    radial-gradient(360px circle at 50% 52%, rgba(120, 232, 208, 0.1), transparent 64%);
   opacity: 0.95;
   pointer-events: none;
-  transition: opacity 0.6s ease;
 }
 
 /* Зернистая текстура поверх всего: полупрозрачный шум без mix-blend-mode,
@@ -244,15 +231,15 @@
    и «залипает» в конечном состоянии благодаря both. Кнопка и год исключены —
    у них собственные анимации (появление кнопки и появление+свечение года). */
 .cover__center > *:not(.btn--open):not(.cover__year) {
-  animation: cover-rise 0.85s var(--ease-out) var(--rise-d, 0s) both;
+  animation: cover-rise 0.45s var(--ease-out) var(--rise-d, 0s) both;
 }
 
-/* Ступенчатые задержки: 0.12s → 0.42s с шагом ~0.08s создают волну снизу вверх */
-.cover__center > .seal { --rise-d: 0.12s; }
-.cover__center > .cover__kicker { --rise-d: 0.2s; }
-.cover__center > .cover__title { --rise-d: 0.26s; }
-.cover__center > .cover__sub { --rise-d: 0.34s; }
-.cover__center > .cover__minis { --rise-d: 0.42s; }
+/* Ступенчатые задержки: 0.04s → 0.2s с шагом 0.04s создают быструю волну снизу вверх */
+.cover__center > .seal { --rise-d: 0.04s; }
+.cover__center > .cover__kicker { --rise-d: 0.08s; }
+.cover__center > .cover__title { --rise-d: 0.12s; }
+.cover__center > .cover__sub { --rise-d: 0.16s; }
+.cover__center > .cover__minis { --rise-d: 0.2s; }
 
 /* Контейнер печати: квадрат со стороной от 112 до 138px (зависит от высоты окна). */
 .seal {
@@ -323,7 +310,7 @@
     inset 0 -4px 8px rgba(104, 60, 6, 0.38),    /* затемнение снизу */
     inset 0 0 0 1px rgba(255, 240, 205, 0.5);   /* тонкая светлая кромка */
   color: #3a2408; /* цвет снежинки (stroke="currentColor") */
-  transition: transform 0.5s var(--ease-out), box-shadow 0.5s ease;
+  transition: transform 0.5s var(--ease-out);
 }
 
 /* Чеканное кольцо внутри диска, отступает на 9px от края. */
@@ -346,13 +333,14 @@
   pointer-events: none;
 }
 
-/* Снежинка на печати: z-index: 1 поднимает её над глянцевым бликом. */
+/* Снежинка на печати: z-index: 1 поднимает её над глянцевым бликом.
+   Без filter: drop-shadow — печать анимируется при открытии, и фильтр
+   пересчитывался бы каждый кадр. */
 .seal__flake {
   position: relative;
   z-index: 1;
   width: 52%;
   height: 52%;
-  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.4)) drop-shadow(0 2px 4px rgba(80, 45, 5, 0.28));
 }
 
 /* Наведение на обложку: диск слегка увеличивается и наклоняется,
@@ -409,16 +397,15 @@
   text-wrap: balance;
   text-shadow:
     0 2px 0 rgba(0, 0, 0, 0.2),
-    0 22px 50px rgba(0, 0, 0, 0.48),
-    0 0 52px rgba(255, 214, 140, 0.18);
+    0 10px 24px rgba(0, 0, 0, 0.42);
 }
 
 /* Слово-акцент «письмо»: золотой градиент, обрезанный по буквам.
    -webkit-text-fill-color: transparent открывает градиент сквозь текст;
-   text-shadow отключён (иначе тень рисовалась бы поверх заливки), объём
-   даёт filter: drop-shadow. Небольшие паддинги справа и снизу нужны, чтобы
-   курсивные выносные элементы не обрезались рамкой background-clip: text.
-   Градиент статичный, без перекатывания — меньше нагрузки на рендер. */
+   text-shadow отключён (иначе тень рисовалась бы поверх заливки).
+   Без filter: drop-shadow — заголовок анимируется, и фильтр на крупном
+   тексте пересчитывался бы каждый кадр. Небольшие паддинги справа и снизу
+   нужны, чтобы курсивные выносные элементы не обрезались background-clip. */
 .cover__title em {
   display: inline-block;
   padding-right: 0.08em;
@@ -432,9 +419,6 @@
   background-clip: text;
   -webkit-text-fill-color: transparent;
   text-shadow: none;
-  filter:
-    drop-shadow(0 10px 24px rgba(226, 169, 86, 0.44))
-    drop-shadow(0 0 18px rgba(255, 224, 160, 0.26));
 }
 
 /* Подпись под заголовком: ограничение 36ch не даёт строке растянуться,
@@ -451,7 +435,7 @@
 
 /* Кнопка использует базовые стили .btn и .btn--primary из style.css;
    здесь — увеличенный размер, тёплый ореол и появление cover-btn-in
-   с задержкой 0.5s, чтобы кнопка «всплыла» последней. */
+   с задержкой 0.25s, чтобы кнопка «всплыла» последней. */
 .btn--open {
   position: relative;
   min-height: 56px;
@@ -464,7 +448,7 @@
     0 0 34px -6px rgba(255, 214, 130, 0.34),
     inset 0 1px 0 rgba(255, 255, 255, 0.7),
     inset 0 -1px 0 rgba(110, 64, 0, 0.22);
-  animation: cover-btn-in 0.7s var(--ease-out) 0.5s both;
+  animation: cover-btn-in 0.35s var(--ease-out) 0.25s both;
 }
 
 /* Усиленный ореол при наведении: специфичность выше, чем у .btn--primary:hover,
@@ -545,8 +529,8 @@
    clip-path: восьмиконечная звезда — четыре пары точек на осях и диагоналях
    (50% 0 / 100% 50% / 50% 100% / 0 50% и промежуточные 39%/61%).
    z-index: 2 — на одном уровне с контентом, но выше рамки; pointer-events
-   отключены, чтобы искры не мешали нажатию на кнопку. Отрицательные
-   animation-delay в модификаторах разводят мерцание по фазе. */
+   отключены, чтобы искры не мешали нажатию на кнопку. Искры статичны:
+   ни мерцания, ни бесконечных анимаций — обложка не нагружает рендер. */
 .cover__spark {
   position: absolute;
   z-index: 2;
@@ -554,27 +538,19 @@
   clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
   pointer-events: none;
   opacity: 0.92;
-  animation: spark-twinkle 5.2s ease-in-out infinite;
 }
 
 /* Пять искр разного размера и в разных зонах обложки.
    Часть координат переопределяется в responsive.css на узких экранах. */
 .cover__spark--a { top: 23%; left: 15%; width: 12px; height: 12px; }
-.cover__spark--b { top: 34%; right: 16%; width: 18px; height: 18px; animation-delay: -1.4s; }
-.cover__spark--c { bottom: 24%; left: 23%; width: 9px; height: 9px; animation-delay: -2.6s; }
-.cover__spark--d { top: 18%; right: 27%; width: 8px; height: 8px; animation-delay: -3.3s; }
-.cover__spark--e { bottom: 31%; right: 21%; width: 11px; height: 11px; animation-delay: -1.9s; }
+.cover__spark--b { top: 34%; right: 16%; width: 18px; height: 18px; }
+.cover__spark--c { bottom: 24%; left: 23%; width: 9px; height: 9px; }
+.cover__spark--d { top: 18%; right: 27%; width: 8px; height: 8px; }
+.cover__spark--e { bottom: 31%; right: 21%; width: 11px; height: 11px; }
 
-/* Оборотная сторона обложки: видна в момент разворота, развёрнута на 180deg
-   по Y. Тёмный градиент и крупный водяной знак с годом. */
+/* Оборотная сторона скрыта: обложка уходит 2D-сдвигом, а не 3D-переворотом. */
 .cover__back {
-  display: grid;
-  place-items: center;
-  border: 1px solid rgba(250, 218, 168, 0.28);
-  background:
-    radial-gradient(60% 60% at 50% 50%, #123a4a 0%, #081e2b 60%, #04121b 100%);
-  box-shadow: inset 0 0 120px rgba(0, 0, 0, 0.45);
-  transform: rotateY(180deg); /* изнанка смотрит «внутрь», чтобы не зеркалиться */
+  display: none;
 }
 
 /* Год на обороте — едва заметный водяной знак. */
@@ -590,7 +566,7 @@
 
 /* Кнопка «закрыть открытку» (конверт): появляется поверх открытой открытки.
    z-index: 9 — выше содержимого .postcard__inner, ниже обложки (12).
-   Скрыта по умолчанию и проявляется с задержкой 1.15s, когда створка ушла. */
+   Скрыта по умолчанию и проявляется с задержкой 0.55s, когда створка ушла. */
 .card-close {
   position: absolute;
   top: 26px;
@@ -617,7 +593,6 @@
     transform 0.4s var(--ease-out),
     background-color 0.25s ease,
     border-color 0.25s ease,
-    box-shadow 0.25s ease,
     visibility 0s linear 0.4s; /* при скрытии visibility убирается после затухания */
 }
 
@@ -627,12 +602,11 @@
   visibility: visible;
   transform: none;
   transition:
-    opacity 0.5s ease 1.15s,
-    transform 0.5s var(--ease-out) 1.15s,
+    opacity 0.35s ease 0.55s,
+    transform 0.35s var(--ease-out) 0.55s,
     background-color 0.25s ease,
     border-color 0.25s ease,
-    box-shadow 0.25s ease,
-    visibility 0s linear 1.15s;
+    visibility 0s linear 0.55s;
 }
 
 .card-close:hover {
@@ -656,7 +630,7 @@
 }
 
 /* Подсказка под открыткой «Двигайте курсором — открытка объёмная».
-   Появляется с задержкой 1.45s после раскрытия и не ловит события мыши. */
+   Появляется с задержкой 0.6s после раскрытия и не ловит события мыши. */
 .stage__hint {
   display: flex;
   align-items: center;
@@ -674,7 +648,7 @@
   opacity: 0;
   pointer-events: none;
   transform: translateY(4px);
-  transition: opacity 0.7s ease 1.45s, transform 0.7s var(--ease-out) 1.45s;
+  transition: opacity 0.4s ease 0.6s, transform 0.4s var(--ease-out) 0.6s;
 }
 
 .stage.is-open .stage__hint {
@@ -699,33 +673,19 @@
   flex-wrap: wrap;
 }
 
-/* Одна миниатюра: 52px, мягкая тень и золотистый ореол, плавное покачивание
-   mini-float. filter меняется при наведении на обложку. */
+/* Одна миниатюра: 52px, статична (без бесконечного покачивания);
+   при наведении на обложку лишь чуть ярче. */
 .mini-ill {
   display: block;
   width: 52px;
   height: 52px;
   opacity: 0.95;
-  animation: mini-float 5.2s ease-in-out infinite;
   transition: opacity 0.35s ease;
 }
-
-/* Разные задержки покачивания (шаг 0.6s) — иллюстрации «дышат» по очереди. */
-.mini-ill:nth-child(2) { animation-delay: 0.6s; }
-.mini-ill:nth-child(3) { animation-delay: 1.2s; }
-.mini-ill:nth-child(4) { animation-delay: 1.8s; }
-.mini-ill:nth-child(5) { animation-delay: 2.4s; }
 
 /* Наведение на обложку подсвечивает миниатюры теплее. */
 .cover:hover .mini-ill {
   opacity: 1;
-}
-
-/* Уважение к настройке «уменьшить движение»: покачивание отключаем. */
-@media (prefers-reduced-motion: reduce) {
-  .mini-ill {
-    animation: none !important;
-  }
 }
 
 /* Узкие экраны: миниатюры меньше и стоят плотнее. */
@@ -762,7 +722,7 @@
 .cover__corner--bl { bottom: 20px; left: 20px; }
 .cover__corner--br { bottom: 20px; right: 20px; }
 
-/* Лёгкое покачивание колокольчиков вокруг верхней точки подвеса.
+/* Точка подвеса колокольчиков (анимации покачивания нет — декор статичен).
    transform-box: fill-box нужен для SVG-групп: тогда transform-origin
    top center отсчитывается от собственного bounding box колокольчика,
    а не от всего viewBox. */
@@ -772,7 +732,7 @@
 }
 
 /* Нижние углы отражены по Y — колокольчики компенсированы scale(1 -1)
-   в SVG и качаются от точки подвеса сверху. */
+   в SVG и смотрят от точки подвеса сверху. */
 .cover__corner--bl .corner__bell,
 .cover__corner--br .corner__bell {
   transform-origin: top center;
@@ -828,8 +788,8 @@
   font-weight: 600;
   letter-spacing: 0.14em;
   line-height: 1;
-  text-shadow: 0 0 30px rgba(246, 197, 107, 0.52), 0 0 70px rgba(246, 197, 107, 0.26), 0 2px 10px rgba(0, 0, 0, 0.32);
-  animation: cover-rise 0.85s var(--ease-out) 0.05s both;
+  text-shadow: 0 0 24px rgba(246, 197, 107, 0.44), 0 2px 6px rgba(0, 0, 0, 0.32);
+  animation: cover-rise 0.45s var(--ease-out) 0.03s both;
 }
 
 /* Два четырёхконечных ромбика-звезды по бокам года. Размер в em (0.26em)
@@ -843,7 +803,6 @@
   height: 0.26em;
   background: linear-gradient(135deg, #fff6d8 0%, #f6c56b 55%, #d9943a 100%);
   clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
-  filter: drop-shadow(0 0 8px rgba(246, 197, 107, 0.75));
 }
 
 /* Модальное окно желания: <dialog> с прозрачным фоном, саму карточку
@@ -872,11 +831,11 @@
 
 /* Анимация появления окна и подложки при открытии <dialog>. */
 .wish-dialog[open] {
-  animation: dialog-in 0.5s var(--ease-out) both;
+  animation: dialog-in 0.3s var(--ease-out) both;
 }
 
 .wish-dialog[open]::backdrop {
-  animation: backdrop-in 0.4s ease both;
+  animation: backdrop-in 0.25s ease both;
 }
 
 /* Карточка желания: многослойный «изумрудно-золотой» фон (тёплый свет
@@ -979,7 +938,6 @@
   transition:
     background-color 0.25s ease,
     border-color 0.25s ease,
-    box-shadow 0.25s ease,
     color 0.25s ease,
     transform 0.25s var(--ease-out);
 }
@@ -1004,14 +962,14 @@
   transform: scale(1.08);
 }
 
-/* Иконка-искорки над заголовком: золотая, с мягким ореолом. */
+/* Иконка-искорки над заголовком: золотая, без filter-ореола —
+   окно с ней анимируется, и фильтр пересчитывался бы каждый кадр. */
 .wish-card__icon {
   width: 34px;
   height: 34px;
   margin-bottom: 8px;
   color: var(--gold-300);
   transform-origin: center;
-  filter: drop-shadow(0 0 16px rgba(242, 192, 110, 0.68));
 }
 
 /* Надзаголовок «Минута волшебства» с бирюзовыми линиями по бокам
@@ -1139,17 +1097,10 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
-/* Мерцание искр вокруг центрального блока: от почти невидимой точки
-   к яркой звезде с поворотом на 20deg. */
-@keyframes spark-twinkle {
-  0%, 100% { opacity: 0.25; transform: scale(0.7) rotate(0deg); }
-  50% { opacity: 0.95; transform: scale(1.1) rotate(20deg); }
-}
-
-/* Появление диалога: всплытие на 18px вверх с лёгким масштабированием. */
+/* Появление диалога: только всплытие на 10px и прозрачность (без масштаба). */
 @keyframes dialog-in {
-  from { opacity: 0; transform: translateY(18px) scale(0.96); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 /* Плавное проявление подложки диалога. */
@@ -1158,9 +1109,9 @@
   to { opacity: 1; }
 }
 
-/* Каскадное появление элементов обложки: подъём на 16px и рост из 0.98. */
+/* Каскадное появление элементов обложки: только подъём на 10px и прозрачность. */
 @keyframes cover-rise {
-  from { opacity: 0; transform: translateY(16px) scale(0.98); }
+  from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: none; }
 }
 
@@ -1169,11 +1120,5 @@
 @keyframes cover-btn-in {
   from { opacity: 0; }
   to { opacity: 1; }
-}
-
-/* Покачивание мини-иллюстраций на обложке (подъём на 4px). */
-@keyframes mini-float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-4px); }
 }
 
