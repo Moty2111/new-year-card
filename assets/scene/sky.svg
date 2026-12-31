@@ -1,0 +1,356 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 760" width="640" height="760">
+  <!--
+    Файл: assets/scene/sky.svg — дальний слой ночной сцены «Новогодней открытки».
+    Назначение: небо с северным сиянием, звёздами и луной, дальние холмы и еловый лес,
+    снежное поле и деревня с тёплыми окнами на горизонте.
+    Палитра: ночной синий и бирюза (#082235 → #1f6672), сияние (#5fe3c4, #8f7cf5),
+    лунный свет (#fff0c8, #ffe9bd, #e4c188), снег (#cfe8f0 → #4f8496), окна (#ffd27a).
+  -->
+  <defs>
+    <!-- Фон неба: вертикальный градиент от ночной синевы к бирюзе и свечение у горизонта -->
+    <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#082235"/>
+      <stop offset="0.42" stop-color="#123d52"/>
+      <stop offset="0.76" stop-color="#1f6672"/>
+      <stop offset="1" stop-color="#1a5662"/>
+    </linearGradient>
+    <radialGradient id="horizonGlow" cx="0.5" cy="0.82" r="0.65">
+      <stop offset="0" stop-color="#4fc7b8" stop-opacity="0.48"/>
+      <stop offset="0.55" stop-color="#2f8a8a" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#0a2636" stop-opacity="0"/>
+    </radialGradient>
+    <!-- Северное сияние: бирюзовая и сиреневая ленты и два фильтра размытия -->
+    <linearGradient id="auroraTeal" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#5fe3c4"/><stop offset="0.5" stop-color="#8ff0dc"/><stop offset="1" stop-color="#5fe3c4"/>
+    </linearGradient>
+    <linearGradient id="auroraLilac" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#8f7cf5"/><stop offset="0.5" stop-color="#b9a8ff"/><stop offset="1" stop-color="#8f7cf5"/>
+    </linearGradient>
+    <filter id="auroraBlur" x="-30%" y="-60%" width="160%" height="220%">
+      <feGaussianBlur stdDeviation="16"/>
+    </filter>
+    <filter id="auroraBlurSoft" x="-30%" y="-60%" width="160%" height="220%">
+      <feGaussianBlur stdDeviation="9"/>
+    </filter>
+    <!-- Луна: мягкий ореол и диск с тёплым светом -->
+    <radialGradient id="moonHalo" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fff0c8" stop-opacity="0.56"/>
+      <stop offset="0.35" stop-color="#ffe09a" stop-opacity="0.30"/>
+      <stop offset="0.7" stop-color="#ffe09a" stop-opacity="0.10"/>
+      <stop offset="1" stop-color="#ffd98a" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="moonGrad" cx="0.36" cy="0.3" r="0.78">
+      <stop offset="0" stop-color="#fff9e8"/>
+      <stop offset="0.5" stop-color="#ffe9bd"/>
+      <stop offset="1" stop-color="#e4c188"/>
+    </radialGradient>
+    <!-- Дальние холмы, средний план, снежное поле и тёплое свечение окон -->
+    <linearGradient id="hillFar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1d5862"/><stop offset="1" stop-color="#164455"/>
+    </linearGradient>
+    <linearGradient id="hillMid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#164455"/><stop offset="1" stop-color="#0f3340"/>
+    </linearGradient>
+    <linearGradient id="snowFar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#cfe8f0"/><stop offset="0.45" stop-color="#8fbccb"/><stop offset="1" stop-color="#4f8496"/>
+    </linearGradient>
+    <radialGradient id="winGlow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ffd27a" stop-opacity="0.6"/>
+      <stop offset="0.5" stop-color="#ffc857" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#ffc857" stop-opacity="0"/>
+    </radialGradient>
+    <!-- Шаблон силуэта ели: многократно вставляется через <use> в лесах -->
+    <path id="pine" d="M 0 0 L -6 14 L -2.5 14 L -9 29 L -4 29 L -12 46 L -3 46 L -3 52 L 3 52 L 3 46 L 12 46 L 4 29 L 9 29 L 2.5 14 L 6 14 Z"/>
+  </defs>
+
+  <!-- Небо: основной градиент и мягкое бирюзовое свечение у линии горизонта -->
+  <rect width="640" height="760" fill="url(#skyGrad)"/>
+  <rect width="640" height="760" fill="url(#horizonGlow)"/>
+
+  <!-- Северное сияние: две размытые ленты (бирюзовая и сиреневая) -->
+  <g id="aurora" filter="url(#auroraBlur)">
+    <path d="M -40 170 C 60 80, 150 40, 250 70 C 330 94, 380 150, 470 140 C 540 132, 600 80, 680 60 L 680 130 C 610 150, 550 200, 470 205 C 380 210, 330 160, 250 135 C 160 108, 80 150, -40 240 Z" fill="url(#auroraTeal)" opacity="0.24"/>
+    <path d="M 40 230 C 130 140, 220 110, 310 140 C 390 167, 450 220, 540 200 C 590 189, 630 160, 670 150 L 670 195 C 620 215, 580 245, 530 255 C 440 272, 380 220, 300 195 C 220 170, 140 200, 40 290 Z" fill="url(#auroraLilac)" opacity="0.17"/>
+  </g>
+  <!-- Мягкие полосы и вертикальные «шторы» сияния поверх основного слоя -->
+  <g id="aurora-soft" filter="url(#auroraBlurSoft)">
+    <path d="M -20 110 C 80 30, 180 20, 280 55 C 360 83, 420 120, 510 100 C 570 87, 620 50, 670 40 L 670 85 C 610 105, 560 140, 500 150 C 410 165, 350 125, 275 100 C 180 68, 90 85, -20 160 Z" fill="url(#auroraTeal)" opacity="0.22"/>
+    <path d="M 90 80 C 160 40, 230 45, 300 75 C 370 105, 420 130, 490 115 C 540 104, 580 75, 630 65 L 630 92 C 580 105, 540 135, 490 146 C 415 160, 360 132, 295 105 C 225 76, 160 72, 90 112 Z" fill="#5fe3c4" opacity="0.16"/>
+    <path d="M 140 55 C 150 90, 152 130, 148 170 L 160 174 C 164 132, 162 90, 152 55 Z" fill="#5fe3c4" opacity="0.12"/>
+    <path d="M 330 80 C 340 110, 342 140, 338 175 L 350 178 C 354 142, 352 110, 342 80 Z" fill="#8f7cf5" opacity="0.12"/>
+    <path d="M 560 50 C 568 80, 570 110, 566 140 L 578 143 C 582 112, 580 80, 572 50 Z" fill="#5fe3c4" opacity="0.10"/>
+  </g>
+
+  <!-- Звёзды: россыпь мелких точек двух оттенков (холодный #eaf7ff и тёплый #ffe9bd) -->
+  <g id="stars">
+    <circle cx="608.7" cy="126.9" r="0.5" fill="#eaf7ff" opacity="0.47"/>
+    <circle cx="78.5" cy="241.5" r="0.5" fill="#eaf7ff" opacity="0.79"/>
+    <circle cx="341.9" cy="296.9" r="0.8" fill="#ffe9bd" opacity="0.87"/>
+    <circle cx="574.8" cy="378.2" r="1.1" fill="#eaf7ff" opacity="0.67"/>
+    <circle cx="111.9" cy="292" r="1.7" fill="#ffe9bd" opacity="0.85"/>
+    <circle cx="225" cy="335.4" r="0.8" fill="#eaf7ff" opacity="0.82"/>
+    <circle cx="47" cy="331.3" r="1.1" fill="#eaf7ff" opacity="0.74"/>
+    <circle cx="122.3" cy="308.2" r="1.5" fill="#eaf7ff" opacity="0.54"/>
+    <circle cx="334.3" cy="41.1" r="0.6" fill="#eaf7ff" opacity="0.3"/>
+    <circle cx="206.2" cy="98" r="0.5" fill="#eaf7ff" opacity="0.57"/>
+    <circle cx="344.1" cy="262.2" r="0.9" fill="#eaf7ff" opacity="0.74"/>
+    <circle cx="274.7" cy="369.2" r="0.5" fill="#eaf7ff" opacity="0.29"/>
+    <circle cx="461.7" cy="233.6" r="0.6" fill="#eaf7ff" opacity="0.46"/>
+    <circle cx="185.8" cy="145.2" r="0.8" fill="#eaf7ff" opacity="0.52"/>
+    <circle cx="81" cy="25" r="0.5" fill="#eaf7ff" opacity="0.72"/>
+    <circle cx="108.6" cy="311" r="0.5" fill="#eaf7ff" opacity="0.85"/>
+    <circle cx="579.3" cy="354.2" r="1" fill="#eaf7ff" opacity="0.33"/>
+    <circle cx="289.2" cy="398.7" r="1" fill="#eaf7ff" opacity="0.73"/>
+    <circle cx="264.2" cy="125.7" r="1.3" fill="#ffe9bd" opacity="0.61"/>
+    <circle cx="62.3" cy="241.8" r="0.6" fill="#eaf7ff" opacity="0.69"/>
+    <circle cx="313.7" cy="402.4" r="1.5" fill="#eaf7ff" opacity="0.67"/>
+    <circle cx="149.6" cy="277.1" r="0.7" fill="#eaf7ff" opacity="0.49"/>
+    <circle cx="87.2" cy="162.6" r="1" fill="#eaf7ff" opacity="0.84"/>
+    <circle cx="396.3" cy="409.7" r="0.6" fill="#ffe9bd" opacity="0.46"/>
+    <circle cx="47.9" cy="105.4" r="1.5" fill="#eaf7ff" opacity="0.76"/>
+    <circle cx="323.9" cy="53.9" r="0.9" fill="#eaf7ff" opacity="0.81"/>
+    <circle cx="608.7" cy="368.9" r="1.6" fill="#eaf7ff" opacity="0.38"/>
+    <circle cx="357" cy="409.2" r="0.5" fill="#ffe9bd" opacity="0.33"/>
+    <circle cx="585.9" cy="303.5" r="1.7" fill="#eaf7ff" opacity="0.84"/>
+    <circle cx="168.9" cy="42.5" r="0.5" fill="#eaf7ff" opacity="0.7"/>
+    <circle cx="114.9" cy="345.4" r="1.5" fill="#ffe9bd" opacity="0.71"/>
+    <circle cx="275.5" cy="32.8" r="0.5" fill="#eaf7ff" opacity="0.67"/>
+    <circle cx="90.5" cy="275.7" r="0.8" fill="#eaf7ff" opacity="0.41"/>
+    <circle cx="261.7" cy="82.5" r="1.8" fill="#eaf7ff" opacity="0.36"/>
+    <circle cx="186.7" cy="285.1" r="0.9" fill="#eaf7ff" opacity="0.5"/>
+    <circle cx="436.4" cy="379.5" r="0.9" fill="#ffe9bd" opacity="0.5"/>
+    <circle cx="409.9" cy="91.2" r="0.8" fill="#eaf7ff" opacity="0.47"/>
+    <circle cx="331.9" cy="314.1" r="0.5" fill="#eaf7ff" opacity="0.76"/>
+    <circle cx="488" cy="338.9" r="0.5" fill="#eaf7ff" opacity="0.4"/>
+    <circle cx="160.8" cy="318.8" r="0.5" fill="#eaf7ff" opacity="0.83"/>
+    <circle cx="505.2" cy="271.9" r="0.5" fill="#eaf7ff" opacity="0.51"/>
+    <circle cx="400.4" cy="433.5" r="0.5" fill="#eaf7ff" opacity="0.81"/>
+    <circle cx="279.5" cy="147.6" r="0.5" fill="#eaf7ff" opacity="0.46"/>
+    <circle cx="259.2" cy="271.9" r="1.2" fill="#eaf7ff" opacity="0.6"/>
+    <circle cx="343.4" cy="87.9" r="0.5" fill="#eaf7ff" opacity="0.46"/>
+    <circle cx="84" cy="298.7" r="1.5" fill="#eaf7ff" opacity="0.41"/>
+    <circle cx="395.5" cy="368.2" r="1.8" fill="#eaf7ff" opacity="0.64"/>
+    <circle cx="541.4" cy="371.1" r="0.9" fill="#eaf7ff" opacity="0.71"/>
+    <circle cx="314.3" cy="145.2" r="0.6" fill="#ffe9bd" opacity="0.28"/>
+    <circle cx="440.3" cy="347.5" r="0.5" fill="#eaf7ff" opacity="0.73"/>
+    <circle cx="565.6" cy="373.1" r="0.5" fill="#eaf7ff" opacity="0.45"/>
+    <circle cx="220.8" cy="407.2" r="1.9" fill="#eaf7ff" opacity="0.32"/>
+    <circle cx="230.6" cy="343.1" r="0.7" fill="#eaf7ff" opacity="0.77"/>
+    <circle cx="470.5" cy="258.4" r="0.5" fill="#eaf7ff" opacity="0.62"/>
+    <circle cx="85.5" cy="176.8" r="1.1" fill="#eaf7ff" opacity="0.56"/>
+    <circle cx="222.9" cy="351.9" r="1.2" fill="#eaf7ff" opacity="0.79"/>
+    <circle cx="113.3" cy="195" r="1.6" fill="#eaf7ff" opacity="0.78"/>
+    <circle cx="141.2" cy="381.2" r="0.6" fill="#eaf7ff" opacity="0.4"/>
+    <circle cx="309.4" cy="422.4" r="0.7" fill="#eaf7ff" opacity="0.48"/>
+    <circle cx="212.1" cy="211.7" r="0.5" fill="#eaf7ff" opacity="0.62"/>
+    <circle cx="38.5" cy="333.2" r="1.7" fill="#eaf7ff" opacity="0.48"/>
+    <circle cx="229.8" cy="110.7" r="0.6" fill="#eaf7ff" opacity="0.7"/>
+    <circle cx="256.5" cy="379.4" r="0.5" fill="#ffe9bd" opacity="0.32"/>
+    <circle cx="524.6" cy="39.5" r="0.5" fill="#eaf7ff" opacity="0.31"/>
+    <circle cx="289.5" cy="387.6" r="0.5" fill="#eaf7ff" opacity="0.52"/>
+    <circle cx="371.5" cy="134.7" r="0.6" fill="#ffe9bd" opacity="0.82"/>
+    <circle cx="528.2" cy="244.5" r="1.9" fill="#eaf7ff" opacity="0.46"/>
+    <circle cx="262" cy="415.2" r="1.2" fill="#ffe9bd" opacity="0.36"/>
+    <circle cx="591.6" cy="266.5" r="1.3" fill="#ffe9bd" opacity="0.74"/>
+    <circle cx="232.4" cy="208.7" r="1.2" fill="#eaf7ff" opacity="0.79"/>
+    <circle cx="176.9" cy="150.3" r="1" fill="#eaf7ff" opacity="0.32"/>
+    <circle cx="606.9" cy="62.4" r="0.5" fill="#eaf7ff" opacity="0.65"/>
+    <circle cx="254.1" cy="177.9" r="0.8" fill="#eaf7ff" opacity="0.54"/>
+    <circle cx="562.1" cy="425.9" r="1.6" fill="#ffe9bd" opacity="0.74"/>
+    <circle cx="96.6" cy="278.2" r="1.6" fill="#eaf7ff" opacity="0.61"/>
+    <circle cx="29.6" cy="327.1" r="1.5" fill="#eaf7ff" opacity="0.3"/>
+    <circle cx="177.7" cy="344.8" r="0.9" fill="#eaf7ff" opacity="0.59"/>
+    <circle cx="602.3" cy="123.6" r="0.9" fill="#eaf7ff" opacity="0.65"/>
+    <circle cx="41.6" cy="388" r="0.5" fill="#eaf7ff" opacity="0.4"/>
+    <circle cx="187.8" cy="222.9" r="1.7" fill="#eaf7ff" opacity="0.34"/>
+    <circle cx="348.7" cy="378.1" r="0.5" fill="#eaf7ff" opacity="0.74"/>
+    <circle cx="357.4" cy="324.4" r="1" fill="#eaf7ff" opacity="0.85"/>
+    <circle cx="364.2" cy="137.5" r="1" fill="#eaf7ff" opacity="0.53"/>
+    <circle cx="247.1" cy="410.4" r="1.8" fill="#eaf7ff" opacity="0.71"/>
+    <circle cx="308.4" cy="74.5" r="0.9" fill="#eaf7ff" opacity="0.78"/>
+    <circle cx="115.1" cy="223.5" r="1.5" fill="#eaf7ff" opacity="0.9"/>
+    <!-- Дополнительные звёзды в разреженных участках неба -->
+    <circle cx="163" cy="110" r="0.8" fill="#ffe9bd" opacity="0.62"/>
+    <circle cx="64" cy="148" r="0.7" fill="#eaf7ff" opacity="0.58"/>
+    <circle cx="398" cy="198" r="0.7" fill="#eaf7ff" opacity="0.5"/>
+    <circle cx="455" cy="118" r="0.7" fill="#eaf7ff" opacity="0.55"/>
+    <circle cx="520" cy="188" r="1.2" fill="#eaf7ff" opacity="0.72"/>
+    <circle cx="556" cy="218" r="0.6" fill="#ffe9bd" opacity="0.6"/>
+  </g>
+  <!-- Крупные мерцающие звёзды: ореол, четырёхлучевая искра и яркое ядро -->
+  <g id="sparkles">
+    <g>
+      <circle cx="72" cy="62" r="18.2" fill="#eaf7ff" opacity="0.10"/>
+      <path d="M 72 55 Q 73.1 60.9 79 62 Q 73.1 63.1 72 69 Q 70.9 63.1 65 62 Q 70.9 60.9 72 55 Z" fill="#eaf7ff" opacity="0.95"/>
+      <circle cx="72" cy="62" r="1.5" fill="#ffffff"/>
+    </g>
+    <g>
+      <circle cx="228" cy="44" r="13" fill="#ffe9bd" opacity="0.10"/>
+      <path d="M 228 39 Q 228.8 43.2 233 44 Q 228.8 44.8 228 49 Q 227.2 44.8 223 44 Q 227.2 43.2 228 39 Z" fill="#ffe9bd" opacity="0.95"/>
+      <circle cx="228" cy="44" r="1.1" fill="#ffffff"/>
+    </g>
+    <g>
+      <circle cx="392" cy="72" r="15.6" fill="#eaf7ff" opacity="0.10"/>
+      <path d="M 392 66 Q 393 71 398 72 Q 393 73 392 78 Q 391 73 386 72 Q 391 71 392 66 Z" fill="#eaf7ff" opacity="0.95"/>
+      <circle cx="392" cy="72" r="1.3" fill="#ffffff"/>
+    </g>
+    <g>
+      <circle cx="588" cy="96" r="13" fill="#ffe9bd" opacity="0.10"/>
+      <path d="M 588 91 Q 588.8 95.2 593 96 Q 588.8 96.8 588 101 Q 587.2 96.8 583 96 Q 587.2 95.2 588 91 Z" fill="#ffe9bd" opacity="0.95"/>
+      <circle cx="588" cy="96" r="1.1" fill="#ffffff"/>
+    </g>
+    <g>
+      <circle cx="140" cy="190" r="11.7" fill="#eaf7ff" opacity="0.10"/>
+      <path d="M 140 185.5 Q 140.7 189.3 144.5 190 Q 140.7 190.7 140 194.5 Q 139.3 190.7 135.5 190 Q 139.3 189.3 140 185.5 Z" fill="#eaf7ff" opacity="0.95"/>
+      <circle cx="140" cy="190" r="1" fill="#ffffff"/>
+    </g>
+    <g>
+      <circle cx="430" cy="250" r="10.4" fill="#ffe9bd" opacity="0.10"/>
+      <path d="M 430 246 Q 430.6 249.4 434 250 Q 430.6 250.6 430 254 Q 429.4 250.6 426 250 Q 429.4 249.4 430 246 Z" fill="#ffe9bd" opacity="0.95"/>
+      <circle cx="430" cy="250" r="0.9" fill="#ffffff"/>
+    </g>
+    <!-- Две дополнительные небольшие искры по краям неба -->
+    <g>
+      <circle cx="500" cy="292" r="11.7" fill="#eaf7ff" opacity="0.10"/>
+      <path d="M 500 287.5 Q 500.7 291.3 504.5 292 Q 500.7 292.7 500 296.5 Q 499.3 292.7 495.5 292 Q 499.3 291.3 500 287.5 Z" fill="#eaf7ff" opacity="0.95"/>
+      <circle cx="500" cy="292" r="1" fill="#ffffff"/>
+    </g>
+    <g>
+      <circle cx="36" cy="214" r="10.4" fill="#ffe9bd" opacity="0.10"/>
+      <path d="M 36 210 Q 36.6 213.4 40 214 Q 36.6 214.6 36 218 Q 35.4 214.6 32 214 Q 35.4 213.4 36 210 Z" fill="#ffe9bd" opacity="0.95"/>
+      <circle cx="36" cy="214" r="0.9" fill="#ffffff"/>
+    </g>
+  </g>
+
+  <!-- Луна: ореол, диск с градиентом, лунные пятна и тонкий светлый контур -->
+  <g id="moon">
+    <circle cx="485" cy="132" r="160" fill="url(#moonHalo)"/>
+    <circle cx="485" cy="132" r="62" fill="url(#moonGrad)"/>
+    <circle cx="466" cy="112" r="10" fill="#d9b77e" opacity="0.16"/>
+    <circle cx="505" cy="150" r="14" fill="#d9b77e" opacity="0.14"/>
+    <circle cx="470" cy="158" r="6" fill="#d9b77e" opacity="0.16"/>
+    <circle cx="512" cy="108" r="7" fill="#d9b77e" opacity="0.14"/>
+    <circle cx="492" cy="170" r="5" fill="#d9b77e" opacity="0.14"/>
+    <circle cx="485" cy="132" r="62" fill="none" stroke="#fff3d6" stroke-width="1.5" opacity="0.35"/>
+  </g>
+
+  <!-- Дальние холмы: плавный силуэт за деревней -->
+  <g id="far-hills">
+    <path d="M 0 596 C 60 578, 120 582, 190 596 C 260 610, 320 586, 390 584 C 460 582, 520 600, 580 590 C 605 586, 625 588, 640 592 L 640 760 L 0 760 Z" fill="url(#hillFar)"/>
+  </g>
+  <!-- Дальний еловый лес: полупрозрачные силуэты елей из шаблона #pine -->
+  <g id="far-pines">
+    <use href="#pine" transform="translate(18 561) scale(0.75)" fill="#1d5862" opacity="0.85"/>
+    <use href="#pine" transform="translate(38 562.8) scale(0.6)" fill="#1d5862" opacity="0.8"/>
+    <use href="#pine" transform="translate(58 553.8) scale(0.85)" fill="#1d5862" opacity="0.9"/>
+    <use href="#pine" transform="translate(82 570.2) scale(0.65)" fill="#164455" opacity="0.85"/>
+    <use href="#pine" transform="translate(104 556.4) scale(0.8)" fill="#1d5862" opacity="0.9"/>
+    <use href="#pine" transform="translate(128 572.8) scale(0.6)" fill="#164455" opacity="0.8"/>
+    <use href="#pine" transform="translate(150 563.6) scale(0.7)" fill="#1d5862" opacity="0.85"/>
+    <use href="#pine" transform="translate(250 572.2) scale(0.65)" fill="#1d5862" opacity="0.8"/>
+    <use href="#pine" transform="translate(272 556.4) scale(0.8)" fill="#1d5862" opacity="0.9"/>
+    <use href="#pine" transform="translate(294 574.8) scale(0.6)" fill="#164455" opacity="0.8"/>
+    <use href="#pine" transform="translate(350 557.6) scale(0.7)" fill="#1d5862" opacity="0.85"/>
+    <use href="#pine" transform="translate(372 543.8) scale(0.85)" fill="#1d5862" opacity="0.9"/>
+    <use href="#pine" transform="translate(394 560.2) scale(0.65)" fill="#164455" opacity="0.85"/>
+    <use href="#pine" transform="translate(416 551) scale(0.75)" fill="#1d5862" opacity="0.9"/>
+    <use href="#pine" transform="translate(440 568.8) scale(0.6)" fill="#164455" opacity="0.8"/>
+    <use href="#pine" transform="translate(500 561.6) scale(0.7)" fill="#1d5862" opacity="0.85"/>
+    <use href="#pine" transform="translate(522 547.8) scale(0.85)" fill="#1d5862" opacity="0.9"/>
+    <use href="#pine" transform="translate(546 568.8) scale(0.6)" fill="#164455" opacity="0.8"/>
+    <use href="#pine" transform="translate(570 552.4) scale(0.8)" fill="#1d5862" opacity="0.9"/>
+    <use href="#pine" transform="translate(594 566.2) scale(0.65)" fill="#164455" opacity="0.85"/>
+    <use href="#pine" transform="translate(616 549.8) scale(0.85)" fill="#1d5862" opacity="0.9"/>
+    <use href="#pine" transform="translate(632 568.8) scale(0.6)" fill="#164455" opacity="0.8"/>
+  </g>
+  <!-- Средний план: более тёмные холмы перед дальним лесом -->
+  <g id="mid-hills">
+    <path d="M 0 622 C 70 604, 140 610, 210 622 C 290 636, 360 612, 440 614 C 510 616, 570 606, 640 614 L 640 760 L 0 760 Z" fill="url(#hillMid)"/>
+  </g>
+  <!-- Средний еловый лес: крупные тёмные ели на переднем крае холмов -->
+  <g id="mid-pines">
+    <use href="#pine" transform="translate(14 583) scale(1.25)" fill="#123c4a" opacity="1"/>
+    <use href="#pine" transform="translate(36 589.4) scale(1.05)" fill="#0f3340" opacity="1"/>
+    <use href="#pine" transform="translate(58 582.4) scale(1.3)" fill="#123c4a" opacity="1"/>
+    <use href="#pine" transform="translate(84 588.8) scale(1.1)" fill="#0f3340" opacity="1"/>
+    <use href="#pine" transform="translate(110 587.6) scale(1.2)" fill="#123c4a" opacity="1"/>
+    <use href="#pine" transform="translate(136 594) scale(1)" fill="#0f3340" opacity="1"/>
+    <use href="#pine" transform="translate(178 596.6) scale(0.95)" fill="#123c4a" opacity="1"/>
+    <use href="#pine" transform="translate(194 600.4) scale(0.8)" fill="#0f3340" opacity="1"/>
+    <use href="#pine" transform="translate(262 594) scale(1)" fill="#123c4a" opacity="1"/>
+    <use href="#pine" transform="translate(286 582.2) scale(1.15)" fill="#0f3340" opacity="1"/>
+    <use href="#pine" transform="translate(456 599.2) scale(0.9)" fill="#123c4a" opacity="1"/>
+    <use href="#pine" transform="translate(472 587.4) scale(1.05)" fill="#0f3340" opacity="1"/>
+    <use href="#pine" transform="translate(498 601.2) scale(0.9)" fill="#123c4a" opacity="1"/>
+    <use href="#pine" transform="translate(604 586.2) scale(1.15)" fill="#123c4a" opacity="1"/>
+    <use href="#pine" transform="translate(624 574.4) scale(1.3)" fill="#0f3340" opacity="1"/>
+    <use href="#pine" transform="translate(636 598) scale(1)" fill="#123c4a" opacity="1"/>
+  </g>
+  <!-- Снежное поле: светлый склон и два блика на снегу -->
+  <g id="snowfield">
+    <path d="M 0 648 C 80 638, 160 642, 240 646 C 320 650, 400 640, 480 640 C 550 640, 600 646, 640 644 L 640 760 L 0 760 Z" fill="url(#snowFar)"/>
+    <path d="M 20 656 C 90 650, 150 654, 220 658" fill="none" stroke="#eef9fd" stroke-width="2" opacity="0.5" stroke-linecap="round"/>
+    <path d="M 430 652 C 500 646, 570 650, 630 654" fill="none" stroke="#eef9fd" stroke-width="2" opacity="0.5" stroke-linecap="round"/>
+  </g>
+  <!-- Деревня на горизонте: пять домиков с заснеженными крышами и тёплыми окнами -->
+  <g id="village">
+    <!-- Домик 1 (левый): труба с дымом, окно со светом и переплётом -->
+    <g id="house-1">
+      <circle cx="175" cy="622" r="14" fill="url(#winGlow)"/>
+      <rect x="183" y="600" width="4" height="10" fill="#0d2a36"/><ellipse cx="185" cy="600" rx="3" ry="1.6" fill="#dceff5"/>
+      <rect x="162" y="612" width="26" height="16" fill="#12323f"/>
+      <path d="M 157 614 L 175 598 L 193 614 Z" fill="#0d2a36"/>
+      <path d="M 155 614 L 175 597 L 195 614 C 190 618 184 613 175 616 C 166 619 160 613 155 614 Z" fill="#e6f4f9"/>
+      <rect x="164" y="622" width="4" height="6" rx="0.8" fill="#0a1f2a"/>
+      <rect x="171" y="618" width="8" height="8" rx="1" fill="#ffd27a"/>
+      <path d="M 175 618 V 626 M 171 622 H 179" stroke="#6b4a2a" stroke-width="0.8" opacity="0.8"/>
+      <rect x="171" y="618" width="8" height="8" rx="1" fill="none" stroke="#f6c56b" stroke-width="0.7" opacity="0.7"/>
+    </g>
+    <!-- Домик 2: самый крупный, с трубой и высоким окном -->
+    <g id="house-2">
+      <circle cx="203.5" cy="620" r="16" fill="url(#winGlow)"/>
+      <rect x="213" y="594" width="5" height="12" fill="#0d2a36"/><ellipse cx="215.5" cy="594" rx="3.5" ry="1.6" fill="#dceff5"/>
+      <rect x="188" y="608" width="30" height="20" fill="#143b47"/>
+      <path d="M 183 610 L 203 590 L 223 610 Z" fill="#0d2a36"/>
+      <path d="M 181 610 L 203 589 L 225 610 C 220 614 214 609 203 612 C 192 615 186 609 181 610 Z" fill="#e6f4f9"/>
+      <rect x="190" y="619" width="5" height="9" rx="0.8" fill="#0a1f2a"/>
+      <rect x="199" y="615" width="9" height="10" rx="1" fill="#ffd27a"/>
+      <path d="M 203.5 615 V 625 M 199 620 H 208" stroke="#6b4a2a" stroke-width="0.8" opacity="0.8"/>
+      <rect x="199" y="615" width="9" height="10" rx="1" fill="none" stroke="#f6c56b" stroke-width="0.7" opacity="0.7"/>
+    </g>
+    <!-- Домик 3: компактный, примыкает к среднему домику -->
+    <g id="house-3">
+      <circle cx="226.5" cy="621.5" r="12" fill="url(#winGlow)"/>
+      <rect x="216" y="614" width="22" height="14" fill="#12323f"/>
+      <path d="M 211 616 L 227 600 L 243 616 Z" fill="#0d2a36"/>
+      <path d="M 209 616 L 227 599 L 245 616 C 240 620 234 615 227 618 C 220 621 214 615 209 616 Z" fill="#e6f4f9"/>
+      <rect x="217" y="621" width="4" height="7" rx="0.8" fill="#0a1f2a"/>
+      <rect x="223" y="618" width="7" height="7" rx="1" fill="#ffd27a"/>
+      <path d="M 226.5 618 V 625 M 223 621.5 H 230" stroke="#6b4a2a" stroke-width="0.8" opacity="0.8"/>
+      <rect x="223" y="618" width="7" height="7" rx="1" fill="none" stroke="#f6c56b" stroke-width="0.7" opacity="0.7"/>
+    </g>
+    <!-- Домик 4: маленький правый домик -->
+    <g id="house-4">
+      <circle cx="447.5" cy="626.5" r="12" fill="url(#winGlow)"/>
+      <rect x="438" y="619" width="20" height="13" fill="#12323f"/>
+      <path d="M 433 621 L 448 607 L 463 621 Z" fill="#0d2a36"/>
+      <path d="M 431 621 L 448 606 L 465 621 C 460 625 454 620 448 623 C 442 626 436 620 431 621 Z" fill="#e6f4f9"/>
+      <rect x="439" y="625" width="4" height="7" rx="0.8" fill="#0a1f2a"/>
+      <rect x="444" y="623" width="7" height="7" rx="1" fill="#ffd27a"/>
+      <path d="M 447.5 623 V 630 M 444 626.5 H 451" stroke="#6b4a2a" stroke-width="0.8" opacity="0.8"/>
+      <rect x="444" y="623" width="7" height="7" rx="1" fill="none" stroke="#f6c56b" stroke-width="0.7" opacity="0.7"/>
+    </g>
+    <!-- Домик 5: крайний правый, с трубой и дымом -->
+    <g id="house-5">
+      <circle cx="476" cy="625" r="14" fill="url(#winGlow)"/>
+      <rect x="482" y="604" width="4" height="10" fill="#0d2a36"/><ellipse cx="484" cy="604" rx="3" ry="1.6" fill="#dceff5"/>
+      <rect x="464" y="616" width="24" height="16" fill="#143b47"/>
+      <path d="M 459 618 L 476 600 L 493 618 Z" fill="#0d2a36"/>
+      <path d="M 457 618 L 476 599 L 495 618 C 490 622 484 617 476 620 C 468 623 462 617 457 618 Z" fill="#e6f4f9"/>
+      <rect x="466" y="624" width="4" height="8" rx="0.8" fill="#0a1f2a"/>
+      <rect x="472" y="621" width="8" height="8" rx="1" fill="#ffd27a"/>
+      <path d="M 476 621 V 629 M 472 625 H 480" stroke="#6b4a2a" stroke-width="0.8" opacity="0.8"/>
+      <rect x="472" y="621" width="8" height="8" rx="1" fill="none" stroke="#f6c56b" stroke-width="0.7" opacity="0.7"/>
+    </g>
+  </g>
+</svg>

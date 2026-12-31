@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <radialGradient id="g" cx="35%" cy="30%" r="78%">
+      <stop offset="0%" stop-color="#1a3d56"/>
+      <stop offset="100%" stop-color="#07131d"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fff3c8"/>
+      <stop offset="45%" stop-color="#f6c56b"/>
+      <stop offset="100%" stop-color="#d89243"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="45%" r="50%">
+      <stop offset="0%" stop-color="#ffe08a" stop-opacity=".35"/>
+      <stop offset="100%" stop-color="#ffe08a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="64" height="64" rx="18" fill="url(#g)"/>
+  <rect x="7" y="7" width="50" height="50" rx="13" fill="none" stroke="#f6c56b" stroke-opacity=".32"/>
+  <circle cx="32" cy="32" r="18" fill="url(#glow)"/>
+  <g fill="none" stroke="url(#gold)" stroke-linecap="round" stroke-width="2.1">
+    <line x1="32" y1="13.5" x2="32" y2="50.5"/>
+    <line x1="13.5" y1="32" x2="50.5" y2="32"/>
+    <line x1="19.1" y1="19.1" x2="44.9" y2="44.9"/>
+    <line x1="44.9" y1="19.1" x2="19.1" y2="44.9"/>
+    <polyline points="26.2,17.8 32,23.8 37.8,17.8"/>
+    <polyline points="26.2,46.2 32,40.2 37.8,46.2"/>
+    <polyline points="17.8,26.2 23.8,32 17.8,37.8"/>
+    <polyline points="46.2,26.2 40.2,32 46.2,37.8"/>
+  </g>
+  <circle cx="32" cy="32" r="3.4" fill="#f6c56b"/>
+  <circle cx="32" cy="32" r="1.4" fill="#fff6d8"/>
+  <circle cx="32" cy="13.5" r="1.7" fill="#f2e6cf"/>
+  <circle cx="32" cy="50.5" r="1.7" fill="#f2e6cf"/>
+  <circle cx="13.5" cy="32" r="1.7" fill="#f2e6cf"/>
+  <circle cx="50.5" cy="32" r="1.7" fill="#f2e6cf"/>
+  <path d="M49 14.5l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8z" fill="#fff2c2"/>
+</svg>

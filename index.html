@@ -1,0 +1,1361 @@
+<!doctype html>
+<!--
+  index.html — главная страница новогодней открытки.
+  Содержит: SVG-спрайт иконок, фон и снег на canvas, шапку, сцену-открытку
+  (поздравление, иллюстрацию, обложку-конверт с уголками), диалог желаний,
+  тост-уведомление и заметку noscript. Стили — в css/, логика — в js/.
+-->
+<html lang="ru" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>С Новым годом! — зимняя открытка</title>
+  <meta name="description" content="Открой зимнюю открытку: полярная ночь, сияющая ёлка, Дед Мороз, снеговик и тёплые слова на Новый год.">
+  <meta name="theme-color" content="#061621">
+  <meta name="color-scheme" content="dark">
+  <!-- Ранняя замена класса no-js на js: до отрисовки, чтобы не было мигания -->
+  <script>document.documentElement.classList.replace('no-js', 'js');</script>
+
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:title" content="С Новым годом! — зимняя открытка">
+  <meta property="og:description" content="Полярная ночь, сияющая ёлка и немного волшебства. Открой открытку и загадай желание.">
+  <meta property="og:image" content="assets/og-cover.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="С Новым годом! — зимняя открытка">
+  <meta name="twitter:description" content="Полярная ночь, сияющая ёлка и немного волшебства.">
+  <meta name="twitter:image" content="assets/og-cover.png">
+
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/cormorant-garamond-var-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/cover.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <!-- Сценарии: снег на canvas и логика открытки (defer — после разбора DOM) -->
+  <script src="js/snow.js" defer></script>
+  <script src="js/main.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" id="skip-link" href="#greeting-title">Перейти к открытке</a>
+
+  <!-- SVG-спрайт иконок: скрытые символы i-* подключаются тегом use по id -->
+  <svg class="svg-sprite" aria-hidden="true" focusable="false" width="0" height="0">
+    <symbol id="i-sparkles" viewBox="0 0 24 24">
+      <path d="M10.1 2.6c.28-.72 1.32-.72 1.6 0l1.66 4.62a.9.9 0 0 0 .54.54l4.62 1.66c.72.28.72 1.32 0 1.6l-4.62 1.66a.9.9 0 0 0-.54.54l-1.66 4.62c-.28.72-1.32.72-1.6 0l-1.66-4.62a.9.9 0 0 0-.54-.54l-4.62-1.66c-.72-.28-.72-1.32 0-1.6l4.62-1.66a.9.9 0 0 0 .54-.54l1.66-4.62Z"/>
+      <path d="M18.1 2.1c.18-.46.82-.46 1 0l.62 1.64c.08.2.24.36.44.44l1.64.62c.46.18.46.82 0 1l-1.64.62a.65.65 0 0 0-.44.44l-.62 1.64c-.18.46-.82.46-1 0l-.62-1.64a.65.65 0 0 0-.44-.44l-1.64-.62c-.46-.18-.46-.82 0-1l1.64-.62a.65.65 0 0 0 .44-.44l.62-1.64Z" opacity=".85"/>
+      <path d="M5.3 16.2c.12-.3.54-.3.66 0l.4 1.04c.05.13.15.23.28.28l1.04.4c.3.12.3.54 0 .66l-1.04.4a.42.42 0 0 0-.28.28l-.4 1.04c-.12.3-.54.3-.66 0l-.4-1.04a.42.42 0 0 0-.28-.28l-1.04-.4c-.3-.12-.3-.54 0-.66l1.04-.4a.42.42 0 0 0 .28-.28l.4-1.04Z" opacity=".65"/>
+    </symbol>
+    <symbol id="i-star" viewBox="0 0 24 24">
+      <path d="m12 2.3 2.82 5.72 6.31.92-4.57 4.45 1.08 6.28L12 16.73l-5.64 2.94 1.08-6.28-4.57-4.45 6.31-.92L12 2.3Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="18" cy="5.5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="18.5" r="2.6"/>
+      <path d="M8.35 10.72 15.6 7.05M8.35 13.28l7.25 3.67"/>
+      <circle cx="18" cy="5.5" r=".9" fill="currentColor" stroke="none"/>
+      <circle cx="6" cy="12" r=".9" fill="currentColor" stroke="none"/>
+      <circle cx="18" cy="18.5" r=".9" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="i-snow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <g transform="rotate(0 12 12)"><path d="M12 12V2.6M12 8.1 9.9 6.2M12 8.1l2.1-1.9M12 5.3l-1.4-1.2M12 5.3l1.4-1.2"/></g>
+      <g transform="rotate(60 12 12)"><path d="M12 12V2.6M12 8.1 9.9 6.2M12 8.1l2.1-1.9M12 5.3l-1.4-1.2M12 5.3l1.4-1.2"/></g>
+      <g transform="rotate(120 12 12)"><path d="M12 12V2.6M12 8.1 9.9 6.2M12 8.1l2.1-1.9M12 5.3l-1.4-1.2M12 5.3l1.4-1.2"/></g>
+      <g transform="rotate(180 12 12)"><path d="M12 12V2.6M12 8.1 9.9 6.2M12 8.1l2.1-1.9M12 5.3l-1.4-1.2M12 5.3l1.4-1.2"/></g>
+      <g transform="rotate(240 12 12)"><path d="M12 12V2.6M12 8.1 9.9 6.2M12 8.1l2.1-1.9M12 5.3l-1.4-1.2M12 5.3l1.4-1.2"/></g>
+      <g transform="rotate(300 12 12)"><path d="M12 12V2.6M12 8.1 9.9 6.2M12 8.1l2.1-1.9M12 5.3l-1.4-1.2M12 5.3l1.4-1.2"/></g>
+      <path d="m12 9.9 1.85 1.05v2.1L12 14.1l-1.85-1.05v-2.1L12 9.9Z"/>
+    </symbol>
+    <symbol id="i-envelope" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="2.8" y="4.8" width="18.4" height="14.4" rx="2.8"/>
+      <path d="m3.8 6.7 8.2 6 8.2-6"/>
+      <path d="m4.2 18.2 5-4.1M19.8 18.2l-5-4.1" opacity=".55"/>
+      <path d="m12 11.1.72 1.46 1.61.23-1.17 1.13.28 1.6-1.44-.76-1.44.76.28-1.6-1.17-1.13 1.61-.23L12 11.1Z" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4.2 12h15.2M13.4 6.4l5.8 5.6-5.8 5.6"/>
+    </symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20.2 11.4a8.2 8.2 0 1 0-2.25 6.2"/><path d="M20.2 5.2v6.2H14"/>
+    </symbol>
+    <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+      <path d="M6.2 6.2 17.8 17.8M17.8 6.2 6.2 17.8"/>
+    </symbol>
+    <symbol id="i-gift" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4.2 11.8v8.2a1.8 1.8 0 0 0 1.8 1.8h12a1.8 1.8 0 0 0 1.8-1.8v-8.2"/>
+      <rect x="2.5" y="7.2" width="19" height="4.6" rx="1.4"/>
+      <path d="M12 7.2v14.6"/>
+      <path d="M2.5 13.6h19" opacity=".6"/>
+      <path d="M12 7.1c-1.8 0-4.4-.5-4.4-2.5 0-1.6 1.6-2.2 2.9-.9L12 7.1Z"/>
+      <path d="M12 7.1c1.8 0 4.4-.5 4.4-2.5 0-1.6-1.6-2.2-2.9-.9L12 7.1Z"/>
+      <circle cx="5.4" cy="6.8" r=".75" fill="currentColor" stroke="none" opacity=".85"/>
+      <circle cx="18.5" cy="6.8" r=".65" fill="currentColor" stroke="none" opacity=".7"/>
+      <circle cx="8.6" cy="6.9" r=".5" fill="currentColor" stroke="none" opacity=".6"/>
+    </symbol>
+  </svg>
+
+  <!-- Фон: северное сияние, лента, звёзды, зерно и виньетка (декор) -->
+  <div class="bg" aria-hidden="true">
+    <div class="bg__aurora bg__aurora--teal"></div>
+    <div class="bg__aurora bg__aurora--violet"></div>
+    <div class="bg__aurora bg__aurora--gold"></div>
+    <div class="bg__ribbon"></div>
+    <div class="bg__stars"></div>
+    <div class="bg__grain"></div>
+    <div class="bg__vignette"></div>
+  </div>
+
+  <!-- Снег на canvas: рисует js/snow.js, декоративен и скрыт от скринридеров -->
+  <canvas id="snow-canvas" class="snow-canvas" aria-hidden="true"></canvas>
+
+  <!-- Шапка: бренд-ссылка «Полярная почта» и переключатель снега -->
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Полярная почта — в начало">
+      <svg class="icon brand__icon" aria-hidden="true"><use href="#i-sparkles"/></svg>
+      <span class="brand__text">Полярная почта</span>
+    </a>
+
+    <button class="snow-toggle" id="snow-toggle" type="button" aria-pressed="true" aria-label="Выключить снег">
+      <svg class="icon snow-toggle__icon" aria-hidden="true"><use href="#i-snow"/></svg>
+      <span class="snow-toggle__label">Снег</span>
+      <span class="switch" aria-hidden="true"></span>
+    </button>
+  </header>
+
+  <!-- Сцена: открытка-посткарточка и подсказка о 3D-эффекте -->
+  <main class="stage" id="stage">
+    <!-- Посткарточка: при закрытой обложке внутренняя часть недоступна (inert + aria-hidden из js/main.js) -->
+    <section class="postcard" id="postcard" data-state="closed" aria-label="Новогодняя открытка">
+      <!-- Внутренняя часть открытки: текстовая часть и иллюстрация -->
+      <div class="postcard__inner" id="postcard-inner">
+        <!-- Текстовая часть: водяной знак, надзаголовок, заголовок, поздравление, кнопки и подпись -->
+        <div class="greeting">
+          <!-- Крупный водяной знак с годом (декоративный, дублирует надзаголовок) -->
+          <span class="greeting__watermark" data-year aria-hidden="true">2027</span>
+
+          <!-- Надзаголовок с годом; data-year обновляет js/main.js -->
+          <p class="eyebrow">
+            <span class="eyebrow__line" aria-hidden="true"></span>
+            <span>Новый год</span>
+            <svg class="icon eyebrow__star" aria-hidden="true"><use href="#i-star"/></svg>
+            <span data-year>2027</span>
+          </p>
+
+          <!-- Главный заголовок: цель skip-link и фокус после открытия открытки -->
+          <h1 class="title" id="greeting-title" tabindex="-1">
+            <span class="title__line title__line--top">С Новым</span>
+            <span class="title__line title__line--accent"><em>годом!</em></span>
+          </h1>
+
+          <!-- Текст поздравления -->
+          <p class="greeting__lead">
+            Пусть этот год будет таким же светлым, как гирлянды на ёлке,
+            тёплым, как домашний вечер, и волшебным, как ожидание чуда.
+          </p>
+
+          <!-- Кнопки действий: диалог желаний, переход к подарку, шаринг ссылки -->
+          <div class="actions">
+            <button class="btn btn--primary" id="wish-open" type="button">
+              <svg class="icon" aria-hidden="true"><use href="#i-sparkles"/></svg>
+              <span>Загадать желание</span>
+            </button>
+            <a class="btn btn--ghost" id="gift-open" href="gift.html">
+              <svg class="icon" aria-hidden="true"><use href="#i-gift"/></svg>
+              <span>Подарок</span>
+            </a>
+            <button class="btn btn--ghost" id="share-btn" type="button">
+              <svg class="icon" aria-hidden="true"><use href="#i-share"/></svg>
+              <span>Поделиться</span>
+            </button>
+          </div>
+
+          <!-- Подпись под поздравлением -->
+          <p class="signature">
+            <span class="signature__line" aria-hidden="true"></span>
+            С любовью и верой в чудеса
+          </p>
+        </div>
+
+        <!-- Иллюстрация (декоративная, скрыта от скринридеров): три параллакс-слоя, тень, бейдж, подпись и рамка -->
+        <div class="scene" aria-hidden="true">
+          <div class="scene__frame">
+            <!-- Слои сцены: небо, средний план, передний план; переменная style задаёт глубину параллакса -->
+            <div class="scene__layer scene__layer--sky" style="--d: 4">
+              <img src="assets/scene/sky.svg" alt="" width="640" height="760" decoding="async">
+            </div>
+            <div class="scene__layer scene__layer--mid" style="--d: 11">
+              <img src="assets/scene/mid.svg" alt="" width="640" height="760" decoding="async">
+            </div>
+            <div class="scene__layer scene__layer--front" style="--d: 20">
+              <img src="assets/scene/front.svg" alt="" width="640" height="760" decoding="async">
+            </div>
+            <!-- Затемнение, бейдж «Полярная сказка», подпись с широтой и рамка -->
+            <div class="scene__shade"></div>
+            <div class="scene__badge">
+              <span class="scene__badge-dot"></span>
+              Полярная сказка
+            </div>
+            <span class="scene__side-note">69° с. ш. · полярная ночь</span>
+            <span class="scene__border"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Обложка-конверт: лицевая створка с уголками и кнопкой открытия + оборотная сторона -->
+      <div class="cover" id="cover">
+        <!-- Лицевая створка обложки (при открытой открытке становится inert) -->
+        <div class="cover__front">
+          <!-- Узорчатый фон обложки (декор в CSS) -->
+          <div class="cover__pattern" aria-hidden="true"></div>
+          <!-- Уголок обложки: левый верхний (градиенты, ажурный завиток, снежинки, остролист, колокольчики, искры, пыль) -->
+          <svg class="cover__corner cover__corner--tl" viewBox="0 0 200 200" aria-hidden="true" focusable="false" fill="none">
+            <!-- Градиенты уголка: золото, колокольчик, ободок, язычок, бант, остролист, ягоды -->
+            <defs>
+              <radialGradient id="ctl-glow" cx=".5" cy=".5" r=".5">
+                <stop offset="0%" stop-color="#ffd98a" stop-opacity=".4"/>
+                <stop offset="55%" stop-color="#f6b95c" stop-opacity=".13"/>
+                <stop offset="100%" stop-color="#f6b95c" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="ctl-gold" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#fff3cf"/>
+                <stop offset="35%" stop-color="#f8cf82"/>
+                <stop offset="70%" stop-color="#e2a44a"/>
+                <stop offset="100%" stop-color="#b97c30"/>
+              </linearGradient>
+              <linearGradient id="ctl-bell" x1=".12" y1="0" x2=".88" y2="1">
+                <stop offset="0%" stop-color="#fff8dc"/>
+                <stop offset="18%" stop-color="#ffe18a"/>
+                <stop offset="44%" stop-color="#f2b94f"/>
+                <stop offset="72%" stop-color="#c9842e"/>
+                <stop offset="100%" stop-color="#8a5318"/>
+              </linearGradient>
+              <linearGradient id="ctl-rim" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#fff4c8"/>
+                <stop offset="45%" stop-color="#f6c65d"/>
+                <stop offset="100%" stop-color="#b0721f"/>
+              </linearGradient>
+              <radialGradient id="ctl-clap" cx=".35" cy=".3" r=".78">
+                <stop offset="0%" stop-color="#fff8d8"/>
+                <stop offset="45%" stop-color="#edb24d"/>
+                <stop offset="100%" stop-color="#8a5218"/>
+              </radialGradient>
+              <linearGradient id="ctl-bow" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#ffb3b9"/>
+                <stop offset="32%" stop-color="#ef5563"/>
+                <stop offset="70%" stop-color="#b3273a"/>
+                <stop offset="100%" stop-color="#7c1627"/>
+              </linearGradient>
+              <linearGradient id="ctl-leaf" x1="0" y1="0" x2="1" y2=".5">
+                <stop offset="0%" stop-color="#8ee9bd"/>
+                <stop offset="38%" stop-color="#34a377"/>
+                <stop offset="76%" stop-color="#17654c"/>
+                <stop offset="100%" stop-color="#0b3d2f"/>
+              </linearGradient>
+              <radialGradient id="ctl-berry" cx=".34" cy=".28" r=".78">
+                <stop offset="0%" stop-color="#ffd9dc"/>
+                <stop offset="42%" stop-color="#ec4d5b"/>
+                <stop offset="100%" stop-color="#8c1a2b"/>
+              </radialGradient>
+            </defs>
+            <g transform="translate(0 0)">
+              <!-- мягкое золотое свечение -->
+              <circle cx="58" cy="56" r="80" fill="url(#ctl-glow)"/>
+
+              <!-- ажурный уголок: дуги, бисер, завитки -->
+              <path d="M 12 98 A 86 86 0 0 1 98 12" stroke="url(#ctl-gold)" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M 13 83 A 70 70 0 0 1 83 13" stroke="#ffe9bd" stroke-width="2.3" stroke-linecap="round" stroke-dasharray=".1 6.4" opacity=".62"/>
+              <path d="M 12 98 C 13 109, 24 115, 32 109 C 38 104, 35 95, 28 96 C 22 97, 22 104, 28 105" stroke="url(#ctl-gold)" stroke-width="1.9" stroke-linecap="round"/>
+              <path d="M 98 12 C 109 13, 115 24, 109 32 C 104 38, 95 35, 96 28 C 97 22, 104 22, 105 28" stroke="url(#ctl-gold)" stroke-width="1.9" stroke-linecap="round"/>
+              <path d="M 24 24 C 32 28, 39 34, 44 42" stroke="#ffe4ad" stroke-width="1.2" stroke-linecap="round" opacity=".55"/>
+              <path d="M 22 13 L 24.8 19.2 L 31 22 L 24.8 24.8 L 22 31 L 19.2 24.8 L 13 22 L 19.2 19.2 Z" fill="#ffe9b6" opacity=".92"/>
+              <circle cx="22" cy="22" r="2.4" fill="url(#ctl-gold)"/>
+
+              <!-- снежинки -->
+              <g transform="translate(134 26)" opacity=".72">
+                <g class="corner__flake corner__flake--1" fill="none" stroke="#dff7ff" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M 0 0 V -10 M 0 -6.2 L 2.5 -8.7 M 0 -6.2 L -2.5 -8.7 M 0 -3.8 L 1.7 -5.5 M 0 -3.8 L -1.7 -5.5"/>
+                  <path d="M 0 0 V -10 M 0 -6.2 L 2.5 -8.7 M 0 -6.2 L -2.5 -8.7 M 0 -3.8 L 1.7 -5.5 M 0 -3.8 L -1.7 -5.5" transform="rotate(60)"/>
+                  <path d="M 0 0 V -10 M 0 -6.2 L 2.5 -8.7 M 0 -6.2 L -2.5 -8.7 M 0 -3.8 L 1.7 -5.5 M 0 -3.8 L -1.7 -5.5" transform="rotate(120)"/>
+                  <path d="M 0 0 V -10 M 0 -6.2 L 2.5 -8.7 M 0 -6.2 L -2.5 -8.7 M 0 -3.8 L 1.7 -5.5 M 0 -3.8 L -1.7 -5.5" transform="rotate(180)"/>
+                  <path d="M 0 0 V -10 M 0 -6.2 L 2.5 -8.7 M 0 -6.2 L -2.5 -8.7 M 0 -3.8 L 1.7 -5.5 M 0 -3.8 L -1.7 -5.5" transform="rotate(240)"/>
+                  <path d="M 0 0 V -10 M 0 -6.2 L 2.5 -8.7 M 0 -6.2 L -2.5 -8.7 M 0 -3.8 L 1.7 -5.5 M 0 -3.8 L -1.7 -5.5" transform="rotate(300)"/>
+                  <circle r="1.6" fill="#ffffff" stroke="none"/>
+                </g>
+              </g>
+              <g transform="translate(25 118) scale(.62)" opacity=".6">
+                <g class="corner__flake corner__flake--2" fill="none" stroke="#d3f5ff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M 0 0 V -10 M 0 -6.2 L 2.5 -8.7 M 0 -6.2 L -2.5 -8.7 M 0 -3.8 L 1.7 -5.5 M 0 -3.8 L -1.7 -5.5"/>
+                  <path d="M 0 0 V -10 M 0 -6.2 L 2.5 -8.7 M 0 -6.2 L -2.5 -8.7 M 0 -3.8 L 1.7 -5.5 M 0 -3.8 L -1.7 -5.5" transform="rotate(60)"/>
+                  <path d="M 0 0 V -10 M 0 -6.2 L 2.5 -8.7 M 0 -6.2 L -2.5 -8.7 M 0 -3.8 L 1.7 -5.5 M 0 -3.8 L -1.7 -5.5" transform="rotate(120)"/>
+                  <path d="M 0 0 V -10 M 0 -6.2 L 2.5 -8.7 M 0 -6.2 L -2.5 -8.7 M 0 -3.8 L 1.7 -5.5 M 0 -3.8 L -1.7 -5.5" transform="rotate(180)"/>
+                  <path d="M 0 0 V -10 M 0 -6.2 L 2.5 -8.7 M 0 -6.2 L -2.5 -8.7 M 0 -3.8 L 1.7 -5.5 M 0 -3.8 L -1.7 -5.5" transform="rotate(240)"/>
+                  <path d="M 0 0 V -10 M 0 -6.2 L 2.5 -8.7 M 0 -6.2 L -2.5 -8.7 M 0 -3.8 L 1.7 -5.5 M 0 -3.8 L -1.7 -5.5" transform="rotate(300)"/>
+                  <circle r="1.6" fill="#ffffff" stroke="none"/>
+                </g>
+              </g>
+              <g transform="translate(68 128) scale(.46)" opacity=".5">
+                <g class="corner__flake corner__flake--3" fill="none" stroke="#d3f5ff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M 0 0 V -10 M 0 -6.2 L 2.5 -8.7 M 0 -6.2 L -2.5 -8.7 M 0 -3.8 L 1.7 -5.5 M 0 -3.8 L -1.7 -5.5"/>
+                  <path d="M 0 0 V -10 M 0 -6.2 L 2.5 -8.7 M 0 -6.2 L -2.5 -8.7 M 0 -3.8 L 1.7 -5.5 M 0 -3.8 L -1.7 -5.5" transform="rotate(60)"/>
+                  <path d="M 0 0 V -10 M 0 -6.2 L 2.5 -8.7 M 0 -6.2 L -2.5 -8.7 M 0 -3.8 L 1.7 -5.5 M 0 -3.8 L -1.7 -5.5" transform="rotate(120)"/>
+                  <path d="M 0 0 V -10 M 0 -6.2 L 2.5 -8.7 M 0 -6.2 L -2.5 -8.7 M 0 -3.8 L 1.7 -5.5 M 0 -3.8 L -1.7 -5.5" transform="rotate(180)"/>
+                  <path d="M 0 0 V -10 M 0 -6.2 L 2.5 -8.7 M 0 -6.2 L -2.5 -8.7 M 0 -3.8 L 1.7 -5.5 M 0 -3.8 L -1.7 -5.5" transform="rotate(240)"/>
+                  <path d="M 0 0 V -10 M 0 -6.2 L 2.5 -8.7 M 0 -6.2 L -2.5 -8.7 M 0 -3.8 L 1.7 -5.5 M 0 -3.8 L -1.7 -5.5" transform="rotate(300)"/>
+                  <circle r="1.6" fill="#ffffff" stroke="none"/>
+                </g>
+              </g>
+
+              <!-- остролист: веточка с листьями и ягодами -->
+              <g class="corner__holly">
+                <path d="M 76 84 C 92 92, 112 92, 132 82" stroke="#2f8f6a" stroke-width="2.2" stroke-linecap="round"/>
+                <g transform="translate(27 108) rotate(62) scale(.55)">
+                  <path d="M 0 0 C 5 -9, 16 -12, 27 -7 L 23 -3.5 L 34 0 L 23 3.5 L 27 7 C 16 12, 5 9, 0 0 Z" fill="url(#ctl-leaf)" stroke="#0a3528" stroke-width="1.2" stroke-opacity=".85"/>
+                  <path d="M 3 0 C 11 -1.2, 19 -.8, 28 0" stroke="#c9ffe4" stroke-width="1.4" stroke-linecap="round" opacity=".45"/>
+                </g>
+                <circle cx="23.5" cy="113.5" r="3.2" fill="url(#ctl-berry)"/>
+                <circle cx="22.4" cy="112.4" r="1" fill="#ffffff" opacity=".8"/>
+
+                <g transform="translate(100 88) rotate(-42) scale(.86)">
+                  <path d="M 0 0 C 5 -9, 16 -12, 27 -7 L 23 -3.5 L 34 0 L 23 3.5 L 27 7 C 16 12, 5 9, 0 0 Z" fill="url(#ctl-leaf)" stroke="#0a3528" stroke-width="1.1" stroke-opacity=".85"/>
+                  <path d="M 3 0 C 11 -1.2, 19 -.8, 28 0" stroke="#c9ffe4" stroke-width="1.2" stroke-linecap="round" opacity=".45"/>
+                </g>
+                <g transform="translate(104 90) rotate(22) scale(.8)">
+                  <path d="M 0 0 C 5 -9, 16 -12, 27 -7 L 23 -3.5 L 34 0 L 23 3.5 L 27 7 C 16 12, 5 9, 0 0 Z" fill="url(#ctl-leaf)" stroke="#0a3528" stroke-width="1.1" stroke-opacity=".85"/>
+                  <path d="M 3 0 C 11 -1.2, 19 -.8, 28 0" stroke="#c9ffe4" stroke-width="1.2" stroke-linecap="round" opacity=".45"/>
+                </g>
+                <g transform="translate(86 89) rotate(58) scale(.72)">
+                  <path d="M 0 0 C 5 -9, 16 -12, 27 -7 L 23 -3.5 L 34 0 L 23 3.5 L 27 7 C 16 12, 5 9, 0 0 Z" fill="url(#ctl-leaf)" stroke="#0a3528" stroke-width="1.2" stroke-opacity=".85"/>
+                  <path d="M 3 0 C 11 -1.2, 19 -.8, 28 0" stroke="#c9ffe4" stroke-width="1.3" stroke-linecap="round" opacity=".45"/>
+                </g>
+                <g transform="translate(90 82)">
+                  <circle r="4.4" fill="url(#ctl-berry)"/>
+                  <circle cx="-1.4" cy="-1.5" r="1.4" fill="#ffffff" opacity=".8"/>
+                </g>
+                <g transform="translate(97 78)">
+                  <circle r="3.5" fill="url(#ctl-berry)"/>
+                  <circle cx="-1.1" cy="-1.2" r="1.1" fill="#ffffff" opacity=".8"/>
+                </g>
+                <g transform="translate(88 91)">
+                  <circle r="3" fill="url(#ctl-berry)"/>
+                  <circle cx="-1" cy="-1" r=".9" fill="#ffffff" opacity=".8"/>
+                </g>
+              </g>
+
+              <!-- лента от уголка к большому колокольчику -->
+              <path d="M 20 18 C 33 24, 45 31, 57 40 L 51 45 C 41 36, 29 28, 15 23 Z" fill="url(#ctl-bow)" stroke="#7a1626" stroke-width=".8"/>
+              <path d="M 21 21 C 33 27, 43 33, 54 41" stroke="#ffd6da" stroke-width="1.1" stroke-linecap="round" opacity=".5"/>
+
+              <!-- большой колокольчик -->
+              <g transform="translate(58 42) scale(.9)">
+                <g class="corner__bell corner__bell--a">
+                  <circle cx="0" cy="3" r="4.5" fill="none" stroke="#c98a34" stroke-width="2"/>
+                  <path d="M 0 4 C -7 4, -13 9, -13 17 C -13 27, -18 36, -25 46 C -28 51, -31 55, -32 59 L 32 59 C 31 55, 28 51, 25 46 C 18 36, 13 27, 13 17 C 13 9, 7 4, 0 4 Z" fill="url(#ctl-bell)" stroke="#6f4210" stroke-width="1.1" stroke-opacity=".78"/>
+                  <path d="M 12 14 C 14 28, 20 41, 29 57 H 20 C 14 43, 9 29, 8 15 Z" fill="#7c4a12" opacity=".22"/>
+                  <path d="M -11 22 C -14 32, -20 43, -24 52" fill="none" stroke="#fffbe6" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+                  <path d="M -5 14 C -6 19, -7 24, -9 29" fill="none" stroke="#fffbe6" stroke-width="1.8" stroke-linecap="round" opacity=".6"/>
+                  <path d="M 0 25 L 1.6 29.4 L 6 31 L 1.6 32.6 L 0 37 L -1.6 32.6 L -6 31 L -1.6 29.4 Z" fill="#fff6d2" opacity=".75"/>
+                  <path d="M -19 44 C -9 47, 9 47, 19 44" fill="none" stroke="#9c6524" stroke-width="1.1" stroke-linecap="round" opacity=".5"/>
+                  <rect x="-33.5" y="52" width="67" height="9.5" rx="4.75" fill="url(#ctl-rim)" stroke="#6f4210" stroke-width="1.1" stroke-opacity=".82"/>
+                  <path d="M -27 54.8 H 27" stroke="#fffbe6" stroke-width="1.4" stroke-linecap="round" opacity=".65"/>
+                  <path d="M 0 61 V 65" stroke="#8a5318" stroke-width="2.6" stroke-linecap="round"/>
+                  <circle cx="0" cy="70" r="6.2" fill="url(#ctl-clap)" stroke="#6f4210" stroke-width=".9" stroke-opacity=".72"/>
+                  <circle cx="-2" cy="68" r="1.7" fill="#fffbe6" opacity=".85"/>
+                </g>
+                <g class="corner__bow">
+                  <path d="M -1 3 C -8 11, -15 17, -24 25 L -15 23.5 C -9 17, -4 11, 0 5 Z" fill="url(#ctl-bow)" stroke="#7a1626" stroke-width=".8"/>
+                  <path d="M 1 3 C 8 11, 15 17, 24 25 L 15 23.5 C 9 17, 4 11, 0 5 Z" fill="url(#ctl-bow)" stroke="#7a1626" stroke-width=".8"/>
+                  <path d="M 0 1 C -7 -11, -23 -17, -29 -9 C -33 -3, -25 6, 0 3 Z" fill="url(#ctl-bow)" stroke="#7a1626" stroke-width=".9"/>
+                  <path d="M 0 1 C 7 -11, 23 -17, 29 -9 C 33 -3, 25 6, 0 3 Z" fill="url(#ctl-bow)" stroke="#7a1626" stroke-width=".9"/>
+                  <path d="M -24 -7 C -18 -8, -10 -4, -5 0 M 24 -7 C 18 -8, 10 -4, 5 0" fill="none" stroke="#7a1626" stroke-width="1" opacity=".55" stroke-linecap="round"/>
+                  <path d="M -21 -9 C -17 -11, -11 -10, -7 -7 M 21 -9 C 17 -11, 11 -10, 7 -7" fill="none" stroke="#ffd9dd" stroke-width="1.4" stroke-linecap="round" opacity=".6"/>
+                  <ellipse cx="0" cy="1.5" rx="6.4" ry="5.8" fill="url(#ctl-bow)" stroke="#7a1626" stroke-width="1"/>
+                  <ellipse cx="-1.8" cy="0" rx="2.2" ry="2.6" fill="#ffd0d5" opacity=".5"/>
+                </g>
+              </g>
+
+              <!-- малый колокольчик -->
+              <g transform="translate(102 34) scale(.62)">
+                <g class="corner__bell corner__bell--b">
+                  <circle cx="0" cy="3" r="4.5" fill="none" stroke="#c98a34" stroke-width="2.2"/>
+                  <path d="M 0 4 C -7 4, -13 9, -13 17 C -13 27, -18 36, -25 46 C -28 51, -31 55, -32 59 L 32 59 C 31 55, 28 51, 25 46 C 18 36, 13 27, 13 17 C 13 9, 7 4, 0 4 Z" fill="url(#ctl-bell)" stroke="#6f4210" stroke-width="1.4" stroke-opacity=".78"/>
+                  <path d="M 12 14 C 14 28, 20 41, 29 57 H 20 C 14 43, 9 29, 8 15 Z" fill="#7c4a12" opacity=".22"/>
+                  <path d="M -11 22 C -14 32, -20 43, -24 52" fill="none" stroke="#fffbe6" stroke-width="3.4" stroke-linecap="round" opacity=".8"/>
+                  <path d="M -5 14 C -6 19, -7 24, -9 29" fill="none" stroke="#fffbe6" stroke-width="2" stroke-linecap="round" opacity=".6"/>
+                  <path d="M 0 25 L 1.6 29.4 L 6 31 L 1.6 32.6 L 0 37 L -1.6 32.6 L -6 31 L -1.6 29.4 Z" fill="#fff6d2" opacity=".75"/>
+                  <rect x="-33.5" y="52" width="67" height="9.5" rx="4.75" fill="url(#ctl-rim)" stroke="#6f4210" stroke-width="1.4" stroke-opacity=".82"/>
+                  <path d="M -27 54.8 H 27" stroke="#fffbe6" stroke-width="1.8" stroke-linecap="round" opacity=".65"/>
+                  <path d="M 0 61 V 65" stroke="#8a5318" stroke-width="3.4" stroke-linecap="round"/>
+                  <circle cx="0" cy="70" r="6.6" fill="url(#ctl-clap)" stroke="#6f4210" stroke-width="1.1" stroke-opacity=".72"/>
+                  <circle cx="-2" cy="68" r="1.9" fill="#fffbe6" opacity=".85"/>
+                </g>
+                <g class="corner__bow">
+                  <path d="M -1 3 C -8 11, -15 17, -24 25 L -15 23.5 C -9 17, -4 11, 0 5 Z" fill="url(#ctl-bow)" stroke="#7a1626" stroke-width="1"/>
+                  <path d="M 1 3 C 8 11, 15 17, 24 25 L 15 23.5 C 9 17, 4 11, 0 5 Z" fill="url(#ctl-bow)" stroke="#7a1626" stroke-width="1"/>
+                  <path d="M 0 1 C -7 -11, -23 -17, -29 -9 C -33 -3, -25 6, 0 3 Z" fill="url(#ctl-bow)" stroke="#7a1626" stroke-width="1.2"/>
+                  <path d="M 0 1 C 7 -11, 23 -17, 29 -9 C 33 -3, 25 6, 0 3 Z" fill="url(#ctl-bow)" stroke="#7a1626" stroke-width="1.2"/>
+                  <path d="M -24 -7 C -18 -8, -10 -4, -5 0 M 24 -7 C 18 -8, 10 -4, 5 0" fill="none" stroke="#7a1626" stroke-width="1.4" opacity=".55" stroke-linecap="round"/>
+                  <path d="M -21 -9 C -17 -11, -11 -10, -7 -7 M 21 -9 C 17 -11, 11 -10, 7 -7" fill="none" stroke="#ffd9dd" stroke-width="1.8" stroke-linecap="round" opacity=".6"/>
+                  <ellipse cx="0" cy="1.5" rx="6.6" ry="6" fill="url(#ctl-bow)" stroke="#7a1626" stroke-width="1.3"/>
+                  <ellipse cx="-1.8" cy="0" rx="2.2" ry="2.6" fill="#ffd0d5" opacity=".5"/>
+                </g>
+              </g>
+
+              <!-- искры -->
+              <g transform="translate(142 58) scale(.8)">
+                <path class="corner__spark corner__spark--1" d="M 0 -10 C 1.3 -3.2, 3.2 -1.3, 10 0 C 3.2 1.3, 1.3 3.2, 0 10 C -1.3 3.2, -3.2 1.3, -10 0 C -3.2 -1.3, -1.3 -3.2, 0 -10 Z"/>
+              </g>
+              <g transform="translate(16 66) scale(.55)">
+                <path class="corner__spark corner__spark--2" d="M 0 -10 C 1.3 -3.2, 3.2 -1.3, 10 0 C 3.2 1.3, 1.3 3.2, 0 10 C -1.3 3.2, -3.2 1.3, -10 0 C -3.2 -1.3, -1.3 -3.2, 0 -10 Z"/>
+              </g>
+              <g transform="translate(70 15) scale(.5)">
+                <path class="corner__spark corner__spark--3" d="M 0 -10 C 1.3 -3.2, 3.2 -1.3, 10 0 C 3.2 1.3, 1.3 3.2, 0 10 C -1.3 3.2, -3.2 1.3, -10 0 C -3.2 -1.3, -1.3 -3.2, 0 -10 Z"/>
+              </g>
+              <g transform="translate(143 86) scale(.62)">
+                <path class="corner__spark corner__spark--4" d="M 0 -10 C 1.3 -3.2, 3.2 -1.3, 10 0 C 3.2 1.3, 1.3 3.2, 0 10 C -1.3 3.2, -3.2 1.3, -10 0 C -3.2 -1.3, -1.3 -3.2, 0 -10 Z"/>
+              </g>
+              <g transform="translate(50 119) scale(.36)">
+                <path class="corner__spark corner__spark--1" d="M 0 -10 C 1.3 -3.2, 3.2 -1.3, 10 0 C 3.2 1.3, 1.3 3.2, 0 10 C -1.3 3.2, -3.2 1.3, -10 0 C -3.2 -1.3, -1.3 -3.2, 0 -10 Z"/>
+              </g>
+
+              <!-- золотая пыль -->
+              <circle cx="92" cy="15" r="1.5" fill="#ffe9b6" opacity=".8"/>
+              <circle cx="14" cy="47" r="1.4" fill="#ffe9b6" opacity=".65"/>
+              <circle cx="126" cy="64" r="1.4" fill="#ffe9b6" opacity=".7"/>
+              <circle cx="49" cy="131" r="1.2" fill="#ffe9b6" opacity=".6"/>
+              <circle cx="152" cy="21" r="1.6" fill="#fff3cf" opacity=".85"/>
+              <circle cx="115" cy="112" r="1.3" fill="#ffe9b6" opacity=".6"/>
+              <circle cx="41" cy="16" r="1.1" fill="#ffe9b6" opacity=".55"/>
+            </g>
+          </svg>
+          <!-- Уголок обложки: правый верхний (зеркальная копия левого верхнего) -->
+          <svg class="cover__corner cover__corner--tr" viewBox="0 0 200 200" aria-hidden="true" focusable="false" fill="none">
+            <!-- Градиенты уголка: золото, колокольчик, ободок, язычок, бант, остролист, ягоды -->
+            <defs>
+              <radialGradient id="ctr-glow" cx=".5" cy=".5" r=".5">
+                <stop offset="0%" stop-color="#ffd98a" stop-opacity=".4"/>
+                <stop offset="55%" stop-color="#f6b95c" stop-opacity=".13"/>
+                <stop offset="100%" stop-color="#f6b95c" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="ctr-gold" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#fff3cf"/>
+                <stop offset="35%" stop-color="#f8cf82"/>
+                <stop offset="70%" stop-color="#e2a44a"/>
+                <stop offset="100%" stop-color="#b97c30"/>
+              </linearGradient>
+              <linearGradient id="ctr-bell" x1=".12" y1="0" x2=".88" y2="1">
+                <stop offset="0%" stop-color="#fff8dc"/>
+                <stop offset="18%" stop-color="#ffe18a"/>
+                <stop offset="44%" stop-color="#f2b94f"/>
+                <stop offset="72%" stop-color="#c9842e"/>
+                <stop offset="100%" stop-color="#8a5318"/>
+              </linearGradient>
+              <linearGradient id="ctr-rim" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#fff4c8"/>
+                <stop offset="45%" stop-color="#f6c65d"/>
+                <stop offset="100%" stop-color="#b0721f"/>
+              </linearGradient>
+              <radialGradient id="ctr-clap" cx=".35" cy=".3" r=".78">
+                <stop offset="0%" stop-color="#fff8d8"/>
+                <stop offset="45%" stop-color="#edb24d"/>
+                <stop offset="100%" stop-color="#8a5218"/>
+              </radialGradient>
+              <linearGradient id="ctr-bow" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#ffb3b9"/>
+                <stop offset="32%" stop-color="#ef5563"/>
+                <stop offset="70%" stop-color="#b3273a"/>
+                <stop offset="100%" stop-color="#7c1627"/>
+              </linearGradient>
+              <linearGradient id="ctr-leaf" x1="0" y1="0" x2="1" y2=".5">
+                <stop offset="0%" stop-color="#8ee9bd"/>
+                <stop offset="38%" stop-color="#34a377"/>
+                <stop offset="76%" stop-color="#17654c"/>
+                <stop offset="100%" stop-color="#0b3d2f"/>
+              </linearGradient>
+              <radialGradient id="ctr-berry" cx=".34" cy=".28" r=".78">
+                <stop offset="0%" stop-color="#ffd9dc"/>
+                <stop offset="42%" stop-color="#ec4d5b"/>
+                <stop offset="100%" stop-color="#8c1a2b"/>
+              </radialGradient>
+            </defs>
+            <g transform="translate(200 0) scale(-1 1)">
+              <!-- мягкое золотое свечение -->
+              <circle cx="58" cy="56" r="80" fill="url(#ctr-glow)"/>
+
+              <!-- ажурный уголок: дуги, бисер, завитки -->
+              <path d="M 12 98 A 86 86 0 0 1 98 12" stroke="url(#ctr-gold)" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M 13 83 A 70 70 0 0 1 83 13" stroke="#ffe9bd" stroke-width="2.3" stroke-linecap="round" stroke-dasharray=".1 6.4" opacity=".62"/>
+              <path d="M 12 98 C 13 109, 24 115, 32 109 C 38 104, 35 95, 28 96 C 22 97, 22 104, 28 105" stroke="url(#ctr-gold)" stroke-width="1.9" stroke-linecap="round"/>
+              <path d="M 98 12 C 109 13, 115 24, 109 32 C 104 38, 95 35, 96 28 C 97 22, 104 22, 105 28" stroke="url(#ctr-gold)" stroke-width="1.9" stroke-linecap="round"/>
+              <path d="M 24 24 C 32 28, 39 34, 44 42" stroke="#ffe4ad" stroke-width="1.2" stroke-linecap="round" opacity=".55"/>
+              <path d="M 22 13 L 24.8 19.2 L 31 22 L 24.8 24.8 L 22 31 L 19.2 24.8 L 13 22 L 19.2 19.2 Z" fill="#ffe9b6" opacity=".92"/>
+              <circle cx="22" cy="22" r="2.4" fill="url(#ctr-gold)"/>
+
+              <!-- снежинки -->
+              <g transform="translate(134 26)" opacity=".72">
+                <g class="corner__flake corner__flake--1" fill="none" stroke="#dff7ff" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M 0 0 V -10 M 0 -6.2 L 2.5 -8.7 M 0 -6.2 L -2.5 -8.7 M 0 -3.8 L 1.7 -5.5 M 0 -3.8 L -1.7 -5.5"/>
+                  <path d="M 0 0 V -10 M 0 -6.2 L 2.5 -8.7 M 0 -6.2 L -2.5 -8.7 M 0 -3.8 L 1.7 -5.5 M 0 -3.8 L -1.7 -5.5" transform="rotate(60)"/>
+                  <path d="M 0 0 V -10 M 0 -6.2 L 2.5 -8.7 M 0 -6.2 L -2.5 -8.7 M 0 -3.8 L 1.7 -5.5 M 0 -3.8 L -1.7 -5.5" transform="rotate(120)"/>
+                  <path d="M 0 0 V -10 M 0 -6.2 L 2.5 -8.7 M 0 -6.2 L -2.5 -8.7 M 0 -3.8 L 1.7 -5.5 M 0 -3.8 L -1.7 -5.5" transform="rotate(180)"/>
+                  <path d="M 0 0 V -10 M 0 -6.2 L 2.5 -8.7 M 0 -6.2 L -2.5 -8.7 M 0 -3.8 L 1.7 -5.5 M 0 -3.8 L -1.7 -5.5" transform="rotate(240)"/>
+                  <path d="M 0 0 V -10 M 0 -6.2 L 2.5 -8.7 M 0 -6.2 L -2.5 -8.7 M 0 -3.8 L 1.7 -5.5 M 0 -3.8 L -1.7 -5.5" transform="rotate(300)"/>
+                  <circle r="1.6" fill="#ffffff" stroke="none"/>
+                </g>
+              </g>
+              <g transform="translate(25 118) scale(.62)" opacity=".6">
+                <g class="corner__flake corner__flake--2" fill="none" stroke="#d3f5ff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M 0 0 V -10 M 0 -6.2 L 2.5 -8.7 M 0 -6.2 L -2.5 -8.7 M 0 -3.8 L 1.7 -5.5 M 0 -3.8 L -1.7 -5.5"/>
+                  <path d="M 0 0 V -10 M 0 -6.2 L 2.5 -8.7 M 0 -6.2 L -2.5 -8.7 M 0 -3.8 L 1.7 -5.5 M 0 -3.8 L -1.7 -5.5" transform="rotate(60)"/>
+                  <path d="M 0 0 V -10 M 0 -6.2 L 2.5 -8.7 M 0 -6.2 L -2.5 -8.7 M 0 -3.8 L 1.7 -5.5 M 0 -3.8 L -1.7 -5.5" transform="rotate(120)"/>
+                  <path d="M 0 0 V -10 M 0 -6.2 L 2.5 -8.7 M 0 -6.2 L -2.5 -8.7 M 0 -3.8 L 1.7 -5.5 M 0 -3.8 L -1.7 -5.5" transform="rotate(180)"/>
+                  <path d="M 0 0 V -10 M 0 -6.2 L 2.5 -8.7 M 0 -6.2 L -2.5 -8.7 M 0 -3.8 L 1.7 -5.5 M 0 -3.8 L -1.7 -5.5" transform="rotate(240)"/>
+                  <path d="M 0 0 V -10 M 0 -6.2 L 2.5 -8.7 M 0 -6.2 L -2.5 -8.7 M 0 -3.8 L 1.7 -5.5 M 0 -3.8 L -1.7 -5.5" transform="rotate(300)"/>
+                  <circle r="1.6" fill="#ffffff" stroke="none"/>
+                </g>
+              </g>
+              <g transform="translate(68 128) scale(.46)" opacity=".5">
+                <g class="corner__flake corner__flake--3" fill="none" stroke="#d3f5ff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M 0 0 V -10 M 0 -6.2 L 2.5 -8.7 M 0 -6.2 L -2.5 -8.7 M 0 -3.8 L 1.7 -5.5 M 0 -3.8 L -1.7 -5.5"/>
+                  <path d="M 0 0 V -10 M 0 -6.2 L 2.5 -8.7 M 0 -6.2 L -2.5 -8.7 M 0 -3.8 L 1.7 -5.5 M 0 -3.8 L -1.7 -5.5" transform="rotate(60)"/>
+                  <path d="M 0 0 V -10 M 0 -6.2 L 2.5 -8.7 M 0 -6.2 L -2.5 -8.7 M 0 -3.8 L 1.7 -5.5 M 0 -3.8 L -1.7 -5.5" transform="rotate(120)"/>
+                  <path d="M 0 0 V -10 M 0 -6.2 L 2.5 -8.7 M 0 -6.2 L -2.5 -8.7 M 0 -3.8 L 1.7 -5.5 M 0 -3.8 L -1.7 -5.5" transform="rotate(180)"/>
+                  <path d="M 0 0 V -10 M 0 -6.2 L 2.5 -8.7 M 0 -6.2 L -2.5 -8.7 M 0 -3.8 L 1.7 -5.5 M 0 -3.8 L -1.7 -5.5" transform="rotate(240)"/>
+                  <path d="M 0 0 V -10 M 0 -6.2 L 2.5 -8.7 M 0 -6.2 L -2.5 -8.7 M 0 -3.8 L 1.7 -5.5 M 0 -3.8 L -1.7 -5.5" transform="rotate(300)"/>
+                  <circle r="1.6" fill="#ffffff" stroke="none"/>
+                </g>
+              </g>
+
+              <!-- остролист: веточка с листьями и ягодами -->
+              <g class="corner__holly">
+                <path d="M 76 84 C 92 92, 112 92, 132 82" stroke="#2f8f6a" stroke-width="2.2" stroke-linecap="round"/>
+                <g transform="translate(27 108) rotate(62) scale(.55)">
+                  <path d="M 0 0 C 5 -9, 16 -12, 27 -7 L 23 -3.5 L 34 0 L 23 3.5 L 27 7 C 16 12, 5 9, 0 0 Z" fill="url(#ctr-leaf)" stroke="#0a3528" stroke-width="1.2" stroke-opacity=".85"/>
+                  <path d="M 3 0 C 11 -1.2, 19 -.8, 28 0" stroke="#c9ffe4" stroke-width="1.4" stroke-linecap="round" opacity=".45"/>
+                </g>
+                <circle cx="23.5" cy="113.5" r="3.2" fill="url(#ctr-berry)"/>
+                <circle cx="22.4" cy="112.4" r="1" fill="#ffffff" opacity=".8"/>
+
+                <g transform="translate(100 88) rotate(-42) scale(.86)">
+                  <path d="M 0 0 C 5 -9, 16 -12, 27 -7 L 23 -3.5 L 34 0 L 23 3.5 L 27 7 C 16 12, 5 9, 0 0 Z" fill="url(#ctr-leaf)" stroke="#0a3528" stroke-width="1.1" stroke-opacity=".85"/>
+                  <path d="M 3 0 C 11 -1.2, 19 -.8, 28 0" stroke="#c9ffe4" stroke-width="1.2" stroke-linecap="round" opacity=".45"/>
+                </g>
+                <g transform="translate(104 90) rotate(22) scale(.8)">
+                  <path d="M 0 0 C 5 -9, 16 -12, 27 -7 L 23 -3.5 L 34 0 L 23 3.5 L 27 7 C 16 12, 5 9, 0 0 Z" fill="url(#ctr-leaf)" stroke="#0a3528" stroke-width="1.1" stroke-opacity=".85"/>
+                  <path d="M 3 0 C 11 -1.2, 19 -.8, 28 0" stroke="#c9ffe4" stroke-width="1.2" stroke-linecap="round" opacity=".45"/>
+                </g>
+                <g transform="translate(86 89) rotate(58) scale(.72)">
+                  <path d="M 0 0 C 5 -9, 16 -12, 27 -7 L 23 -3.5 L 34 0 L 23 3.5 L 27 7 C 16 12, 5 9, 0 0 Z" fill="url(#ctr-leaf)" stroke="#0a3528" stroke-width="1.2" stroke-opacity=".85"/>
+                  <path d="M 3 0 C 11 -1.2, 19 -.8, 28 0" stroke="#c9ffe4" stroke-width="1.3" stroke-linecap="round" opacity=".45"/>
+                </g>
+                <g transform="translate(90 82)">
+                  <circle r="4.4" fill="url(#ctr-berry)"/>
+                  <circle cx="-1.4" cy="-1.5" r="1.4" fill="#ffffff" opacity=".8"/>
+                </g>
+                <g transform="translate(97 78)">
+                  <circle r="3.5" fill="url(#ctr-berry)"/>
+                  <circle cx="-1.1" cy="-1.2" r="1.1" fill="#ffffff" opacity=".8"/>
+                </g>
+                <g transform="translate(88 91)">
+                  <circle r="3" fill="url(#ctr-berry)"/>
+                  <circle cx="-1" cy="-1" r=".9" fill="#ffffff" opacity=".8"/>
+                </g>
+              </g>
+
+              <!-- лента от уголка к большому колокольчику -->
+              <path d="M 20 18 C 33 24, 45 31, 57 40 L 51 45 C 41 36, 29 28, 15 23 Z" fill="url(#ctr-bow)" stroke="#7a1626" stroke-width=".8"/>
+              <path d="M 21 21 C 33 27, 43 33, 54 41" stroke="#ffd6da" stroke-width="1.1" stroke-linecap="round" opacity=".5"/>
+
+              <!-- большой колокольчик -->
+              <g transform="translate(58 42) scale(.9)">
+                <g class="corner__bell corner__bell--a">
+                  <circle cx="0" cy="3" r="4.5" fill="none" stroke="#c98a34" stroke-width="2"/>
+                  <path d="M 0 4 C -7 4, -13 9, -13 17 C -13 27, -18 36, -25 46 C -28 51, -31 55, -32 59 L 32 59 C 31 55, 28 51, 25 46 C 18 36, 13 27, 13 17 C 13 9, 7 4, 0 4 Z" fill="url(#ctr-bell)" stroke="#6f4210" stroke-width="1.1" stroke-opacity=".78"/>
+                  <path d="M 12 14 C 14 28, 20 41, 29 57 H 20 C 14 43, 9 29, 8 15 Z" fill="#7c4a12" opacity=".22"/>
+                  <path d="M -11 22 C -14 32, -20 43, -24 52" fill="none" stroke="#fffbe6" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+                  <path d="M -5 14 C -6 19, -7 24, -9 29" fill="none" stroke="#fffbe6" stroke-width="1.8" stroke-linecap="round" opacity=".6"/>
+                  <path d="M 0 25 L 1.6 29.4 L 6 31 L 1.6 32.6 L 0 37 L -1.6 32.6 L -6 31 L -1.6 29.4 Z" fill="#fff6d2" opacity=".75"/>
+                  <path d="M -19 44 C -9 47, 9 47, 19 44" fill="none" stroke="#9c6524" stroke-width="1.1" stroke-linecap="round" opacity=".5"/>
+                  <rect x="-33.5" y="52" width="67" height="9.5" rx="4.75" fill="url(#ctr-rim)" stroke="#6f4210" stroke-width="1.1" stroke-opacity=".82"/>
+                  <path d="M -27 54.8 H 27" stroke="#fffbe6" stroke-width="1.4" stroke-linecap="round" opacity=".65"/>
+                  <path d="M 0 61 V 65" stroke="#8a5318" stroke-width="2.6" stroke-linecap="round"/>
+                  <circle cx="0" cy="70" r="6.2" fill="url(#ctr-clap)" stroke="#6f4210" stroke-width=".9" stroke-opacity=".72"/>
+                  <circle cx="-2" cy="68" r="1.7" fill="#fffbe6" opacity=".85"/>
+                </g>
+                <g class="corner__bow">
+                  <path d="M -1 3 C -8 11, -15 17, -24 25 L -15 23.5 C -9 17, -4 11, 0 5 Z" fill="url(#ctr-bow)" stroke="#7a1626" stroke-width=".8"/>
+                  <path d="M 1 3 C 8 11, 15 17, 24 25 L 15 23.5 C 9 17, 4 11, 0 5 Z" fill="url(#ctr-bow)" stroke="#7a1626" stroke-width=".8"/>
+                  <path d="M 0 1 C -7 -11, -23 -17, -29 -9 C -33 -3, -25 6, 0 3 Z" fill="url(#ctr-bow)" stroke="#7a1626" stroke-width=".9"/>
+                  <path d="M 0 1 C 7 -11, 23 -17, 29 -9 C 33 -3, 25 6, 0 3 Z" fill="url(#ctr-bow)" stroke="#7a1626" stroke-width=".9"/>
+                  <path d="M -24 -7 C -18 -8, -10 -4, -5 0 M 24 -7 C 18 -8, 10 -4, 5 0" fill="none" stroke="#7a1626" stroke-width="1" opacity=".55" stroke-linecap="round"/>
+                  <path d="M -21 -9 C -17 -11, -11 -10, -7 -7 M 21 -9 C 17 -11, 11 -10, 7 -7" fill="none" stroke="#ffd9dd" stroke-width="1.4" stroke-linecap="round" opacity=".6"/>
+                  <ellipse cx="0" cy="1.5" rx="6.4" ry="5.8" fill="url(#ctr-bow)" stroke="#7a1626" stroke-width="1"/>
+                  <ellipse cx="-1.8" cy="0" rx="2.2" ry="2.6" fill="#ffd0d5" opacity=".5"/>
+                </g>
+              </g>
+
+              <!-- малый колокольчик -->
+              <g transform="translate(102 34) scale(.62)">
+                <g class="corner__bell corner__bell--b">
+                  <circle cx="0" cy="3" r="4.5" fill="none" stroke="#c98a34" stroke-width="2.2"/>
+                  <path d="M 0 4 C -7 4, -13 9, -13 17 C -13 27, -18 36, -25 46 C -28 51, -31 55, -32 59 L 32 59 C 31 55, 28 51, 25 46 C 18 36, 13 27, 13 17 C 13 9, 7 4, 0 4 Z" fill="url(#ctr-bell)" stroke="#6f4210" stroke-width="1.4" stroke-opacity=".78"/>
+                  <path d="M 12 14 C 14 28, 20 41, 29 57 H 20 C 14 43, 9 29, 8 15 Z" fill="#7c4a12" opacity=".22"/>
+                  <path d="M -11 22 C -14 32, -20 43, -24 52" fill="none" stroke="#fffbe6" stroke-width="3.4" stroke-linecap="round" opacity=".8"/>
+                  <path d="M -5 14 C -6 19, -7 24, -9 29" fill="none" stroke="#fffbe6" stroke-width="2" stroke-linecap="round" opacity=".6"/>
+                  <path d="M 0 25 L 1.6 29.4 L 6 31 L 1.6 32.6 L 0 37 L -1.6 32.6 L -6 31 L -1.6 29.4 Z" fill="#fff6d2" opacity=".75"/>
+                  <rect x="-33.5" y="52" width="67" height="9.5" rx="4.75" fill="url(#ctr-rim)" stroke="#6f4210" stroke-width="1.4" stroke-opacity=".82"/>
+                  <path d="M -27 54.8 H 27" stroke="#fffbe6" stroke-width="1.8" stroke-linecap="round" opacity=".65"/>
+                  <path d="M 0 61 V 65" stroke="#8a5318" stroke-width="3.4" stroke-linecap="round"/>
+                  <circle cx="0" cy="70" r="6.6" fill="url(#ctr-clap)" stroke="#6f4210" stroke-width="1.1" stroke-opacity=".72"/>
+                  <circle cx="-2" cy="68" r="1.9" fill="#fffbe6" opacity=".85"/>
+                </g>
+                <g class="corner__bow">
+                  <path d="M -1 3 C -8 11, -15 17, -24 25 L -15 23.5 C -9 17, -4 11, 0 5 Z" fill="url(#ctr-bow)" stroke="#7a1626" stroke-width="1"/>
+                  <path d="M 1 3 C 8 11, 15 17, 24 25 L 15 23.5 C 9 17, 4 11, 0 5 Z" fill="url(#ctr-bow)" stroke="#7a1626" stroke-width="1"/>
+                  <path d="M 0 1 C -7 -11, -23 -17, -29 -9 C -33 -3, -25 6, 0 3 Z" fill="url(#ctr-bow)" stroke="#7a1626" stroke-width="1.2"/>
+                  <path d="M 0 1 C 7 -11, 23 -17, 29 -9 C 33 -3, 25 6, 0 3 Z" fill="url(#ctr-bow)" stroke="#7a1626" stroke-width="1.2"/>
+                  <path d="M -24 -7 C -18 -8, -10 -4, -5 0 M 24 -7 C 18 -8, 10 -4, 5 0" fill="none" stroke="#7a1626" stroke-width="1.4" opacity=".55" stroke-linecap="round"/>
+                  <path d="M -21 -9 C -17 -11, -11 -10, -7 -7 M 21 -9 C 17 -11, 11 -10, 7 -7" fill="none" stroke="#ffd9dd" stroke-width="1.8" stroke-linecap="round" opacity=".6"/>
+                  <ellipse cx="0" cy="1.5" rx="6.6" ry="6" fill="url(#ctr-bow)" stroke="#7a1626" stroke-width="1.3"/>
+                  <ellipse cx="-1.8" cy="0" rx="2.2" ry="2.6" fill="#ffd0d5" opacity=".5"/>
+                </g>
+              </g>
+
+              <!-- искры -->
+              <g transform="translate(142 58) scale(.8)">
+                <path class="corner__spark corner__spark--1" d="M 0 -10 C 1.3 -3.2, 3.2 -1.3, 10 0 C 3.2 1.3, 1.3 3.2, 0 10 C -1.3 3.2, -3.2 1.3, -10 0 C -3.2 -1.3, -1.3 -3.2, 0 -10 Z"/>
+              </g>
+              <g transform="translate(16 66) scale(.55)">
+                <path class="corner__spark corner__spark--2" d="M 0 -10 C 1.3 -3.2, 3.2 -1.3, 10 0 C 3.2 1.3, 1.3 3.2, 0 10 C -1.3 3.2, -3.2 1.3, -10 0 C -3.2 -1.3, -1.3 -3.2, 0 -10 Z"/>
+              </g>
+              <g transform="translate(70 15) scale(.5)">
+                <path class="corner__spark corner__spark--3" d="M 0 -10 C 1.3 -3.2, 3.2 -1.3, 10 0 C 3.2 1.3, 1.3 3.2, 0 10 C -1.3 3.2, -3.2 1.3, -10 0 C -3.2 -1.3, -1.3 -3.2, 0 -10 Z"/>
+              </g>
+              <g transform="translate(143 86) scale(.62)">
+                <path class="corner__spark corner__spark--4" d="M 0 -10 C 1.3 -3.2, 3.2 -1.3, 10 0 C 3.2 1.3, 1.3 3.2, 0 10 C -1.3 3.2, -3.2 1.3, -10 0 C -3.2 -1.3, -1.3 -3.2, 0 -10 Z"/>
+              </g>
+              <g transform="translate(50 119) scale(.36)">
+                <path class="corner__spark corner__spark--1" d="M 0 -10 C 1.3 -3.2, 3.2 -1.3, 10 0 C 3.2 1.3, 1.3 3.2, 0 10 C -1.3 3.2, -3.2 1.3, -10 0 C -3.2 -1.3, -1.3 -3.2, 0 -10 Z"/>
+              </g>
+
+              <!-- золотая пыль -->
+              <circle cx="92" cy="15" r="1.5" fill="#ffe9b6" opacity=".8"/>
+              <circle cx="14" cy="47" r="1.4" fill="#ffe9b6" opacity=".65"/>
+              <circle cx="126" cy="64" r="1.4" fill="#ffe9b6" opacity=".7"/>
+              <circle cx="49" cy="131" r="1.2" fill="#ffe9b6" opacity=".6"/>
+              <circle cx="152" cy="21" r="1.6" fill="#fff3cf" opacity=".85"/>
+              <circle cx="115" cy="112" r="1.3" fill="#ffe9b6" opacity=".6"/>
+              <circle cx="41" cy="16" r="1.1" fill="#ffe9b6" opacity=".55"/>
+            </g>
+          </svg>
+          <!-- Уголок обложки: левый нижний (зеркальная копия по вертикали) -->
+          <svg class="cover__corner cover__corner--bl" viewBox="0 0 200 200" aria-hidden="true" focusable="false" fill="none">
+            <!-- Градиенты уголка: золото, колокольчик, ободок, язычок, бант, остролист, ягоды -->
+            <defs>
+              <radialGradient id="cbl-glow" cx=".5" cy=".5" r=".5">
+                <stop offset="0%" stop-color="#ffd98a" stop-opacity=".4"/>
+                <stop offset="55%" stop-color="#f6b95c" stop-opacity=".13"/>
+                <stop offset="100%" stop-color="#f6b95c" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="cbl-gold" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#fff3cf"/>
+                <stop offset="35%" stop-color="#f8cf82"/>
+                <stop offset="70%" stop-color="#e2a44a"/>
+                <stop offset="100%" stop-color="#b97c30"/>
+              </linearGradient>
+              <linearGradient id="cbl-bell" x1=".12" y1="0" x2=".88" y2="1">
+                <stop offset="0%" stop-color="#fff8dc"/>
+                <stop offset="18%" stop-color="#ffe18a"/>
+                <stop offset="44%" stop-color="#f2b94f"/>
+                <stop offset="72%" stop-color="#c9842e"/>
+                <stop offset="100%" stop-color="#8a5318"/>
+              </linearGradient>
+              <linearGradient id="cbl-rim" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#fff4c8"/>
+                <stop offset="45%" stop-color="#f6c65d"/>
+                <stop offset="100%" stop-color="#b0721f"/>
+              </linearGradient>
+              <radialGradient id="cbl-clap" cx=".35" cy=".3" r=".78">
+                <stop offset="0%" stop-color="#fff8d8"/>
+                <stop offset="45%" stop-color="#edb24d"/>
+                <stop offset="100%" stop-color="#8a5218"/>
+              </radialGradient>
+              <linearGradient id="cbl-bow" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#ffb3b9"/>
+                <stop offset="32%" stop-color="#ef5563"/>
+                <stop offset="70%" stop-color="#b3273a"/>
+                <stop offset="100%" stop-color="#7c1627"/>
+              </linearGradient>
+              <linearGradient id="cbl-leaf" x1="0" y1="0" x2="1" y2=".5">
+                <stop offset="0%" stop-color="#8ee9bd"/>
+                <stop offset="38%" stop-color="#34a377"/>
+                <stop offset="76%" stop-color="#17654c"/>
+                <stop offset="100%" stop-color="#0b3d2f"/>
+              </linearGradient>
+              <radialGradient id="cbl-berry" cx=".34" cy=".28" r=".78">
+                <stop offset="0%" stop-color="#ffd9dc"/>
+                <stop offset="42%" stop-color="#ec4d5b"/>
+                <stop offset="100%" stop-color="#8c1a2b"/>
+              </radialGradient>
+            </defs>
+            <g transform="translate(0 200) scale(1 -1)">
+              <!-- мягкое золотое свечение -->
+              <circle cx="58" cy="56" r="80" fill="url(#cbl-glow)"/>
+
+              <!-- ажурный уголок: дуги, бисер, завитки -->
+              <path d="M 12 98 A 86 86 0 0 1 98 12" stroke="url(#cbl-gold)" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M 13 83 A 70 70 0 0 1 83 13" stroke="#ffe9bd" stroke-width="2.3" stroke-linecap="round" stroke-dasharray=".1 6.4" opacity=".62"/>
+              <path d="M 12 98 C 13 109, 24 115, 32 109 C 38 104, 35 95, 28 96 C 22 97, 22 104, 28 105" stroke="url(#cbl-gold)" stroke-width="1.9" stroke-linecap="round"/>
+              <path d="M 98 12 C 109 13, 115 24, 109 32 C 104 38, 95 35, 96 28 C 97 22, 104 22, 105 28" stroke="url(#cbl-gold)" stroke-width="1.9" stroke-linecap="round"/>
+              <path d="M 24 24 C 32 28, 39 34, 44 42" stroke="#ffe4ad" stroke-width="1.2" stroke-linecap="round" opacity=".55"/>
+              <path d="M 22 13 L 24.8 19.2 L 31 22 L 24.8 24.8 L 22 31 L 19.2 24.8 L 13 22 L 19.2 19.2 Z" fill="#ffe9b6" opacity=".92"/>
+              <circle cx="22" cy="22" r="2.4" fill="url(#cbl-gold)"/>
+
+              <!-- снежинки -->
+              <g transform="translate(134 26)" opacity=".72">
+                <g class="corner__flake corner__flake--1" fill="none" stroke="#dff7ff" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M 0 0 V -10 M 0 -6.2 L 2.5 -8.7 M 0 -6.2 L -2.5 -8.7 M 0 -3.8 L 1.7 -5.5 M 0 -3.8 L -1.7 -5.5"/>
+                  <path d="M 0 0 V -10 M 0 -6.2 L 2.5 -8.7 M 0 -6.2 L -2.5 -8.7 M 0 -3.8 L 1.7 -5.5 M 0 -3.8 L -1.7 -5.5" transform="rotate(60)"/>
+                  <path d="M 0 0 V -10 M 0 -6.2 L 2.5 -8.7 M 0 -6.2 L -2.5 -8.7 M 0 -3.8 L 1.7 -5.5 M 0 -3.8 L -1.7 -5.5" transform="rotate(120)"/>
+                  <path d="M 0 0 V -10 M 0 -6.2 L 2.5 -8.7 M 0 -6.2 L -2.5 -8.7 M 0 -3.8 L 1.7 -5.5 M 0 -3.8 L -1.7 -5.5" transform="rotate(180)"/>
+                  <path d="M 0 0 V -10 M 0 -6.2 L 2.5 -8.7 M 0 -6.2 L -2.5 -8.7 M 0 -3.8 L 1.7 -5.5 M 0 -3.8 L -1.7 -5.5" transform="rotate(240)"/>
+                  <path d="M 0 0 V -10 M 0 -6.2 L 2.5 -8.7 M 0 -6.2 L -2.5 -8.7 M 0 -3.8 L 1.7 -5.5 M 0 -3.8 L -1.7 -5.5" transform="rotate(300)"/>
+                  <circle r="1.6" fill="#ffffff" stroke="none"/>
+                </g>
+              </g>
+              <g transform="translate(25 118) scale(.62)" opacity=".6">
+                <g class="corner__flake corner__flake--2" fill="none" stroke="#d3f5ff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M 0 0 V -10 M 0 -6.2 L 2.5 -8.7 M 0 -6.2 L -2.5 -8.7 M 0 -3.8 L 1.7 -5.5 M 0 -3.8 L -1.7 -5.5"/>
+                  <path d="M 0 0 V -10 M 0 -6.2 L 2.5 -8.7 M 0 -6.2 L -2.5 -8.7 M 0 -3.8 L 1.7 -5.5 M 0 -3.8 L -1.7 -5.5" transform="rotate(60)"/>
+                  <path d="M 0 0 V -10 M 0 -6.2 L 2.5 -8.7 M 0 -6.2 L -2.5 -8.7 M 0 -3.8 L 1.7 -5.5 M 0 -3.8 L -1.7 -5.5" transform="rotate(120)"/>
+                  <path d="M 0 0 V -10 M 0 -6.2 L 2.5 -8.7 M 0 -6.2 L -2.5 -8.7 M 0 -3.8 L 1.7 -5.5 M 0 -3.8 L -1.7 -5.5" transform="rotate(180)"/>
+                  <path d="M 0 0 V -10 M 0 -6.2 L 2.5 -8.7 M 0 -6.2 L -2.5 -8.7 M 0 -3.8 L 1.7 -5.5 M 0 -3.8 L -1.7 -5.5" transform="rotate(240)"/>
+                  <path d="M 0 0 V -10 M 0 -6.2 L 2.5 -8.7 M 0 -6.2 L -2.5 -8.7 M 0 -3.8 L 1.7 -5.5 M 0 -3.8 L -1.7 -5.5" transform="rotate(300)"/>
+                  <circle r="1.6" fill="#ffffff" stroke="none"/>
+                </g>
+              </g>
+              <g transform="translate(68 128) scale(.46)" opacity=".5">
+                <g class="corner__flake corner__flake--3" fill="none" stroke="#d3f5ff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M 0 0 V -10 M 0 -6.2 L 2.5 -8.7 M 0 -6.2 L -2.5 -8.7 M 0 -3.8 L 1.7 -5.5 M 0 -3.8 L -1.7 -5.5"/>
+                  <path d="M 0 0 V -10 M 0 -6.2 L 2.5 -8.7 M 0 -6.2 L -2.5 -8.7 M 0 -3.8 L 1.7 -5.5 M 0 -3.8 L -1.7 -5.5" transform="rotate(60)"/>
+                  <path d="M 0 0 V -10 M 0 -6.2 L 2.5 -8.7 M 0 -6.2 L -2.5 -8.7 M 0 -3.8 L 1.7 -5.5 M 0 -3.8 L -1.7 -5.5" transform="rotate(120)"/>
+                  <path d="M 0 0 V -10 M 0 -6.2 L 2.5 -8.7 M 0 -6.2 L -2.5 -8.7 M 0 -3.8 L 1.7 -5.5 M 0 -3.8 L -1.7 -5.5" transform="rotate(180)"/>
+                  <path d="M 0 0 V -10 M 0 -6.2 L 2.5 -8.7 M 0 -6.2 L -2.5 -8.7 M 0 -3.8 L 1.7 -5.5 M 0 -3.8 L -1.7 -5.5" transform="rotate(240)"/>
+                  <path d="M 0 0 V -10 M 0 -6.2 L 2.5 -8.7 M 0 -6.2 L -2.5 -8.7 M 0 -3.8 L 1.7 -5.5 M 0 -3.8 L -1.7 -5.5" transform="rotate(300)"/>
+                  <circle r="1.6" fill="#ffffff" stroke="none"/>
+                </g>
+              </g>
+
+              <!-- остролист: веточка с листьями и ягодами -->
+              <g class="corner__holly">
+                <path d="M 76 84 C 92 92, 112 92, 132 82" stroke="#2f8f6a" stroke-width="2.2" stroke-linecap="round"/>
+                <g transform="translate(27 108) rotate(62) scale(.55)">
+                  <path d="M 0 0 C 5 -9, 16 -12, 27 -7 L 23 -3.5 L 34 0 L 23 3.5 L 27 7 C 16 12, 5 9, 0 0 Z" fill="url(#cbl-leaf)" stroke="#0a3528" stroke-width="1.2" stroke-opacity=".85"/>
+                  <path d="M 3 0 C 11 -1.2, 19 -.8, 28 0" stroke="#c9ffe4" stroke-width="1.4" stroke-linecap="round" opacity=".45"/>
+                </g>
+                <circle cx="23.5" cy="113.5" r="3.2" fill="url(#cbl-berry)"/>
+                <circle cx="22.4" cy="112.4" r="1" fill="#ffffff" opacity=".8"/>
+
+                <g transform="translate(100 88) rotate(-42) scale(.86)">
+                  <path d="M 0 0 C 5 -9, 16 -12, 27 -7 L 23 -3.5 L 34 0 L 23 3.5 L 27 7 C 16 12, 5 9, 0 0 Z" fill="url(#cbl-leaf)" stroke="#0a3528" stroke-width="1.1" stroke-opacity=".85"/>
+                  <path d="M 3 0 C 11 -1.2, 19 -.8, 28 0" stroke="#c9ffe4" stroke-width="1.2" stroke-linecap="round" opacity=".45"/>
+                </g>
+                <g transform="translate(104 90) rotate(22) scale(.8)">
+                  <path d="M 0 0 C 5 -9, 16 -12, 27 -7 L 23 -3.5 L 34 0 L 23 3.5 L 27 7 C 16 12, 5 9, 0 0 Z" fill="url(#cbl-leaf)" stroke="#0a3528" stroke-width="1.1" stroke-opacity=".85"/>
+                  <path d="M 3 0 C 11 -1.2, 19 -.8, 28 0" stroke="#c9ffe4" stroke-width="1.2" stroke-linecap="round" opacity=".45"/>
+                </g>
+                <g transform="translate(86 89) rotate(58) scale(.72)">
+                  <path d="M 0 0 C 5 -9, 16 -12, 27 -7 L 23 -3.5 L 34 0 L 23 3.5 L 27 7 C 16 12, 5 9, 0 0 Z" fill="url(#cbl-leaf)" stroke="#0a3528" stroke-width="1.2" stroke-opacity=".85"/>
+                  <path d="M 3 0 C 11 -1.2, 19 -.8, 28 0" stroke="#c9ffe4" stroke-width="1.3" stroke-linecap="round" opacity=".45"/>
+                </g>
+                <g transform="translate(90 82)">
+                  <circle r="4.4" fill="url(#cbl-berry)"/>
+                  <circle cx="-1.4" cy="-1.5" r="1.4" fill="#ffffff" opacity=".8"/>
+                </g>
+                <g transform="translate(97 78)">
+                  <circle r="3.5" fill="url(#cbl-berry)"/>
+                  <circle cx="-1.1" cy="-1.2" r="1.1" fill="#ffffff" opacity=".8"/>
+                </g>
+                <g transform="translate(88 91)">
+                  <circle r="3" fill="url(#cbl-berry)"/>
+                  <circle cx="-1" cy="-1" r=".9" fill="#ffffff" opacity=".8"/>
+                </g>
+              </g>
+
+              <!-- лента от уголка к большому колокольчику -->
+              <path d="M 20 18 C 34 30, 46 66, 56 104 L 50 108 C 42 72, 32 40, 15 23 Z" fill="url(#cbl-bow)" stroke="#7a1626" stroke-width=".8"/>
+              <path d="M 21 21 C 33 32, 43 65, 52 100" stroke="#ffd6da" stroke-width="1.1" stroke-linecap="round" opacity=".5"/>
+
+              <!-- большой колокольчик -->
+              <g transform="translate(58 109.33) scale(.9 -.9)">
+                <g class="corner__bell corner__bell--a">
+                  <circle cx="0" cy="3" r="4.5" fill="none" stroke="#c98a34" stroke-width="2"/>
+                  <path d="M 0 4 C -7 4, -13 9, -13 17 C -13 27, -18 36, -25 46 C -28 51, -31 55, -32 59 L 32 59 C 31 55, 28 51, 25 46 C 18 36, 13 27, 13 17 C 13 9, 7 4, 0 4 Z" fill="url(#cbl-bell)" stroke="#6f4210" stroke-width="1.1" stroke-opacity=".78"/>
+                  <path d="M 12 14 C 14 28, 20 41, 29 57 H 20 C 14 43, 9 29, 8 15 Z" fill="#7c4a12" opacity=".22"/>
+                  <path d="M -11 22 C -14 32, -20 43, -24 52" fill="none" stroke="#fffbe6" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+                  <path d="M -5 14 C -6 19, -7 24, -9 29" fill="none" stroke="#fffbe6" stroke-width="1.8" stroke-linecap="round" opacity=".6"/>
+                  <path d="M 0 25 L 1.6 29.4 L 6 31 L 1.6 32.6 L 0 37 L -1.6 32.6 L -6 31 L -1.6 29.4 Z" fill="#fff6d2" opacity=".75"/>
+                  <path d="M -19 44 C -9 47, 9 47, 19 44" fill="none" stroke="#9c6524" stroke-width="1.1" stroke-linecap="round" opacity=".5"/>
+                  <rect x="-33.5" y="52" width="67" height="9.5" rx="4.75" fill="url(#cbl-rim)" stroke="#6f4210" stroke-width="1.1" stroke-opacity=".82"/>
+                  <path d="M -27 54.8 H 27" stroke="#fffbe6" stroke-width="1.4" stroke-linecap="round" opacity=".65"/>
+                  <path d="M 0 61 V 65" stroke="#8a5318" stroke-width="2.6" stroke-linecap="round"/>
+                  <circle cx="0" cy="70" r="6.2" fill="url(#cbl-clap)" stroke="#6f4210" stroke-width=".9" stroke-opacity=".72"/>
+                  <circle cx="-2" cy="68" r="1.7" fill="#fffbe6" opacity=".85"/>
+                </g>
+                <g class="corner__bow">
+                  <path d="M -1 3 C -8 11, -15 17, -24 25 L -15 23.5 C -9 17, -4 11, 0 5 Z" fill="url(#cbl-bow)" stroke="#7a1626" stroke-width=".8"/>
+                  <path d="M 1 3 C 8 11, 15 17, 24 25 L 15 23.5 C 9 17, 4 11, 0 5 Z" fill="url(#cbl-bow)" stroke="#7a1626" stroke-width=".8"/>
+                  <path d="M 0 1 C -7 -11, -23 -17, -29 -9 C -33 -3, -25 6, 0 3 Z" fill="url(#cbl-bow)" stroke="#7a1626" stroke-width=".9"/>
+                  <path d="M 0 1 C 7 -11, 23 -17, 29 -9 C 33 -3, 25 6, 0 3 Z" fill="url(#cbl-bow)" stroke="#7a1626" stroke-width=".9"/>
+                  <path d="M -24 -7 C -18 -8, -10 -4, -5 0 M 24 -7 C 18 -8, 10 -4, 5 0" fill="none" stroke="#7a1626" stroke-width="1" opacity=".55" stroke-linecap="round"/>
+                  <path d="M -21 -9 C -17 -11, -11 -10, -7 -7 M 21 -9 C 17 -11, 11 -10, 7 -7" fill="none" stroke="#ffd9dd" stroke-width="1.4" stroke-linecap="round" opacity=".6"/>
+                  <ellipse cx="0" cy="1.5" rx="6.4" ry="5.8" fill="url(#cbl-bow)" stroke="#7a1626" stroke-width="1"/>
+                  <ellipse cx="-1.8" cy="0" rx="2.2" ry="2.6" fill="#ffd0d5" opacity=".5"/>
+                </g>
+              </g>
+
+              <!-- малый колокольчик -->
+              <g transform="translate(102 80.54) scale(.62 -.62)">
+                <g class="corner__bell corner__bell--b">
+                  <circle cx="0" cy="3" r="4.5" fill="none" stroke="#c98a34" stroke-width="2.2"/>
+                  <path d="M 0 4 C -7 4, -13 9, -13 17 C -13 27, -18 36, -25 46 C -28 51, -31 55, -32 59 L 32 59 C 31 55, 28 51, 25 46 C 18 36, 13 27, 13 17 C 13 9, 7 4, 0 4 Z" fill="url(#cbl-bell)" stroke="#6f4210" stroke-width="1.4" stroke-opacity=".78"/>
+                  <path d="M 12 14 C 14 28, 20 41, 29 57 H 20 C 14 43, 9 29, 8 15 Z" fill="#7c4a12" opacity=".22"/>
+                  <path d="M -11 22 C -14 32, -20 43, -24 52" fill="none" stroke="#fffbe6" stroke-width="3.4" stroke-linecap="round" opacity=".8"/>
+                  <path d="M -5 14 C -6 19, -7 24, -9 29" fill="none" stroke="#fffbe6" stroke-width="2" stroke-linecap="round" opacity=".6"/>
+                  <path d="M 0 25 L 1.6 29.4 L 6 31 L 1.6 32.6 L 0 37 L -1.6 32.6 L -6 31 L -1.6 29.4 Z" fill="#fff6d2" opacity=".75"/>
+                  <rect x="-33.5" y="52" width="67" height="9.5" rx="4.75" fill="url(#cbl-rim)" stroke="#6f4210" stroke-width="1.4" stroke-opacity=".82"/>
+                  <path d="M -27 54.8 H 27" stroke="#fffbe6" stroke-width="1.8" stroke-linecap="round" opacity=".65"/>
+                  <path d="M 0 61 V 65" stroke="#8a5318" stroke-width="3.4" stroke-linecap="round"/>
+                  <circle cx="0" cy="70" r="6.6" fill="url(#cbl-clap)" stroke="#6f4210" stroke-width="1.1" stroke-opacity=".72"/>
+                  <circle cx="-2" cy="68" r="1.9" fill="#fffbe6" opacity=".85"/>
+                </g>
+                <g class="corner__bow">
+                  <path d="M -1 3 C -8 11, -15 17, -24 25 L -15 23.5 C -9 17, -4 11, 0 5 Z" fill="url(#cbl-bow)" stroke="#7a1626" stroke-width="1"/>
+                  <path d="M 1 3 C 8 11, 15 17, 24 25 L 15 23.5 C 9 17, 4 11, 0 5 Z" fill="url(#cbl-bow)" stroke="#7a1626" stroke-width="1"/>
+                  <path d="M 0 1 C -7 -11, -23 -17, -29 -9 C -33 -3, -25 6, 0 3 Z" fill="url(#cbl-bow)" stroke="#7a1626" stroke-width="1.2"/>
+                  <path d="M 0 1 C 7 -11, 23 -17, 29 -9 C 33 -3, 25 6, 0 3 Z" fill="url(#cbl-bow)" stroke="#7a1626" stroke-width="1.2"/>
+                  <path d="M -24 -7 C -18 -8, -10 -4, -5 0 M 24 -7 C 18 -8, 10 -4, 5 0" fill="none" stroke="#7a1626" stroke-width="1.4" opacity=".55" stroke-linecap="round"/>
+                  <path d="M -21 -9 C -17 -11, -11 -10, -7 -7 M 21 -9 C 17 -11, 11 -10, 7 -7" fill="none" stroke="#ffd9dd" stroke-width="1.8" stroke-linecap="round" opacity=".6"/>
+                  <ellipse cx="0" cy="1.5" rx="6.6" ry="6" fill="url(#cbl-bow)" stroke="#7a1626" stroke-width="1.3"/>
+                  <ellipse cx="-1.8" cy="0" rx="2.2" ry="2.6" fill="#ffd0d5" opacity=".5"/>
+                </g>
+              </g>
+
+              <!-- искры -->
+              <g transform="translate(142 58) scale(.8)">
+                <path class="corner__spark corner__spark--1" d="M 0 -10 C 1.3 -3.2, 3.2 -1.3, 10 0 C 3.2 1.3, 1.3 3.2, 0 10 C -1.3 3.2, -3.2 1.3, -10 0 C -3.2 -1.3, -1.3 -3.2, 0 -10 Z"/>
+              </g>
+              <g transform="translate(16 66) scale(.55)">
+                <path class="corner__spark corner__spark--2" d="M 0 -10 C 1.3 -3.2, 3.2 -1.3, 10 0 C 3.2 1.3, 1.3 3.2, 0 10 C -1.3 3.2, -3.2 1.3, -10 0 C -3.2 -1.3, -1.3 -3.2, 0 -10 Z"/>
+              </g>
+              <g transform="translate(70 15) scale(.5)">
+                <path class="corner__spark corner__spark--3" d="M 0 -10 C 1.3 -3.2, 3.2 -1.3, 10 0 C 3.2 1.3, 1.3 3.2, 0 10 C -1.3 3.2, -3.2 1.3, -10 0 C -3.2 -1.3, -1.3 -3.2, 0 -10 Z"/>
+              </g>
+              <g transform="translate(143 86) scale(.62)">
+                <path class="corner__spark corner__spark--4" d="M 0 -10 C 1.3 -3.2, 3.2 -1.3, 10 0 C 3.2 1.3, 1.3 3.2, 0 10 C -1.3 3.2, -3.2 1.3, -10 0 C -3.2 -1.3, -1.3 -3.2, 0 -10 Z"/>
+              </g>
+              <g transform="translate(50 119) scale(.36)">
+                <path class="corner__spark corner__spark--1" d="M 0 -10 C 1.3 -3.2, 3.2 -1.3, 10 0 C 3.2 1.3, 1.3 3.2, 0 10 C -1.3 3.2, -3.2 1.3, -10 0 C -3.2 -1.3, -1.3 -3.2, 0 -10 Z"/>
+              </g>
+
+              <!-- золотая пыль -->
+              <circle cx="92" cy="15" r="1.5" fill="#ffe9b6" opacity=".8"/>
+              <circle cx="14" cy="47" r="1.4" fill="#ffe9b6" opacity=".65"/>
+              <circle cx="126" cy="64" r="1.4" fill="#ffe9b6" opacity=".7"/>
+              <circle cx="49" cy="131" r="1.2" fill="#ffe9b6" opacity=".6"/>
+              <circle cx="152" cy="21" r="1.6" fill="#fff3cf" opacity=".85"/>
+              <circle cx="115" cy="112" r="1.3" fill="#ffe9b6" opacity=".6"/>
+              <circle cx="41" cy="16" r="1.1" fill="#ffe9b6" opacity=".55"/>
+            </g>
+          </svg>
+          <!-- Уголок обложки: правый нижний (поворот на 180°) -->
+          <svg class="cover__corner cover__corner--br" viewBox="0 0 200 200" aria-hidden="true" focusable="false" fill="none">
+            <!-- Градиенты уголка: золото, колокольчик, ободок, язычок, бант, остролист, ягоды -->
+            <defs>
+              <radialGradient id="cbr-glow" cx=".5" cy=".5" r=".5">
+                <stop offset="0%" stop-color="#ffd98a" stop-opacity=".4"/>
+                <stop offset="55%" stop-color="#f6b95c" stop-opacity=".13"/>
+                <stop offset="100%" stop-color="#f6b95c" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="cbr-gold" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#fff3cf"/>
+                <stop offset="35%" stop-color="#f8cf82"/>
+                <stop offset="70%" stop-color="#e2a44a"/>
+                <stop offset="100%" stop-color="#b97c30"/>
+              </linearGradient>
+              <linearGradient id="cbr-bell" x1=".12" y1="0" x2=".88" y2="1">
+                <stop offset="0%" stop-color="#fff8dc"/>
+                <stop offset="18%" stop-color="#ffe18a"/>
+                <stop offset="44%" stop-color="#f2b94f"/>
+                <stop offset="72%" stop-color="#c9842e"/>
+                <stop offset="100%" stop-color="#8a5318"/>
+              </linearGradient>
+              <linearGradient id="cbr-rim" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#fff4c8"/>
+                <stop offset="45%" stop-color="#f6c65d"/>
+                <stop offset="100%" stop-color="#b0721f"/>
+              </linearGradient>
+              <radialGradient id="cbr-clap" cx=".35" cy=".3" r=".78">
+                <stop offset="0%" stop-color="#fff8d8"/>
+                <stop offset="45%" stop-color="#edb24d"/>
+                <stop offset="100%" stop-color="#8a5218"/>
+              </radialGradient>
+              <linearGradient id="cbr-bow" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#ffb3b9"/>
+                <stop offset="32%" stop-color="#ef5563"/>
+                <stop offset="70%" stop-color="#b3273a"/>
+                <stop offset="100%" stop-color="#7c1627"/>
+              </linearGradient>
+              <linearGradient id="cbr-leaf" x1="0" y1="0" x2="1" y2=".5">
+                <stop offset="0%" stop-color="#8ee9bd"/>
+                <stop offset="38%" stop-color="#34a377"/>
+                <stop offset="76%" stop-color="#17654c"/>
+                <stop offset="100%" stop-color="#0b3d2f"/>
+              </linearGradient>
+              <radialGradient id="cbr-berry" cx=".34" cy=".28" r=".78">
+                <stop offset="0%" stop-color="#ffd9dc"/>
+                <stop offset="42%" stop-color="#ec4d5b"/>
+                <stop offset="100%" stop-color="#8c1a2b"/>
+              </radialGradient>
+            </defs>
+            <g transform="translate(200 200) scale(-1 -1)">
+              <!-- мягкое золотое свечение -->
+              <circle cx="58" cy="56" r="80" fill="url(#cbr-glow)"/>
+
+              <!-- ажурный уголок: дуги, бисер, завитки -->
+              <path d="M 12 98 A 86 86 0 0 1 98 12" stroke="url(#cbr-gold)" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M 13 83 A 70 70 0 0 1 83 13" stroke="#ffe9bd" stroke-width="2.3" stroke-linecap="round" stroke-dasharray=".1 6.4" opacity=".62"/>
+              <path d="M 12 98 C 13 109, 24 115, 32 109 C 38 104, 35 95, 28 96 C 22 97, 22 104, 28 105" stroke="url(#cbr-gold)" stroke-width="1.9" stroke-linecap="round"/>
+              <path d="M 98 12 C 109 13, 115 24, 109 32 C 104 38, 95 35, 96 28 C 97 22, 104 22, 105 28" stroke="url(#cbr-gold)" stroke-width="1.9" stroke-linecap="round"/>
+              <path d="M 24 24 C 32 28, 39 34, 44 42" stroke="#ffe4ad" stroke-width="1.2" stroke-linecap="round" opacity=".55"/>
+              <path d="M 22 13 L 24.8 19.2 L 31 22 L 24.8 24.8 L 22 31 L 19.2 24.8 L 13 22 L 19.2 19.2 Z" fill="#ffe9b6" opacity=".92"/>
+              <circle cx="22" cy="22" r="2.4" fill="url(#cbr-gold)"/>
+
+              <!-- снежинки -->
+              <g transform="translate(134 26)" opacity=".72">
+                <g class="corner__flake corner__flake--1" fill="none" stroke="#dff7ff" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M 0 0 V -10 M 0 -6.2 L 2.5 -8.7 M 0 -6.2 L -2.5 -8.7 M 0 -3.8 L 1.7 -5.5 M 0 -3.8 L -1.7 -5.5"/>
+                  <path d="M 0 0 V -10 M 0 -6.2 L 2.5 -8.7 M 0 -6.2 L -2.5 -8.7 M 0 -3.8 L 1.7 -5.5 M 0 -3.8 L -1.7 -5.5" transform="rotate(60)"/>
+                  <path d="M 0 0 V -10 M 0 -6.2 L 2.5 -8.7 M 0 -6.2 L -2.5 -8.7 M 0 -3.8 L 1.7 -5.5 M 0 -3.8 L -1.7 -5.5" transform="rotate(120)"/>
+                  <path d="M 0 0 V -10 M 0 -6.2 L 2.5 -8.7 M 0 -6.2 L -2.5 -8.7 M 0 -3.8 L 1.7 -5.5 M 0 -3.8 L -1.7 -5.5" transform="rotate(180)"/>
+                  <path d="M 0 0 V -10 M 0 -6.2 L 2.5 -8.7 M 0 -6.2 L -2.5 -8.7 M 0 -3.8 L 1.7 -5.5 M 0 -3.8 L -1.7 -5.5" transform="rotate(240)"/>
+                  <path d="M 0 0 V -10 M 0 -6.2 L 2.5 -8.7 M 0 -6.2 L -2.5 -8.7 M 0 -3.8 L 1.7 -5.5 M 0 -3.8 L -1.7 -5.5" transform="rotate(300)"/>
+                  <circle r="1.6" fill="#ffffff" stroke="none"/>
+                </g>
+              </g>
+              <g transform="translate(25 118) scale(.62)" opacity=".6">
+                <g class="corner__flake corner__flake--2" fill="none" stroke="#d3f5ff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M 0 0 V -10 M 0 -6.2 L 2.5 -8.7 M 0 -6.2 L -2.5 -8.7 M 0 -3.8 L 1.7 -5.5 M 0 -3.8 L -1.7 -5.5"/>
+                  <path d="M 0 0 V -10 M 0 -6.2 L 2.5 -8.7 M 0 -6.2 L -2.5 -8.7 M 0 -3.8 L 1.7 -5.5 M 0 -3.8 L -1.7 -5.5" transform="rotate(60)"/>
+                  <path d="M 0 0 V -10 M 0 -6.2 L 2.5 -8.7 M 0 -6.2 L -2.5 -8.7 M 0 -3.8 L 1.7 -5.5 M 0 -3.8 L -1.7 -5.5" transform="rotate(120)"/>
+                  <path d="M 0 0 V -10 M 0 -6.2 L 2.5 -8.7 M 0 -6.2 L -2.5 -8.7 M 0 -3.8 L 1.7 -5.5 M 0 -3.8 L -1.7 -5.5" transform="rotate(180)"/>
+                  <path d="M 0 0 V -10 M 0 -6.2 L 2.5 -8.7 M 0 -6.2 L -2.5 -8.7 M 0 -3.8 L 1.7 -5.5 M 0 -3.8 L -1.7 -5.5" transform="rotate(240)"/>
+                  <path d="M 0 0 V -10 M 0 -6.2 L 2.5 -8.7 M 0 -6.2 L -2.5 -8.7 M 0 -3.8 L 1.7 -5.5 M 0 -3.8 L -1.7 -5.5" transform="rotate(300)"/>
+                  <circle r="1.6" fill="#ffffff" stroke="none"/>
+                </g>
+              </g>
+              <g transform="translate(68 128) scale(.46)" opacity=".5">
+                <g class="corner__flake corner__flake--3" fill="none" stroke="#d3f5ff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M 0 0 V -10 M 0 -6.2 L 2.5 -8.7 M 0 -6.2 L -2.5 -8.7 M 0 -3.8 L 1.7 -5.5 M 0 -3.8 L -1.7 -5.5"/>
+                  <path d="M 0 0 V -10 M 0 -6.2 L 2.5 -8.7 M 0 -6.2 L -2.5 -8.7 M 0 -3.8 L 1.7 -5.5 M 0 -3.8 L -1.7 -5.5" transform="rotate(60)"/>
+                  <path d="M 0 0 V -10 M 0 -6.2 L 2.5 -8.7 M 0 -6.2 L -2.5 -8.7 M 0 -3.8 L 1.7 -5.5 M 0 -3.8 L -1.7 -5.5" transform="rotate(120)"/>
+                  <path d="M 0 0 V -10 M 0 -6.2 L 2.5 -8.7 M 0 -6.2 L -2.5 -8.7 M 0 -3.8 L 1.7 -5.5 M 0 -3.8 L -1.7 -5.5" transform="rotate(180)"/>
+                  <path d="M 0 0 V -10 M 0 -6.2 L 2.5 -8.7 M 0 -6.2 L -2.5 -8.7 M 0 -3.8 L 1.7 -5.5 M 0 -3.8 L -1.7 -5.5" transform="rotate(240)"/>
+                  <path d="M 0 0 V -10 M 0 -6.2 L 2.5 -8.7 M 0 -6.2 L -2.5 -8.7 M 0 -3.8 L 1.7 -5.5 M 0 -3.8 L -1.7 -5.5" transform="rotate(300)"/>
+                  <circle r="1.6" fill="#ffffff" stroke="none"/>
+                </g>
+              </g>
+
+              <!-- остролист: веточка с листьями и ягодами -->
+              <g class="corner__holly">
+                <path d="M 76 84 C 92 92, 112 92, 132 82" stroke="#2f8f6a" stroke-width="2.2" stroke-linecap="round"/>
+                <g transform="translate(27 108) rotate(62) scale(.55)">
+                  <path d="M 0 0 C 5 -9, 16 -12, 27 -7 L 23 -3.5 L 34 0 L 23 3.5 L 27 7 C 16 12, 5 9, 0 0 Z" fill="url(#cbr-leaf)" stroke="#0a3528" stroke-width="1.2" stroke-opacity=".85"/>
+                  <path d="M 3 0 C 11 -1.2, 19 -.8, 28 0" stroke="#c9ffe4" stroke-width="1.4" stroke-linecap="round" opacity=".45"/>
+                </g>
+                <circle cx="23.5" cy="113.5" r="3.2" fill="url(#cbr-berry)"/>
+                <circle cx="22.4" cy="112.4" r="1" fill="#ffffff" opacity=".8"/>
+
+                <g transform="translate(100 88) rotate(-42) scale(.86)">
+                  <path d="M 0 0 C 5 -9, 16 -12, 27 -7 L 23 -3.5 L 34 0 L 23 3.5 L 27 7 C 16 12, 5 9, 0 0 Z" fill="url(#cbr-leaf)" stroke="#0a3528" stroke-width="1.1" stroke-opacity=".85"/>
+                  <path d="M 3 0 C 11 -1.2, 19 -.8, 28 0" stroke="#c9ffe4" stroke-width="1.2" stroke-linecap="round" opacity=".45"/>
+                </g>
+                <g transform="translate(104 90) rotate(22) scale(.8)">
+                  <path d="M 0 0 C 5 -9, 16 -12, 27 -7 L 23 -3.5 L 34 0 L 23 3.5 L 27 7 C 16 12, 5 9, 0 0 Z" fill="url(#cbr-leaf)" stroke="#0a3528" stroke-width="1.1" stroke-opacity=".85"/>
+                  <path d="M 3 0 C 11 -1.2, 19 -.8, 28 0" stroke="#c9ffe4" stroke-width="1.2" stroke-linecap="round" opacity=".45"/>
+                </g>
+                <g transform="translate(86 89) rotate(58) scale(.72)">
+                  <path d="M 0 0 C 5 -9, 16 -12, 27 -7 L 23 -3.5 L 34 0 L 23 3.5 L 27 7 C 16 12, 5 9, 0 0 Z" fill="url(#cbr-leaf)" stroke="#0a3528" stroke-width="1.2" stroke-opacity=".85"/>
+                  <path d="M 3 0 C 11 -1.2, 19 -.8, 28 0" stroke="#c9ffe4" stroke-width="1.3" stroke-linecap="round" opacity=".45"/>
+                </g>
+                <g transform="translate(90 82)">
+                  <circle r="4.4" fill="url(#cbr-berry)"/>
+                  <circle cx="-1.4" cy="-1.5" r="1.4" fill="#ffffff" opacity=".8"/>
+                </g>
+                <g transform="translate(97 78)">
+                  <circle r="3.5" fill="url(#cbr-berry)"/>
+                  <circle cx="-1.1" cy="-1.2" r="1.1" fill="#ffffff" opacity=".8"/>
+                </g>
+                <g transform="translate(88 91)">
+                  <circle r="3" fill="url(#cbr-berry)"/>
+                  <circle cx="-1" cy="-1" r=".9" fill="#ffffff" opacity=".8"/>
+                </g>
+              </g>
+
+              <!-- лента от уголка к большому колокольчику -->
+              <path d="M 20 18 C 34 30, 46 66, 56 104 L 50 108 C 42 72, 32 40, 15 23 Z" fill="url(#cbr-bow)" stroke="#7a1626" stroke-width=".8"/>
+              <path d="M 21 21 C 33 32, 43 65, 52 100" stroke="#ffd6da" stroke-width="1.1" stroke-linecap="round" opacity=".5"/>
+
+              <!-- большой колокольчик -->
+              <g transform="translate(58 109.33) scale(.9 -.9)">
+                <g class="corner__bell corner__bell--a">
+                  <circle cx="0" cy="3" r="4.5" fill="none" stroke="#c98a34" stroke-width="2"/>
+                  <path d="M 0 4 C -7 4, -13 9, -13 17 C -13 27, -18 36, -25 46 C -28 51, -31 55, -32 59 L 32 59 C 31 55, 28 51, 25 46 C 18 36, 13 27, 13 17 C 13 9, 7 4, 0 4 Z" fill="url(#cbr-bell)" stroke="#6f4210" stroke-width="1.1" stroke-opacity=".78"/>
+                  <path d="M 12 14 C 14 28, 20 41, 29 57 H 20 C 14 43, 9 29, 8 15 Z" fill="#7c4a12" opacity=".22"/>
+                  <path d="M -11 22 C -14 32, -20 43, -24 52" fill="none" stroke="#fffbe6" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+                  <path d="M -5 14 C -6 19, -7 24, -9 29" fill="none" stroke="#fffbe6" stroke-width="1.8" stroke-linecap="round" opacity=".6"/>
+                  <path d="M 0 25 L 1.6 29.4 L 6 31 L 1.6 32.6 L 0 37 L -1.6 32.6 L -6 31 L -1.6 29.4 Z" fill="#fff6d2" opacity=".75"/>
+                  <path d="M -19 44 C -9 47, 9 47, 19 44" fill="none" stroke="#9c6524" stroke-width="1.1" stroke-linecap="round" opacity=".5"/>
+                  <rect x="-33.5" y="52" width="67" height="9.5" rx="4.75" fill="url(#cbr-rim)" stroke="#6f4210" stroke-width="1.1" stroke-opacity=".82"/>
+                  <path d="M -27 54.8 H 27" stroke="#fffbe6" stroke-width="1.4" stroke-linecap="round" opacity=".65"/>
+                  <path d="M 0 61 V 65" stroke="#8a5318" stroke-width="2.6" stroke-linecap="round"/>
+                  <circle cx="0" cy="70" r="6.2" fill="url(#cbr-clap)" stroke="#6f4210" stroke-width=".9" stroke-opacity=".72"/>
+                  <circle cx="-2" cy="68" r="1.7" fill="#fffbe6" opacity=".85"/>
+                </g>
+                <g class="corner__bow">
+                  <path d="M -1 3 C -8 11, -15 17, -24 25 L -15 23.5 C -9 17, -4 11, 0 5 Z" fill="url(#cbr-bow)" stroke="#7a1626" stroke-width=".8"/>
+                  <path d="M 1 3 C 8 11, 15 17, 24 25 L 15 23.5 C 9 17, 4 11, 0 5 Z" fill="url(#cbr-bow)" stroke="#7a1626" stroke-width=".8"/>
+                  <path d="M 0 1 C -7 -11, -23 -17, -29 -9 C -33 -3, -25 6, 0 3 Z" fill="url(#cbr-bow)" stroke="#7a1626" stroke-width=".9"/>
+                  <path d="M 0 1 C 7 -11, 23 -17, 29 -9 C 33 -3, 25 6, 0 3 Z" fill="url(#cbr-bow)" stroke="#7a1626" stroke-width=".9"/>
+                  <path d="M -24 -7 C -18 -8, -10 -4, -5 0 M 24 -7 C 18 -8, 10 -4, 5 0" fill="none" stroke="#7a1626" stroke-width="1" opacity=".55" stroke-linecap="round"/>
+                  <path d="M -21 -9 C -17 -11, -11 -10, -7 -7 M 21 -9 C 17 -11, 11 -10, 7 -7" fill="none" stroke="#ffd9dd" stroke-width="1.4" stroke-linecap="round" opacity=".6"/>
+                  <ellipse cx="0" cy="1.5" rx="6.4" ry="5.8" fill="url(#cbr-bow)" stroke="#7a1626" stroke-width="1"/>
+                  <ellipse cx="-1.8" cy="0" rx="2.2" ry="2.6" fill="#ffd0d5" opacity=".5"/>
+                </g>
+              </g>
+
+              <!-- малый колокольчик -->
+              <g transform="translate(102 80.54) scale(.62 -.62)">
+                <g class="corner__bell corner__bell--b">
+                  <circle cx="0" cy="3" r="4.5" fill="none" stroke="#c98a34" stroke-width="2.2"/>
+                  <path d="M 0 4 C -7 4, -13 9, -13 17 C -13 27, -18 36, -25 46 C -28 51, -31 55, -32 59 L 32 59 C 31 55, 28 51, 25 46 C 18 36, 13 27, 13 17 C 13 9, 7 4, 0 4 Z" fill="url(#cbr-bell)" stroke="#6f4210" stroke-width="1.4" stroke-opacity=".78"/>
+                  <path d="M 12 14 C 14 28, 20 41, 29 57 H 20 C 14 43, 9 29, 8 15 Z" fill="#7c4a12" opacity=".22"/>
+                  <path d="M -11 22 C -14 32, -20 43, -24 52" fill="none" stroke="#fffbe6" stroke-width="3.4" stroke-linecap="round" opacity=".8"/>
+                  <path d="M -5 14 C -6 19, -7 24, -9 29" fill="none" stroke="#fffbe6" stroke-width="2" stroke-linecap="round" opacity=".6"/>
+                  <path d="M 0 25 L 1.6 29.4 L 6 31 L 1.6 32.6 L 0 37 L -1.6 32.6 L -6 31 L -1.6 29.4 Z" fill="#fff6d2" opacity=".75"/>
+                  <rect x="-33.5" y="52" width="67" height="9.5" rx="4.75" fill="url(#cbr-rim)" stroke="#6f4210" stroke-width="1.4" stroke-opacity=".82"/>
+                  <path d="M -27 54.8 H 27" stroke="#fffbe6" stroke-width="1.8" stroke-linecap="round" opacity=".65"/>
+                  <path d="M 0 61 V 65" stroke="#8a5318" stroke-width="3.4" stroke-linecap="round"/>
+                  <circle cx="0" cy="70" r="6.6" fill="url(#cbr-clap)" stroke="#6f4210" stroke-width="1.1" stroke-opacity=".72"/>
+                  <circle cx="-2" cy="68" r="1.9" fill="#fffbe6" opacity=".85"/>
+                </g>
+                <g class="corner__bow">
+                  <path d="M -1 3 C -8 11, -15 17, -24 25 L -15 23.5 C -9 17, -4 11, 0 5 Z" fill="url(#cbr-bow)" stroke="#7a1626" stroke-width="1"/>
+                  <path d="M 1 3 C 8 11, 15 17, 24 25 L 15 23.5 C 9 17, 4 11, 0 5 Z" fill="url(#cbr-bow)" stroke="#7a1626" stroke-width="1"/>
+                  <path d="M 0 1 C -7 -11, -23 -17, -29 -9 C -33 -3, -25 6, 0 3 Z" fill="url(#cbr-bow)" stroke="#7a1626" stroke-width="1.2"/>
+                  <path d="M 0 1 C 7 -11, 23 -17, 29 -9 C 33 -3, 25 6, 0 3 Z" fill="url(#cbr-bow)" stroke="#7a1626" stroke-width="1.2"/>
+                  <path d="M -24 -7 C -18 -8, -10 -4, -5 0 M 24 -7 C 18 -8, 10 -4, 5 0" fill="none" stroke="#7a1626" stroke-width="1.4" opacity=".55" stroke-linecap="round"/>
+                  <path d="M -21 -9 C -17 -11, -11 -10, -7 -7 M 21 -9 C 17 -11, 11 -10, 7 -7" fill="none" stroke="#ffd9dd" stroke-width="1.8" stroke-linecap="round" opacity=".6"/>
+                  <ellipse cx="0" cy="1.5" rx="6.6" ry="6" fill="url(#cbr-bow)" stroke="#7a1626" stroke-width="1.3"/>
+                  <ellipse cx="-1.8" cy="0" rx="2.2" ry="2.6" fill="#ffd0d5" opacity=".5"/>
+                </g>
+              </g>
+
+              <!-- искры -->
+              <g transform="translate(142 58) scale(.8)">
+                <path class="corner__spark corner__spark--1" d="M 0 -10 C 1.3 -3.2, 3.2 -1.3, 10 0 C 3.2 1.3, 1.3 3.2, 0 10 C -1.3 3.2, -3.2 1.3, -10 0 C -3.2 -1.3, -1.3 -3.2, 0 -10 Z"/>
+              </g>
+              <g transform="translate(16 66) scale(.55)">
+                <path class="corner__spark corner__spark--2" d="M 0 -10 C 1.3 -3.2, 3.2 -1.3, 10 0 C 3.2 1.3, 1.3 3.2, 0 10 C -1.3 3.2, -3.2 1.3, -10 0 C -3.2 -1.3, -1.3 -3.2, 0 -10 Z"/>
+              </g>
+              <g transform="translate(70 15) scale(.5)">
+                <path class="corner__spark corner__spark--3" d="M 0 -10 C 1.3 -3.2, 3.2 -1.3, 10 0 C 3.2 1.3, 1.3 3.2, 0 10 C -1.3 3.2, -3.2 1.3, -10 0 C -3.2 -1.3, -1.3 -3.2, 0 -10 Z"/>
+              </g>
+              <g transform="translate(143 86) scale(.62)">
+                <path class="corner__spark corner__spark--4" d="M 0 -10 C 1.3 -3.2, 3.2 -1.3, 10 0 C 3.2 1.3, 1.3 3.2, 0 10 C -1.3 3.2, -3.2 1.3, -10 0 C -3.2 -1.3, -1.3 -3.2, 0 -10 Z"/>
+              </g>
+              <g transform="translate(50 119) scale(.36)">
+                <path class="corner__spark corner__spark--1" d="M 0 -10 C 1.3 -3.2, 3.2 -1.3, 10 0 C 3.2 1.3, 1.3 3.2, 0 10 C -1.3 3.2, -3.2 1.3, -10 0 C -3.2 -1.3, -1.3 -3.2, 0 -10 Z"/>
+              </g>
+
+              <!-- золотая пыль -->
+              <circle cx="92" cy="15" r="1.5" fill="#ffe9b6" opacity=".8"/>
+              <circle cx="14" cy="47" r="1.4" fill="#ffe9b6" opacity=".65"/>
+              <circle cx="126" cy="64" r="1.4" fill="#ffe9b6" opacity=".7"/>
+              <circle cx="49" cy="131" r="1.2" fill="#ffe9b6" opacity=".6"/>
+              <circle cx="152" cy="21" r="1.6" fill="#fff3cf" opacity=".85"/>
+              <circle cx="115" cy="112" r="1.3" fill="#ffe9b6" opacity=".6"/>
+              <circle cx="41" cy="16" r="1.1" fill="#ffe9b6" opacity=".55"/>
+            </g>
+          </svg>
+
+          <!-- Декоративная рамка обложки с золотыми насечками (рисуется в CSS) -->
+          <div class="cover__frame" aria-hidden="true"></div>
+
+          <!-- Колонтитул обложки: название и номер выпуска с годом -->
+          <div class="cover__meta">
+            <span>Полярная почта</span>
+            <span>№ <span data-year>2027</span></span>
+          </div>
+
+          <!-- Центр обложки: год, печать, заголовок, мини-иллюстрации и кнопка открытия -->
+          <div class="cover__center">
+            <!-- Год выпуска (обновляется js/main.js) -->
+            <div class="cover__year" data-year>2027</div>
+            <!-- Сургучная печать со снежинкой (декор) -->
+            <div class="seal" aria-hidden="true">
+              <span class="seal__ring"></span>
+              <span class="seal__disc">
+                <svg class="seal__flake" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M32 7v50M10.3 19.5l43.4 25M53.7 19.5L10.3 44.5"/>
+                  <path d="M25 11.5L32 18.5l7-7M25 52.5L32 45.5l7 7M11.2 27.8l3.1-8.2 8.7 1M52.8 36.2l-3.1 8.2-8.7-1M11.2 36.2l3.1 8.2 8.7-1M52.8 27.8l-3.1-8.2-8.7 1"/>
+                  <circle cx="32" cy="32" r="4.2" fill="currentColor" stroke="none"/>
+                </svg>
+              </span>
+            </div>
+
+            <!-- Заголовок и подзаголовок обложки -->
+            <p class="cover__kicker">Персональное послание</p>
+            <h2 class="cover__title">Тебе <em>письмо</em></h2>
+            <p class="cover__sub">С теплом, снегом и капелькой волшебства</p>
+
+            <!-- Мини-иллюстрации обложки (декоративные SVG: ёлка, снеговик, подарок, звезда, колокольчик) -->
+            <div class="cover__minis" aria-hidden="true">
+              <!-- Мини-иллюстрация: ёлка со звездой и игрушками -->
+              <svg class="mini-ill" viewBox="0 0 64 64" width="56" height="56" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <radialGradient id="mTreeGlow" cx="50%" cy="45%" r="52%"><stop offset="0%" stop-color="#7edcc5" stop-opacity=".26"/><stop offset="100%" stop-color="#7edcc5" stop-opacity="0"/></radialGradient>
+                  <radialGradient id="mStarGlowTree" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ffe79c" stop-opacity=".75"/><stop offset="100%" stop-color="#ffe79c" stop-opacity="0"/></radialGradient>
+                  <linearGradient id="mTreeA" x1=".2" y1="0" x2=".9" y2="1"><stop offset="0%" stop-color="#b9f5d5"/><stop offset="45%" stop-color="#5fcd8f"/><stop offset="100%" stop-color="#1c7854"/></linearGradient>
+                  <linearGradient id="mTreeB" x1=".15" y1="0" x2=".9" y2="1"><stop offset="0%" stop-color="#9cebc1"/><stop offset="45%" stop-color="#48bc80"/><stop offset="100%" stop-color="#196649"/></linearGradient>
+                  <linearGradient id="mTreeC" x1=".2" y1="0" x2=".85" y2="1"><stop offset="0%" stop-color="#84e2b1"/><stop offset="100%" stop-color="#155c40"/></linearGradient>
+                  <linearGradient id="mTreeShade" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#0a3c2d" stop-opacity="0"/><stop offset="100%" stop-color="#0a3c2d" stop-opacity=".3"/></linearGradient>
+                  <linearGradient id="mSnowCap" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#d6eef3"/></linearGradient>
+                  <linearGradient id="mStar" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fffbe0"/><stop offset="40%" stop-color="#ffe384"/><stop offset="100%" stop-color="#de9a36"/></linearGradient>
+                  <linearGradient id="mTrunk" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#c18b65"/><stop offset="55%" stop-color="#8e5c3c"/><stop offset="100%" stop-color="#5d3721"/></linearGradient>
+                  <radialGradient id="mOrnR" cx="30%" cy="30%" r="70%"><stop offset="0%" stop-color="#ffe0e4"/><stop offset="45%" stop-color="#ee6e7d"/><stop offset="100%" stop-color="#c24355"/></radialGradient>
+                  <radialGradient id="mOrnB" cx="30%" cy="30%" r="70%"><stop offset="0%" stop-color="#e4faff"/><stop offset="45%" stop-color="#6ad0eb"/><stop offset="100%" stop-color="#3596b8"/></radialGradient>
+                  <radialGradient id="mOrnG" cx="30%" cy="30%" r="70%"><stop offset="0%" stop-color="#fff8d2"/><stop offset="45%" stop-color="#ffd76e"/><stop offset="100%" stop-color="#d79630"/></radialGradient>
+                </defs>
+                <circle cx="32" cy="32" r="29" fill="url(#mTreeGlow)"/>
+                <ellipse cx="32" cy="56" rx="16" ry="3.3" fill="#0f2a2a" opacity=".35"/>
+                <rect x="28.3" y="50" width="7.4" height="8.5" rx="2" fill="url(#mTrunk)"/>
+                <path d="M30 51v7" stroke="#ddb391" stroke-width="1" stroke-linecap="round" opacity=".5"/>
+                <path d="M32 16 45.5 34H18.5Z" fill="url(#mTreeA)"/>
+                <path d="M32 24 48.5 44H15.5Z" fill="url(#mTreeB)"/>
+                <path d="M32 33 51.5 54H12.5Z" fill="url(#mTreeC)"/>
+                <path d="M32 16 45.5 34H32ZM32 24 48.5 44H32ZM32 33 51.5 54H32Z" fill="url(#mTreeShade)"/>
+                <path d="M23 35.8c4 2.7 14 2.7 18 0" stroke="url(#mSnowCap)" stroke-width="2" stroke-linecap="round" opacity=".9"/>
+                <path d="M20 45.8c5 3.1 19 3.1 24 0" stroke="url(#mSnowCap)" stroke-width="2.2" stroke-linecap="round" opacity=".9"/>
+                <path d="M17.5 52.5c6 3.4 23 3.4 29 0" stroke="url(#mSnowCap)" stroke-width="2.4" stroke-linecap="round" opacity=".85"/>
+                <path d="M29 20 22.5 31M24 27l-3.5 5" stroke="#e8fff4" stroke-width="1" stroke-linecap="round" opacity=".45"/>
+                <circle cx="32" cy="12.5" r="8.5" fill="url(#mStarGlowTree)"/>
+                <path d="M32 6.5l2.7 5.4 6 .9-4.3 4.2 1 6-5.4-2.9-5.4 2.9 1-6-4.3-4.2 6-.9z" fill="url(#mStar)" stroke="#fff4c4" stroke-width=".6" stroke-linejoin="round"/>
+                <circle cx="31" cy="11.3" r="1.4" fill="#fffdf0" opacity=".9"/>
+                <circle cx="26" cy="32" r="2.6" fill="url(#mOrnR)"/><circle cx="38" cy="38" r="2.6" fill="url(#mOrnB)"/><circle cx="30" cy="46" r="2.4" fill="url(#mOrnG)"/><circle cx="39.5" cy="49" r="2.1" fill="url(#mOrnR)"/><circle cx="23.5" cy="49" r="1.9" fill="url(#mOrnB)"/><circle cx="34.5" cy="28" r="1.7" fill="url(#mOrnG)"/>
+                <circle cx="25" cy="31" r=".8" fill="#fff" opacity=".9"/><circle cx="37" cy="37" r=".8" fill="#fff" opacity=".9"/><circle cx="29.1" cy="45.1" r=".75" fill="#fff" opacity=".9"/><circle cx="38.8" cy="48.2" r=".6" fill="#fff" opacity=".85"/><circle cx="34" cy="27.4" r=".5" fill="#fff" opacity=".85"/>
+                <path d="M10.5 15.8l.65 1.55 1.55.65-1.55.65-.65 1.55-.65-1.55-1.55-.65 1.55-.65z" fill="#fff5ce" opacity=".9"/>
+                <path d="M53.5 26.8l.55 1.3 1.3.55-1.3.55-.55 1.3-.55-1.3-1.3-.55 1.3-.55z" fill="#d8f8ec" opacity=".85"/>
+                <circle cx="54" cy="42" r="1.1" fill="#ffeaa8" opacity=".8"/>
+              </svg>
+
+              <!-- Мини-иллюстрация: снеговик в шапке и шарфе -->
+              <svg class="mini-ill" viewBox="0 0 64 64" width="56" height="56" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <radialGradient id="mSnowGlow" cx="50%" cy="45%" r="52%"><stop offset="0%" stop-color="#bfe9f5" stop-opacity=".25"/><stop offset="100%" stop-color="#bfe9f5" stop-opacity="0"/></radialGradient>
+                  <radialGradient id="mSnow" cx="32%" cy="26%" r="76%"><stop offset="0%" stop-color="#ffffff"/><stop offset="55%" stop-color="#eff8fc"/><stop offset="100%" stop-color="#bfd8e6"/></radialGradient>
+                  <radialGradient id="mSnow2" cx="32%" cy="26%" r="76%"><stop offset="0%" stop-color="#ffffff"/><stop offset="60%" stop-color="#f4fafc"/><stop offset="100%" stop-color="#cadfea"/></radialGradient>
+                  <linearGradient id="mScarf" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ff9fa5"/><stop offset="50%" stop-color="#e85f6a"/><stop offset="100%" stop-color="#b13c4c"/></linearGradient>
+                  <linearGradient id="mHat" x1="0" y1="0" x2=".35" y2="1"><stop offset="0%" stop-color="#94725d"/><stop offset="55%" stop-color="#684a3a"/><stop offset="100%" stop-color="#3f2a21"/></linearGradient>
+                  <linearGradient id="mNose" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffd08e"/><stop offset="100%" stop-color="#dd742a"/></linearGradient>
+                  <linearGradient id="mSnowCapS" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#d6eef3"/></linearGradient>
+                </defs>
+                <circle cx="32" cy="32" r="29" fill="url(#mSnowGlow)"/>
+                <ellipse cx="32" cy="56" rx="16" ry="3.3" fill="#0f2a2a" opacity=".35"/>
+                <line x1="20" y1="40" x2="8" y2="34" stroke="#7a5a43" stroke-width="1.9" stroke-linecap="round"/>
+                <line x1="13.2" y1="36.7" x2="11.5" y2="32.2" stroke="#7a5a43" stroke-width="1.2" stroke-linecap="round"/>
+                <line x1="10.5" y1="35.2" x2="8.5" y2="32.5" stroke="#7a5a43" stroke-width="1.2" stroke-linecap="round"/>
+                <line x1="44" y1="40" x2="56" y2="34" stroke="#7a5a43" stroke-width="1.9" stroke-linecap="round"/>
+                <line x1="50.8" y1="36.7" x2="52.5" y2="32.2" stroke="#7a5a43" stroke-width="1.2" stroke-linecap="round"/>
+                <line x1="53.5" y1="35.2" x2="55.5" y2="32.5" stroke="#7a5a43" stroke-width="1.2" stroke-linecap="round"/>
+                <circle cx="32" cy="42" r="14" fill="url(#mSnow)" stroke="#d3e6ee" stroke-width="1"/>
+                <path d="M42 32.5a14 14 0 0 1-4.5 23 14 14 0 0 0 7.5-11.5 13.9 13.9 0 0 0-3-11.5Z" fill="#a9c9d9" opacity=".45"/>
+                <circle cx="32" cy="24" r="10" fill="url(#mSnow2)" stroke="#d3e6ee" stroke-width="1"/>
+                <path d="M39.5 18a10 10 0 0 1-3 16.8 10 10 0 0 0 5.2-8.8 9.9 9.9 0 0 0-2.2-8Z" fill="#a9c9d9" opacity=".35"/>
+                <ellipse cx="27.7" cy="19.5" rx="4.2" ry="2.8" fill="#fff" opacity=".65"/>
+                <path d="M24.5 13.5c2-1 4.8-1.4 7-1" stroke="#c9a18a" stroke-width=".9" stroke-linecap="round" opacity=".6"/>
+                <path d="M22 31c3.5-3 16.5-3 20 0" stroke="url(#mScarf)" stroke-width="4.8" stroke-linecap="round"/>
+                <path d="M22.3 30.2c3.5-2.4 15.9-2.4 19.4 0" stroke="#ffc3c6" stroke-width=".9" stroke-linecap="round" opacity=".7"/>
+                <path d="M38 33l5.8 9-4.8-1.2z" fill="#d45a63"/>
+                <path d="M39.4 33.6l3.2 5.3" stroke="#f4aab1" stroke-width=".9" stroke-linecap="round"/>
+                <path d="M39.4 41.6l1.3 1.5M41.2 41l1.3 1.5" stroke="#e67882" stroke-width=".9" stroke-linecap="round"/>
+                <circle cx="28.5" cy="21.5" r="1.5" fill="#2f3a44"/><circle cx="35.5" cy="21.5" r="1.5" fill="#2f3a44"/>
+                <circle cx="29" cy="21" r=".5" fill="#fff"/><circle cx="36" cy="21" r=".5" fill="#fff"/>
+                <circle cx="26.5" cy="25.5" r="1.5" fill="#f2a8b3" opacity=".55"/><circle cx="37.5" cy="25.5" r="1.5" fill="#f2a8b3" opacity=".55"/>
+                <path d="M32 24.3 40.5 26.4 32 28.6Z" fill="url(#mNose)"/>
+                <path d="M33 25.4 38.5 26.4" stroke="#ffe2bb" stroke-width=".65" stroke-linecap="round" opacity=".8"/>
+                <path d="M28.3 29.5Q32 32.2 35.7 29.5" stroke="#6a5a5a" stroke-width=".95" stroke-linecap="round"/>
+                <circle cx="32" cy="38" r="1.6" fill="#6f6158"/><circle cx="32" cy="44" r="1.6" fill="#6f6158"/><circle cx="32" cy="50" r="1.6" fill="#6f6158"/>
+                <circle cx="31.5" cy="37.5" r=".45" fill="#a99a91" opacity=".8"/><circle cx="31.5" cy="43.5" r=".45" fill="#a99a91" opacity=".8"/><circle cx="31.5" cy="49.5" r=".45" fill="#a99a91" opacity=".8"/>
+                <rect x="23" y="10" width="18" height="4.6" rx="1.6" fill="url(#mHat)"/>
+                <rect x="27" y="2.5" width="10" height="9.5" rx="2" fill="url(#mHat)"/>
+                <path d="M29 4v6.6" stroke="#c2a18c" stroke-width="1.1" stroke-linecap="round" opacity=".45"/>
+                <rect x="26.5" y="9.2" width="11" height="2.7" rx="1.1" fill="url(#mScarf)"/>
+                <path d="M27.2 9.6c2.2-1 7.4-1 9.6 0" stroke="url(#mSnowCapS)" stroke-width="1.4" stroke-linecap="round"/>
+                <path d="M35.3 10.5l1.4.8-1.4.8-1.4-.8z" fill="#ffdf86"/>
+                <path d="M11.5 17.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z" fill="#fff3c9" opacity=".9"/>
+                <path d="M52.5 23.5l.55 1.3 1.3.55-1.3.55-.55 1.3-.55-1.3-1.3-.55 1.3-.55z" fill="#d8f8ec" opacity=".85"/>
+                <circle cx="51" cy="14" r="1" fill="#fff3c9" opacity=".85"/>
+              </svg>
+
+              <!-- Мини-иллюстрация: подарок с золотым бантом -->
+              <svg class="mini-ill" viewBox="0 0 64 64" width="56" height="56" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <radialGradient id="mGiftGlow" cx="50%" cy="46%" r="52%"><stop offset="0%" stop-color="#ffb5bd" stop-opacity=".25"/><stop offset="100%" stop-color="#ffb5bd" stop-opacity="0"/></radialGradient>
+                  <linearGradient id="mGift" x1=".1" y1="0" x2=".9" y2="1"><stop offset="0%" stop-color="#ffa4ad"/><stop offset="45%" stop-color="#ee6b78"/><stop offset="100%" stop-color="#ad3d4d"/></linearGradient>
+                  <linearGradient id="mGiftLid" x1="0" y1="0" x2=".5" y2="1"><stop offset="0%" stop-color="#ff9aa3"/><stop offset="100%" stop-color="#d25362"/></linearGradient>
+                  <linearGradient id="mGiftShade" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#6d1d2b" stop-opacity="0"/><stop offset="100%" stop-color="#6d1d2b" stop-opacity=".28"/></linearGradient>
+                  <linearGradient id="mSnowCapG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#d6eef3"/></linearGradient>
+                  <linearGradient id="mRibbon" x1="0" y1="0" x2=".25" y2="1"><stop offset="0%" stop-color="#fff5c8"/><stop offset="40%" stop-color="#ffd86e"/><stop offset="100%" stop-color="#cf902b"/></linearGradient>
+                  <linearGradient id="mRibbon2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff0b0"/><stop offset="100%" stop-color="#e0a43a"/></linearGradient>
+                </defs>
+                <circle cx="32" cy="32" r="29" fill="url(#mGiftGlow)"/>
+                <ellipse cx="32" cy="56" rx="17" ry="3.3" fill="#0f2a2a" opacity=".35"/>
+                <rect x="13" y="28" width="38" height="26" rx="5" fill="url(#mGift)"/>
+                <path d="M40 28h6a5 5 0 0 1 5 5v19a5 5 0 0 1-5 5h-6Z" fill="url(#mGiftShade)"/>
+                <path d="M16.5 31v19" stroke="#ffd4d9" stroke-width="1.2" stroke-linecap="round" opacity=".45"/>
+                <rect x="11" y="22" width="42" height="9" rx="3.5" fill="url(#mGiftLid)"/>
+                <path d="M40 22h10a3.5 3.5 0 0 1 3.5 3.5v2A3.5 3.5 0 0 1 50 31H40Z" fill="url(#mGiftShade)" opacity=".8"/>
+                <rect x="28.5" y="22" width="7" height="32" fill="url(#mRibbon)"/>
+                <path d="M30 23v30" stroke="#fff8d6" stroke-width="1" opacity=".7"/>
+                <rect x="13" y="36" width="38" height="6" fill="url(#mRibbon)" opacity=".95"/>
+                <path d="M14 36.8h36" stroke="#fff8d6" stroke-width=".9" opacity=".65"/>
+                <path d="M32 22c-2.5-6.5-10.5-10.5-13.5-5-2.5 4.5 2.5 8.5 13.5 7.2" stroke="url(#mRibbon2)" stroke-width="2.8" stroke-linecap="round"/>
+                <path d="M32 22c2.5-6.5 10.5-10.5 13.5-5 2.5 4.5-2.5 8.5-13.5 7.2" stroke="url(#mRibbon2)" stroke-width="2.8" stroke-linecap="round"/>
+                <path d="M27 17.5c2.4.8 4 2.6 5 4.5M37 17.5c-2.4.8-4 2.6-5 4.5" stroke="#fff5cd" stroke-width=".9" stroke-linecap="round" opacity=".8"/>
+                <circle cx="32" cy="22" r="3.2" fill="#ffe79e"/>
+                <circle cx="32" cy="22" r="1.4" fill="#fff8dc"/>
+                <path d="M12 22.4c2.6-1.8 5.2-1.8 7.8 0 2.6-1.8 5.2-1.8 7.8 0 2.6-1.8 5.2-1.8 7.8 0 2.6-1.8 5.2-1.8 7.8 0 1.3-.9 2.6-1.2 3.8-.7" stroke="url(#mSnowCapG)" stroke-width="2.3" stroke-linecap="round"/>
+                <path d="M14.5 21.7c1.8-1 3.6-1 5.4 0M43 21.7c1.8-1 3.6-1 5.4 0" stroke="#fff" stroke-width=".8" stroke-linecap="round" opacity=".7"/>
+                <path d="M17 48.5h6" stroke="#5c1b28" stroke-opacity=".14" stroke-width="1.2" stroke-linecap="round"/>
+                <path d="M11.5 14.5l.65 1.55 1.55.65-1.55.65-.65 1.55-.65-1.55-1.55-.65 1.55-.65z" fill="#fff5ce" opacity=".9"/>
+                <path d="M52.5 18.5l.55 1.3 1.3.55-1.3.55-.55 1.3-.55-1.3-1.3-.55 1.3-.55z" fill="#d8f8ec" opacity=".85"/>
+              </svg>
+
+              <!-- Мини-иллюстрация: золотая звезда -->
+              <svg class="mini-ill" viewBox="0 0 64 64" width="48" height="48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="mStar2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fffad0"/><stop offset="30%" stop-color="#ffe78a"/><stop offset="65%" stop-color="#f6c24f"/><stop offset="100%" stop-color="#dc8f2a"/></linearGradient>
+                  <radialGradient id="mStarGlow" cx="50%" cy="45%" r="50%"><stop offset="0%" stop-color="#ffeaa0" stop-opacity=".55"/><stop offset="100%" stop-color="#ffeaa0" stop-opacity="0"/></radialGradient>
+                </defs>
+                <circle cx="32" cy="32" r="20" fill="url(#mStarGlow)"/>
+                <path d="M32 9l6 12.2 13.5 2-9.8 9.5 2.3 13.5L32 39.8l-12 6.4 2.3-13.5-9.8-9.5 13.5-2z" fill="url(#mStar2)"/>
+                <path d="M32 16l4.2 8.5 9.4.2-7.3 6.7 1.9 9.2L32 35.8l-8.2 4.8 1.9-9.2-7.3-6.7 9.4-.2z" fill="#fff7cf" opacity=".62"/>
+                <path d="M14 17l1.3 2.7 3 .4-2.2 2.1.5 3-2.6-1.4-2.6 1.4.5-3-2.2-2.1 3-.4z" fill="#fff3c9"/>
+                <path d="M50 44l1.1 2.2 2.4.4-1.8 1.7.4 2.4-2.1-1.1-2.1 1.1.4-2.4-1.8-1.7 2.4-.4z" fill="#fff3c9"/>
+                <circle cx="51" cy="15" r="2" fill="#ffeeb0"/><circle cx="12" cy="44" r="1.5" fill="#ffeeb0" opacity=".8"/>
+              </svg>
+
+              <!-- Мини-иллюстрация: колокольчик с бантом -->
+              <svg class="mini-ill" viewBox="0 0 64 64" width="48" height="48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="mBell" x1=".15" y1="0" x2=".85" y2="1"><stop offset="0%" stop-color="#fff2b8"/><stop offset="35%" stop-color="#ffd97a"/><stop offset="100%" stop-color="#cc8a2f"/></linearGradient>
+                  <linearGradient id="mBell2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffe89a"/><stop offset="100%" stop-color="#d89a3f"/></linearGradient>
+                  <radialGradient id="mBellGlow" cx="30%" cy="30%" r="70%"><stop offset="0%" stop-color="#fff8d8" stop-opacity=".9"/><stop offset="100%" stop-color="#fff8d8" stop-opacity="0"/></radialGradient>
+                </defs>
+                <ellipse cx="32" cy="56" rx="14" ry="3.2" fill="#0f2a2a" opacity=".35"/>
+                <path d="M32 14c-7 0-12 5.5-12 13v8l-4 7h32l-4-7v-8c0-7.5-5-13-12-13z" fill="url(#mBell)"/>
+                <ellipse cx="27" cy="24" rx="4.5" ry="7" fill="url(#mBellGlow)"/>
+                <path d="M26 18c-2 2-3.5 5-3.5 8.5V34" stroke="#fff8d8" stroke-width="1.5" stroke-linecap="round" opacity=".9"/>
+                <rect x="16" y="42" width="32" height="4.8" rx="2.4" fill="url(#mBell2)"/>
+                <circle cx="32" cy="49.5" r="4" fill="#d08a2f"/>
+                <circle cx="32" cy="49.5" r="2" fill="#ffe79f"/>
+                <path d="M29 13c0-2 1.3-4 3-4s3 2 3 4" stroke="#c9892e" stroke-width="1.7" stroke-linecap="round"/>
+                <path d="M48 18c4 2 7 5 8 9" stroke="#7edcc5" stroke-width="1.7" stroke-linecap="round"/>
+                <path d="M47 20c3 1.5 5 3.8 6 6.5" stroke="#baf3e7" stroke-width=".8" stroke-linecap="round"/>
+                <circle cx="57" cy="29" r="2.3" fill="#7edcc5"/><circle cx="56.4" cy="28.3" r=".7" fill="#dffff7"/>
+                <path d="M16 18c-4 2-7 5-8 9" stroke="#7edcc5" stroke-width="1.7" stroke-linecap="round"/>
+                <circle cx="7" cy="29" r="2.3" fill="#7edcc5"/><circle cx="6.4" cy="28.3" r=".7" fill="#dffff7"/>
+              </svg>
+            </div>
+
+            <!-- Кнопка открытия открытки: раскрывает створку и переводит фокус на заголовок -->
+            <button class="btn btn--primary btn--open" id="open-card" type="button" aria-controls="postcard">
+              <span>Открыть открытку</span>
+              <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>
+            </button>
+          </div>
+
+          <!-- Нижняя подпись обложки с декоративными линиями -->
+          <div class="cover__foot">
+            <span class="cover__foot-line" aria-hidden="true"></span>
+            <span>Доставить до полуночи</span>
+            <span class="cover__foot-line" aria-hidden="true"></span>
+          </div>
+
+          <!-- Декоративные искры вокруг обложки (анимация — в css/cover.css) -->
+          <span class="cover__spark cover__spark--a" aria-hidden="true"></span>
+          <span class="cover__spark cover__spark--b" aria-hidden="true"></span>
+          <span class="cover__spark cover__spark--c" aria-hidden="true"></span>
+          <span class="cover__spark cover__spark--d" aria-hidden="true"></span>
+          <span class="cover__spark cover__spark--e" aria-hidden="true"></span>
+        </div>
+        <!-- Оборотная сторона обложки (декор, видна при раскрытии) -->
+        <div class="cover__back" aria-hidden="true">
+          <span class="cover__back-mark" data-year>2027</span>
+        </div>
+      </div>
+
+      <!-- Кнопка закрытия открытки: возвращает обложку и фокус на кнопку открытия -->
+      <button class="card-close" id="card-close" type="button" aria-label="Закрыть открытку" title="Закрыть открытку">
+        <svg class="icon" aria-hidden="true"><use href="#i-envelope"/></svg>
+      </button>
+    </section>
+
+    <!-- Подсказка об объёмном эффекте: только визуальный намёк, скрыта от скринридеров -->
+    <p class="stage__hint" aria-hidden="true">
+      <svg class="icon" aria-hidden="true"><use href="#i-sparkles"/></svg>
+      Двигайте курсором — открытка объёмная
+    </p>
+  </main>
+
+  <!-- Диалог желаний: модальное окно, заголовок и вступление связаны через aria-labelledby/describedby -->
+  <dialog class="wish-dialog" id="wish-dialog" aria-labelledby="wish-title" aria-describedby="wish-intro">
+    <div class="wish-card">
+      <!-- Кнопка закрытия окна желаний (иконка с текстовой подписью для скринридеров) -->
+      <button class="wish-card__close" id="wish-close" type="button" aria-label="Закрыть окно желаний">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+
+      <!-- Свечение, иконка-искорки, надзаголовок, заголовок и вступление -->
+      <div class="wish-card__halo" aria-hidden="true"></div>
+      <svg class="icon wish-card__icon" aria-hidden="true"><use href="#i-sparkles"/></svg>
+      <p class="wish-card__kicker">Минута волшебства</p>
+      <h2 class="wish-card__title" id="wish-title">Загадай желание</h2>
+      <p class="wish-card__intro" id="wish-intro">
+        Закрой глаза и подумай о самом важном. А звёзды пусть услышат.
+      </p>
+
+      <!-- Случайное пожелание: текст подставляет js/main.js, aria-live объявляет смену -->
+      <blockquote class="wish-card__quote" id="wish-quote" aria-live="polite"></blockquote>
+
+      <!-- Кнопки диалога: следующее желание и закрытие -->
+      <div class="wish-card__actions">
+        <button class="btn btn--primary" id="wish-next" type="button">
+          <svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg>
+          <span>Ещё желание</span>
+        </button>
+        <button class="btn btn--ghost" id="wish-done" type="button">
+          <span>Спасибо</span>
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Тост-уведомление (например, о скопированной ссылке); role=status озвучивает текст целиком -->
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Заметка для браузеров с отключённым JavaScript -->
+  <noscript>
+    <p class="noscript-note">Для волшебства нужно включить JavaScript — без него открытка просто красивая.</p>
+  </noscript>
+</body>
+</html>

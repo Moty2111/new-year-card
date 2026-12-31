@@ -1,0 +1,618 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 760" width="640" height="760">
+  <!--
+    Файл: assets/scene/mid.svg — средний слой сцены «Новогодней открытки».
+    Назначение: снежная поляна, большая ёлка с пятью ярусами хвои, гирляндами и игрушками,
+    золотая звезда на макушке и Дед Мороз с посохом слева.
+    Палитра: хвоя (#5ad392 → #0a3f38), снег (#ffffff → #aed8e8), золото (#ffe07a, #f6c56b),
+    шуба Деда Мороза (#e46a72 → #a93a44), бирюза и коралл в игрушках.
+  -->
+  <defs>
+    <!-- Хвоя ёлки: градиент яруса, блик, снежная шапка, аура, ствол -->
+    <linearGradient id="tierGrad" x1="0.12" y1="0" x2="0.88" y2="1">
+      <stop offset="0" stop-color="#5ad392"/><stop offset="0.3" stop-color="#2ba671"/><stop offset="0.66" stop-color="#167258"/><stop offset="1" stop-color="#0a3f38"/>
+    </linearGradient>
+    <linearGradient id="tierSheen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e3ffef" stop-opacity="0.85"/><stop offset="0.5" stop-color="#8ef0ba" stop-opacity="0.38"/><stop offset="1" stop-color="#6fe0a4" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="snowCap" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/><stop offset="0.48" stop-color="#f2fbff"/><stop offset="0.8" stop-color="#d2ecf7"/><stop offset="1" stop-color="#aed8e8"/>
+    </linearGradient>
+    <radialGradient id="treeAura" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#4fe0a4" stop-opacity="0.26"/><stop offset="0.6" stop-color="#2aa79b" stop-opacity="0.1"/><stop offset="1" stop-color="#2aa79b" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="trunkGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#4a2f2a"/><stop offset="1" stop-color="#2a1b1c"/>
+    </linearGradient>
+    <!-- Золото звезды и свечения: градиент звезды, ореол, тёплый свет и тень под ёлкой -->
+    <linearGradient id="starGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fffbe6"/><stop offset="0.45" stop-color="#ffe07a"/><stop offset="1" stop-color="#f0a52e"/>
+    </linearGradient>
+    <radialGradient id="starHalo" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fff0b8" stop-opacity="0.8"/><stop offset="0.42" stop-color="#ffd76e" stop-opacity="0.34"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="warmGlow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ffd98a" stop-opacity="0.22"/><stop offset="0.5" stop-color="#ffd98a" stop-opacity="0.08"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="treeShadow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#04101d" stop-opacity="0.5"/><stop offset="0.6" stop-color="#04101d" stop-opacity="0.22"/><stop offset="1" stop-color="#04101d" stop-opacity="0"/>
+    </radialGradient>
+    <!-- Ёлочные шары: пять радиальных градиентов (золото, красный, бирюза, фиолет, серебро) -->
+    <radialGradient id="ballGold" cx="0.34" cy="0.28" r="0.8">
+      <stop offset="0" stop-color="#fffbe6"/><stop offset="0.35" stop-color="#ffd970"/><stop offset="0.75" stop-color="#e9a534"/><stop offset="1" stop-color="#a8641a"/>
+    </radialGradient>
+    <radialGradient id="ballRed" cx="0.34" cy="0.28" r="0.8">
+      <stop offset="0" stop-color="#ffc2b8"/><stop offset="0.35" stop-color="#ff5563"/><stop offset="0.75" stop-color="#cc2439"/><stop offset="1" stop-color="#7c1124"/>
+    </radialGradient>
+    <radialGradient id="ballTeal" cx="0.34" cy="0.28" r="0.8">
+      <stop offset="0" stop-color="#e0fff8"/><stop offset="0.35" stop-color="#4be8cb"/><stop offset="0.75" stop-color="#12a39a"/><stop offset="1" stop-color="#0a5f6c"/>
+    </radialGradient>
+    <radialGradient id="ballPurple" cx="0.34" cy="0.28" r="0.8">
+      <stop offset="0" stop-color="#f6e9ff"/><stop offset="0.35" stop-color="#bb85ff"/><stop offset="0.75" stop-color="#7b42dd"/><stop offset="1" stop-color="#431c8f"/>
+    </radialGradient>
+    <radialGradient id="ballSilver" cx="0.34" cy="0.28" r="0.8">
+      <stop offset="0" stop-color="#ffffff"/><stop offset="0.4" stop-color="#e2eef8"/><stop offset="0.78" stop-color="#a3bbd1"/><stop offset="1" stop-color="#68829e"/>
+    </radialGradient>
+    <!-- Ореол лампочки и общее золото для декора игрушек и пряжек -->
+    <radialGradient id="bulbGlow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fff3c4" stop-opacity="0.9"/><stop offset="0.45" stop-color="#ffd76e" stop-opacity="0.42"/><stop offset="1" stop-color="#ffc857" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff0c2"/><stop offset="0.5" stop-color="#f6c56b"/><stop offset="1" stop-color="#c98a2e"/>
+    </linearGradient>
+    <!-- Палитра Деда Мороза: шуба, шапка, мех, борода, кожа, нос, сапоги, посох, варежки -->
+    <linearGradient id="coatGrad" x1="0" y1="0" x2="0.3" y2="1">
+      <stop offset="0" stop-color="#e46a72"/>
+      <stop offset="0.45" stop-color="#d9525a"/>
+      <stop offset="1" stop-color="#a93a44"/>
+    </linearGradient>
+    <linearGradient id="hatGrad" x1="0" y1="0" x2="0.2" y2="1">
+      <stop offset="0" stop-color="#ea6f78"/>
+      <stop offset="1" stop-color="#b2434c"/>
+    </linearGradient>
+    <linearGradient id="furGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#d2dde5"/>
+    </linearGradient>
+    <linearGradient id="beardGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f7fbff"/>
+      <stop offset="0.55" stop-color="#e7eef3"/>
+      <stop offset="1" stop-color="#c8d5df"/>
+    </linearGradient>
+    <radialGradient id="skinGrad" cx="0.42" cy="0.35" r="0.75">
+      <stop offset="0" stop-color="#ffe0c2"/><stop offset="0.6" stop-color="#f2bf9a"/><stop offset="1" stop-color="#d99a78"/>
+    </radialGradient>
+    <radialGradient id="noseGrad" cx="0.38" cy="0.32" r="0.72">
+      <stop offset="0" stop-color="#ffc2b0"/><stop offset="0.55" stop-color="#ef8f80"/><stop offset="1" stop-color="#d96f66"/>
+    </radialGradient>
+    <linearGradient id="bootGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a2a2e"/><stop offset="1" stop-color="#1f171c"/>
+    </linearGradient>
+    <linearGradient id="staffGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#8a5a36"/><stop offset="0.55" stop-color="#6b4226"/><stop offset="1" stop-color="#4a2c1c"/>
+    </linearGradient>
+    <linearGradient id="mittenGrad" x1="0" y1="0" x2="0.2" y2="1">
+      <stop offset="0" stop-color="#de636c"/>
+      <stop offset="1" stop-color="#a83a44"/>
+    </linearGradient>
+    <!-- Палитра снега и подарков: снежные шары, шарф, шапка, морковь, пуговицы, коробки, ленты -->
+    <radialGradient id="snowBall" cx="0.35" cy="0.3" r="0.75">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.55" stop-color="#edf7fb"/>
+      <stop offset="1" stop-color="#c9dde8"/>
+    </radialGradient>
+    <linearGradient id="scarfGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5fe3c4"/><stop offset="0.55" stop-color="#2aa79b"/><stop offset="1" stop-color="#1b7f78"/>
+    </linearGradient>
+    <linearGradient id="snowHatGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1d4a57"/><stop offset="1" stop-color="#0d2a36"/>
+    </linearGradient>
+    <linearGradient id="carrotGrad" x1="0" y1="0" x2="1" y2="0.4">
+      <stop offset="0" stop-color="#ffb347"/><stop offset="1" stop-color="#f07a2a"/>
+    </linearGradient>
+    <radialGradient id="buttonGold" cx="0.35" cy="0.3" r="0.78">
+      <stop offset="0" stop-color="#fff3c9"/><stop offset="0.5" stop-color="#f6c56b"/><stop offset="1" stop-color="#b8792a"/>
+    </radialGradient>
+    <linearGradient id="giftRed" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e05858"/><stop offset="1" stop-color="#b8323f"/>
+    </linearGradient>
+    <linearGradient id="giftTeal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5fe3c4"/><stop offset="1" stop-color="#2aa79b"/>
+    </linearGradient>
+    <linearGradient id="giftCream" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff3d6"/><stop offset="1" stop-color="#e8c88f"/>
+    </linearGradient>
+    <linearGradient id="giftGold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f6c56b"/><stop offset="1" stop-color="#d99a3a"/>
+    </linearGradient>
+    <linearGradient id="ribbonGold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffe6a3"/><stop offset="1" stop-color="#e8b04f"/>
+    </linearGradient>
+    <linearGradient id="ribbonRed" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e05858"/><stop offset="1" stop-color="#b8323f"/>
+    </linearGradient>
+    <linearGradient id="ribbonTeal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7fe8d0"/><stop offset="1" stop-color="#2aa79b"/>
+    </linearGradient>
+    <linearGradient id="ribbonCream" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff8e8"/><stop offset="1" stop-color="#e8d2a8"/>
+    </linearGradient>
+    <linearGradient id="snowGround" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f7fdff"/><stop offset="0.4" stop-color="#c6e6f0"/><stop offset="1" stop-color="#6fa3b5"/>
+    </linearGradient>
+    <!-- Фильтры: свечение лампочек, сияние звезды и тень объёмных игрушек -->
+    <filter id="bulbGlowF" x="-160%" y="-160%" width="420%" height="420%">
+      <feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="starGlowF" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="ornShadow" x="-25%" y="-25%" width="150%" height="160%">
+      <feDropShadow dx="0" dy="1.6" stdDeviation="1.3" flood-color="#03101d" flood-opacity="0.6"/>
+    </filter>
+    <!-- Символы ёлочных игрушек (вставляются через <use>): колокольчик, леденец, шишка, банты, снежинка -->
+    <g id="ornBell">
+      <line x1="0" y1="-24" x2="0" y2="-12" stroke="#f6c56b" stroke-width="1.3"/>
+      <circle cx="0" cy="-11" r="3.2" fill="none" stroke="#f6c56b" stroke-width="1.8"/>
+      <path d="M 0 -8 C -7.5 -8, -10.5 -3, -11 4 C -11.5 8, -14 10.5, -15 12 L 15 12 C 14 10.5, 11.5 8, 11 4 C 10.5 -3, 7.5 -8, 0 -8 Z" fill="url(#ballGold)" stroke="#a8641a" stroke-width="1.1" stroke-linejoin="round"/>
+      <ellipse cx="-4.4" cy="-1" rx="2.2" ry="4.4" fill="#ffffff" opacity="0.6" transform="rotate(14 -4.4 -1)"/>
+      <path d="M -9 7 C -5 9.5, 5 9.5, 9 7" fill="none" stroke="#a8641a" stroke-width="1" opacity="0.5"/>
+      <rect x="-15.5" y="11" width="31" height="4.4" rx="2.2" fill="url(#goldGrad)" stroke="#a8641a" stroke-width="0.8"/>
+      <circle cx="0" cy="18" r="3.6" fill="#c98a2e"/><circle cx="-1" cy="17" r="1.2" fill="#fff3c9"/>
+    </g>
+    <g id="ornCane">
+      <line x1="0" y1="-25" x2="0" y2="-13" stroke="#f6c56b" stroke-width="1.3"/>
+      <path d="M 5 -6 C 5 -15, -5 -15, -5 -6 L -5 20" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round"/>
+      <path d="M 5 -6 C 5 -15, -5 -15, -5 -6 L -5 20" fill="none" stroke="#ff3b57" stroke-width="8" stroke-dasharray="4 4.2"/>
+      <path d="M 3.6 -8 C 3.6 -12.4, -3.6 -12.4, -3.6 -8 L -3.6 18" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" opacity="0.8"/>
+    </g>
+    <g id="ornPine">
+      <line x1="0" y1="-22" x2="0" y2="-12" stroke="#f6c56b" stroke-width="1.3"/>
+      <path d="M 0 -12 C 8 -10, 12 -2, 10 8 C 8 15, 3 19, 0 21 C -3 19, -8 15, -10 8 C -12 -2, -8 -10, 0 -12 Z" fill="#7a4c2c" stroke="#3f2617" stroke-width="1.2"/>
+      <g fill="#c98a4a" stroke="#5a3a20" stroke-width="0.8">
+        <ellipse cx="-3.2" cy="-6" rx="3.4" ry="2.8"/><ellipse cx="3.2" cy="-6" rx="3.4" ry="2.8"/>
+        <ellipse cx="-6" cy="-1" rx="3.5" ry="3"/><ellipse cx="0" cy="-1" rx="3.5" ry="3"/><ellipse cx="6" cy="-1" rx="3.5" ry="3"/>
+        <ellipse cx="-6" cy="4.5" rx="3.5" ry="3"/><ellipse cx="0" cy="4.5" rx="3.5" ry="3"/><ellipse cx="6" cy="4.5" rx="3.5" ry="3"/>
+        <ellipse cx="-3.5" cy="10" rx="3.4" ry="3"/><ellipse cx="3.5" cy="10" rx="3.4" ry="3"/>
+        <ellipse cx="0" cy="15" rx="3.2" ry="3"/>
+      </g>
+      <path d="M -4 -8.5 Q 0 -11 4 -8.5" fill="none" stroke="#f0c088" stroke-width="1.2" stroke-linecap="round" opacity="0.8"/>
+    </g>
+    <g id="ornBow">
+      <line x1="0" y1="-19" x2="0" y2="-5" stroke="#f6c56b" stroke-width="1.3"/>
+      <path d="M 0 0 C -6 -9, -17 -9, -17 0 C -17 9, -6 9, 0 0 Z" fill="url(#ribbonRed)" stroke="#7c1124" stroke-width="1.1"/>
+      <path d="M 0 0 C 6 -9, 17 -9, 17 0 C 17 9, 6 9, 0 0 Z" fill="url(#ribbonRed)" stroke="#7c1124" stroke-width="1.1"/>
+      <path d="M -3 2 L -8 17 L -3 14 L 0 6 Z" fill="#c2263c" stroke="#7c1124" stroke-width="1"/>
+      <path d="M 3 2 L 8 17 L 3 14 L 0 6 Z" fill="#c2263c" stroke="#7c1124" stroke-width="1"/>
+      <ellipse cx="-10" cy="-2" rx="4" ry="2" fill="#ff9aa8" opacity="0.55" transform="rotate(-15 -10 -2)"/>
+      <ellipse cx="10" cy="-2" rx="4" ry="2" fill="#ff9aa8" opacity="0.45" transform="rotate(15 10 -2)"/>
+      <rect x="-3.4" y="-3.6" width="6.8" height="7.2" rx="2.4" fill="url(#goldGrad)" stroke="#a8641a" stroke-width="0.8"/>
+    </g>
+    <g id="ornBowTeal">
+      <line x1="0" y1="-19" x2="0" y2="-5" stroke="#f6c56b" stroke-width="1.3"/>
+      <path d="M 0 0 C -6 -9, -17 -9, -17 0 C -17 9, -6 9, 0 0 Z" fill="url(#ribbonTeal)" stroke="#125b5a" stroke-width="1.1"/>
+      <path d="M 0 0 C 6 -9, 17 -9, 17 0 C 17 9, 6 9, 0 0 Z" fill="url(#ribbonTeal)" stroke="#125b5a" stroke-width="1.1"/>
+      <path d="M -3 2 L -8 17 L -3 14 L 0 6 Z" fill="#1f8f86" stroke="#125b5a" stroke-width="1"/>
+      <path d="M 3 2 L 8 17 L 3 14 L 0 6 Z" fill="#1f8f86" stroke="#125b5a" stroke-width="1"/>
+      <ellipse cx="-10" cy="-2" rx="4" ry="2" fill="#d6fff6" opacity="0.7" transform="rotate(-15 -10 -2)"/>
+      <rect x="-3.4" y="-3.6" width="6.8" height="7.2" rx="2.4" fill="url(#goldGrad)" stroke="#a8641a" stroke-width="0.8"/>
+    </g>
+    <g id="ornFlake">
+      <g stroke="#eafcff" stroke-width="2" stroke-linecap="round" fill="none">
+        <path d="M 0 -9 V 9 M -7.8 -4.5 L 7.8 4.5 M -7.8 4.5 L 7.8 -4.5"/>
+        <path d="M -2.6 -6.4 L 0 -3.6 L 2.6 -6.4 M -2.6 6.4 L 0 3.6 L 2.6 6.4"/>
+      </g>
+      <circle r="2" fill="#ffffff"/>
+    </g>
+
+    <!-- Символы лампочек гирлянды: тёплая, золотая и коралловая -->
+    <g id="bulbWarm">
+      <circle r="17" fill="url(#bulbGlow)"/><circle r="8.5" fill="#fff3c2" opacity="0.28"/>
+      <line y1="-6" y2="-3.2" stroke="#7a4c14" stroke-width="1.6"/><rect x="-2.4" y="-4.2" width="4.8" height="3.4" rx="1" fill="#8a5a1a"/>
+      <circle r="4.6" fill="#fff3c2" stroke="#fffdf2" stroke-width="1" stroke-opacity="0.8"/>
+      <circle r="4.6" fill="none" stroke="#ffd76e" stroke-width="2.2" opacity="0.65" filter="url(#bulbGlowF)"/>
+      <ellipse cx="-1.5" cy="-1.6" rx="1.6" ry="1.2" fill="#fff" opacity="0.95"/>
+    </g>
+    <g id="bulbGold">
+      <circle r="17" fill="url(#bulbGlow)"/><circle r="8.5" fill="#ffd34f" opacity="0.3"/>
+      <line y1="-6" y2="-3.2" stroke="#7a4c14" stroke-width="1.6"/><rect x="-2.4" y="-4.2" width="4.8" height="3.4" rx="1" fill="#8a5a1a"/>
+      <circle r="4.6" fill="#ffd34f" stroke="#fffbe8" stroke-width="1" stroke-opacity="0.8"/>
+      <circle r="4.6" fill="none" stroke="#ffc23a" stroke-width="2.2" opacity="0.65" filter="url(#bulbGlowF)"/>
+      <ellipse cx="-1.5" cy="-1.6" rx="1.6" ry="1.2" fill="#fff" opacity="0.95"/>
+    </g>
+    <g id="bulbCoral">
+      <circle r="17" fill="url(#bulbGlow)"/><circle r="8.5" fill="#ff8a63" opacity="0.3"/>
+      <line y1="-6" y2="-3.2" stroke="#7a4c14" stroke-width="1.6"/><rect x="-2.4" y="-4.2" width="4.8" height="3.4" rx="1" fill="#8a5a1a"/>
+      <circle r="4.6" fill="#ff8a63" stroke="#fff1e6" stroke-width="1" stroke-opacity="0.8"/>
+      <circle r="4.6" fill="none" stroke="#ff6a43" stroke-width="2.2" opacity="0.65" filter="url(#bulbGlowF)"/>
+      <ellipse cx="-1.5" cy="-1.6" rx="1.6" ry="1.2" fill="#fff" opacity="0.95"/>
+    </g>
+    <!-- Символы ёлочных шаров: золотой, красный, бирюзовый, фиолетовый, серебряный -->
+    <g id="ornBGold">
+      <circle r="10" fill="url(#ballGold)" stroke="#a8641a" stroke-width="1.4"/>
+      <ellipse cx="-3.4" cy="-3.6" rx="2.6" ry="1.6" fill="#fff" opacity="0.72" transform="rotate(-32 -3.4 -3.6)"/>
+      <circle cx="-5.6" cy="-7.4" r="1" fill="#fff" opacity="0.85"/>
+      <path d="M-6 5 Q-3 8.4 1.4 9" fill="none" stroke="#fff" stroke-width="1.1" stroke-linecap="round" opacity="0.4"/>
+      <rect x="-3.2" y="-14.6" width="6.4" height="4.6" rx="1.2" fill="url(#goldGrad)" stroke="#a8641a" stroke-width="0.7"/>
+      <circle cy="-10.6" r="2" fill="#a8641a"/><circle cx="-0.6" cy="-11.2" r="0.7" fill="#fff8dc"/>
+    </g>
+    <g id="ornBRed">
+      <circle r="10" fill="url(#ballRed)" stroke="#7c1124" stroke-width="1.4"/>
+      <ellipse cx="-3.4" cy="-3.6" rx="2.6" ry="1.6" fill="#fff" opacity="0.72" transform="rotate(-32 -3.4 -3.6)"/>
+      <circle cx="-5.6" cy="-7.4" r="1" fill="#fff" opacity="0.85"/>
+      <path d="M-6 5 Q-3 8.4 1.4 9" fill="none" stroke="#fff" stroke-width="1.1" stroke-linecap="round" opacity="0.4"/>
+      <rect x="-3.2" y="-14.6" width="6.4" height="4.6" rx="1.2" fill="url(#goldGrad)" stroke="#a8641a" stroke-width="0.7"/>
+      <circle cy="-10.6" r="2" fill="#7c1124"/><circle cx="-0.6" cy="-11.2" r="0.7" fill="#fff8dc"/>
+    </g>
+    <g id="ornBTeal">
+      <circle r="10" fill="url(#ballTeal)" stroke="#0a5f6c" stroke-width="1.4"/>
+      <ellipse cx="-3.4" cy="-3.6" rx="2.6" ry="1.6" fill="#fff" opacity="0.72" transform="rotate(-32 -3.4 -3.6)"/>
+      <circle cx="-5.6" cy="-7.4" r="1" fill="#fff" opacity="0.85"/>
+      <path d="M-6 5 Q-3 8.4 1.4 9" fill="none" stroke="#fff" stroke-width="1.1" stroke-linecap="round" opacity="0.4"/>
+      <rect x="-3.2" y="-14.6" width="6.4" height="4.6" rx="1.2" fill="url(#goldGrad)" stroke="#a8641a" stroke-width="0.7"/>
+      <circle cy="-10.6" r="2" fill="#0a5f6c"/><circle cx="-0.6" cy="-11.2" r="0.7" fill="#fff8dc"/>
+    </g>
+    <g id="ornBPurple">
+      <circle r="10" fill="url(#ballPurple)" stroke="#431c8f" stroke-width="1.4"/>
+      <ellipse cx="-3.4" cy="-3.6" rx="2.6" ry="1.6" fill="#fff" opacity="0.72" transform="rotate(-32 -3.4 -3.6)"/>
+      <circle cx="-5.6" cy="-7.4" r="1" fill="#fff" opacity="0.85"/>
+      <path d="M-6 5 Q-3 8.4 1.4 9" fill="none" stroke="#fff" stroke-width="1.1" stroke-linecap="round" opacity="0.4"/>
+      <rect x="-3.2" y="-14.6" width="6.4" height="4.6" rx="1.2" fill="url(#goldGrad)" stroke="#a8641a" stroke-width="0.7"/>
+      <circle cy="-10.6" r="2" fill="#431c8f"/><circle cx="-0.6" cy="-11.2" r="0.7" fill="#fff8dc"/>
+    </g>
+    <g id="ornBSilver">
+      <circle r="10" fill="url(#ballSilver)" stroke="#68829e" stroke-width="1.4"/>
+      <ellipse cx="-3.4" cy="-3.6" rx="2.6" ry="1.6" fill="#fff" opacity="0.8" transform="rotate(-32 -3.4 -3.6)"/>
+      <circle cx="-5.6" cy="-7.4" r="1" fill="#fff" opacity="0.95"/>
+      <path d="M-6 5 Q-3 8.4 1.4 9" fill="none" stroke="#fff" stroke-width="1.1" stroke-linecap="round" opacity="0.5"/>
+      <rect x="-3.2" y="-14.6" width="6.4" height="4.6" rx="1.2" fill="url(#goldGrad)" stroke="#a8641a" stroke-width="0.7"/>
+      <circle cy="-10.6" r="2" fill="#68829e"/><circle cx="-0.6" cy="-11.2" r="0.7" fill="#fff8dc"/>
+    </g>
+  </defs>
+
+  <!-- Снежная поляна под ёлкой: светлый склон и два блика на снегу -->
+  <g id="snow-ground">
+    <path d="M 0 668 C 90 652, 170 660, 250 664 C 330 668, 420 656, 520 660 C 580 662, 610 666, 640 664 L 640 760 L 0 760 Z" fill="url(#snowGround)"/>
+    <path d="M 20 676 C 90 666, 160 670, 230 676" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.5" stroke-linecap="round"/>
+    <path d="M 410 672 C 480 664, 550 666, 620 674" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.5" stroke-linecap="round"/>
+  </g>
+
+  <!-- Тёплое свечение вокруг ёлки и мягкая тень на снегу под ней -->
+  <circle cx="322" cy="520" r="230" fill="url(#warmGlow)"/>
+  <ellipse cx="322" cy="692" rx="160" ry="22" fill="url(#treeShadow)"/>
+
+  <!-- Ёлка: ствол, пять ярусов хвои со снежными шапками, гирлянды и игрушки -->
+  <g id="tree" transform="translate(322,700) scale(0.86) translate(-322,-700)">
+    <!-- Ствол и штрих коры -->
+    <path d="M 306 630 L 338 630 L 342 700 L 302 700 Z" fill="url(#trunkGrad)"/>
+    <path d="M 312 640 L 316 694" stroke="#6b4a3a" stroke-width="2" opacity="0.5" fill="none"/>
+    
+      <!-- Ярус 5 (нижний, самый широкий): хвоя, блик слева, тень справа, снежная шапка -->
+      <g id="tier-5">
+        <path d="M 322 500 C 308 534, 206 604, 184 662 Q 211.6 684 239.2 654 Q 266.8 676 294.4 654 Q 322 676 349.6 654 Q 377.2 676 404.8 654 Q 432.4 684 460 662 C 438 604, 336 534, 322 500 Z" fill="url(#tierGrad)"/>
+        <path d="M 320 514 C 306 546, 222 606, 200 648" fill="none" stroke="url(#tierSheen)" stroke-width="9" stroke-linecap="round"/>
+        <path d="M 324 514 C 338 546, 422 606, 444 648" fill="none" stroke="#03151a" stroke-width="10" stroke-linecap="round" opacity="0.22"/>
+        <!-- Прожилки хвои: тёмная тень и светло-зелёный блик на ветвях -->
+        <g fill="none" stroke-linecap="round">
+          <path d="M 302 584 Q 268 602 240 622" stroke="#083a34" stroke-width="2.8" opacity="0.5"/>
+          <path d="M 302 580 Q 268 598 240 618" stroke="#b9f7d4" stroke-width="1.8" opacity="0.42"/>
+          <path d="M 342 584 Q 376 602 404 622" stroke="#083a34" stroke-width="2.8" opacity="0.4"/>
+          <path d="M 342 580 Q 376 598 404 618" stroke="#b9f7d4" stroke-width="1.8" opacity="0.24"/>
+        </g>
+        <path d="M 184 662 Q 211.6 688 239.2 656 Q 266.8 680 294.4 656 Q 322 680 349.6 656 Q 377.2 680 404.8 656 Q 432.4 688 460 662 Q 432.4 666 404.8 638 Q 377.2 660 349.6 638 Q 322 660 294.4 638 Q 266.8 660 239.2 638 Q 211.6 666 184 662 Z" fill="#03151a" opacity="0.2" transform="translate(0 5)"/>
+        <path d="M 184 662 Q 211.6 688 239.2 656 Q 266.8 680 294.4 656 Q 322 680 349.6 656 Q 377.2 680 404.8 656 Q 432.4 688 460 662 Q 432.4 666 404.8 638 Q 377.2 660 349.6 638 Q 322 660 294.4 638 Q 266.8 660 239.2 638 Q 211.6 666 184 662 Z" fill="url(#snowCap)" stroke="#7fb3ca" stroke-width="1.3" stroke-opacity="0.55"/>
+        <!-- Снежинки-блики на снежной шапке яруса -->
+        <g fill="#ffffff" opacity="0.9">
+          <ellipse cx="211.6" cy="676" rx="9" ry="3.2" transform="rotate(-8 211.6 676)"/>
+          <ellipse cx="322" cy="670" rx="12" ry="3.4"/>
+          <ellipse cx="432.4" cy="676" rx="9" ry="3.2" transform="rotate(8 432.4 676)"/>
+        </g>
+      </g>
+      <!-- Ярус 4: хвоя, блик и тень, прожилки ветвей, снежная шапка -->
+      <g id="tier-4">
+        <path d="M 322 405 C 308 439, 220 502, 198 560 Q 222.8 582 247.6 552 Q 272.4 574 297.2 552 Q 322 574 346.8 552 Q 371.6 574 396.4 552 Q 421.2 582 446 560 C 424 502, 336 439, 322 405 Z" fill="url(#tierGrad)"/>
+        <path d="M 320 420 C 306 452, 234 506, 212 548" fill="none" stroke="url(#tierSheen)" stroke-width="8" stroke-linecap="round"/>
+        <path d="M 324 420 C 338 452, 410 506, 432 548" fill="none" stroke="#03151a" stroke-width="9" stroke-linecap="round" opacity="0.22"/>
+        <!-- Прожилки хвои: тёмная тень и светло-зелёный блик на ветвях -->
+        <g fill="none" stroke-linecap="round">
+          <path d="M 298 486 Q 272 504 248 522" stroke="#083a34" stroke-width="2.6" opacity="0.5"/>
+          <path d="M 298 482 Q 272 500 248 518" stroke="#b9f7d4" stroke-width="1.7" opacity="0.42"/>
+          <path d="M 346 486 Q 372 504 396 522" stroke="#083a34" stroke-width="2.6" opacity="0.4"/>
+          <path d="M 346 482 Q 372 500 396 518" stroke="#b9f7d4" stroke-width="1.7" opacity="0.24"/>
+        </g>
+        <path d="M 198 560 Q 222.8 586 247.6 556 Q 272.4 578 297.2 556 Q 322 578 346.8 556 Q 371.6 578 396.4 556 Q 421.2 586 446 560 Q 421.2 564 396.4 536 Q 371.6 558 346.8 536 Q 322 558 297.2 536 Q 272.4 558 247.6 536 Q 222.8 564 198 560 Z" fill="#03151a" opacity="0.2" transform="translate(0 5)"/>
+        <path d="M 198 560 Q 222.8 586 247.6 556 Q 272.4 578 297.2 556 Q 322 578 346.8 556 Q 371.6 578 396.4 556 Q 421.2 586 446 560 Q 421.2 564 396.4 536 Q 371.6 558 346.8 536 Q 322 558 297.2 536 Q 272.4 558 247.6 536 Q 222.8 564 198 560 Z" fill="url(#snowCap)" stroke="#7fb3ca" stroke-width="1.3" stroke-opacity="0.55"/>
+        <!-- Снежинки-блики на снежной шапке яруса -->
+        <g fill="#ffffff" opacity="0.9">
+          <ellipse cx="222.8" cy="574" rx="8" ry="3" transform="rotate(-8 222.8 574)"/>
+          <ellipse cx="322" cy="568" rx="11" ry="3.2"/>
+          <ellipse cx="421.2" cy="574" rx="8" ry="3" transform="rotate(8 421.2 574)"/>
+        </g>
+      </g>
+      <!-- Ярус 3 (средний): хвоя, блик и тень, прожилки ветвей, снежная шапка -->
+      <g id="tier-3">
+        <path d="M 322 318 C 308 352, 238 410, 216 468 Q 237.2 490 258.4 460 Q 279.6 482 300.8 460 Q 322 482 343.2 460 Q 364.4 482 385.6 460 Q 406.8 490 428 468 C 406 410, 336 352, 322 318 Z" fill="url(#tierGrad)"/>
+        <path d="M 320 332 C 306 364, 252 414, 230 456" fill="none" stroke="url(#tierSheen)" stroke-width="7.5" stroke-linecap="round"/>
+        <path d="M 324 332 C 338 364, 392 414, 414 456" fill="none" stroke="#03151a" stroke-width="8" stroke-linecap="round" opacity="0.22"/>
+        <!-- Прожилки хвои: тёмная тень и светло-зелёный блик на ветвях -->
+        <g fill="none" stroke-linecap="round">
+          <path d="M 300 398 Q 276 414 252 432" stroke="#083a34" stroke-width="2.4" opacity="0.5"/>
+          <path d="M 300 394 Q 276 410 252 428" stroke="#b9f7d4" stroke-width="1.6" opacity="0.42"/>
+          <path d="M 344 398 Q 368 414 392 432" stroke="#083a34" stroke-width="2.4" opacity="0.4"/>
+          <path d="M 344 394 Q 368 410 392 428" stroke="#b9f7d4" stroke-width="1.6" opacity="0.24"/>
+        </g>
+        <path d="M 216 468 Q 237.2 494 258.4 464 Q 279.6 486 300.8 464 Q 322 486 343.2 464 Q 364.4 486 385.6 464 Q 406.8 494 428 468 Q 406.8 472 385.6 444 Q 364.4 466 343.2 444 Q 322 466 300.8 444 Q 279.6 466 258.4 444 Q 237.2 472 216 468 Z" fill="#03151a" opacity="0.2" transform="translate(0 5)"/>
+        <path d="M 216 468 Q 237.2 494 258.4 464 Q 279.6 486 300.8 464 Q 322 486 343.2 464 Q 364.4 486 385.6 464 Q 406.8 494 428 468 Q 406.8 472 385.6 444 Q 364.4 466 343.2 444 Q 322 466 300.8 444 Q 279.6 466 258.4 444 Q 237.2 472 216 468 Z" fill="url(#snowCap)" stroke="#7fb3ca" stroke-width="1.3" stroke-opacity="0.55"/>
+        <!-- Снежинки-блики на снежной шапке яруса -->
+        <g fill="#ffffff" opacity="0.9">
+          <ellipse cx="237.2" cy="482" rx="8" ry="3" transform="rotate(-8 237.2 482)"/>
+          <ellipse cx="322" cy="478" rx="10" ry="3"/>
+          <ellipse cx="406.8" cy="482" rx="8" ry="3" transform="rotate(8 406.8 482)"/>
+        </g>
+      </g>
+      <!-- Ярус 2: хвоя, блик и тень, прожилки ветвей, снежная шапка -->
+      <g id="tier-2">
+        <path d="M 322 240 C 308 274, 266 324, 244 382 Q 259.6 404 275.2 374 Q 290.8 396 306.4 374 Q 322 396 337.6 374 Q 353.2 396 368.8 374 Q 384.4 404 400 382 C 378 324, 336 274, 322 240 Z" fill="url(#tierGrad)"/>
+        <path d="M 320 254 C 306 286, 272 332, 256 370" fill="none" stroke="url(#tierSheen)" stroke-width="7" stroke-linecap="round"/>
+        <path d="M 324 254 C 338 286, 372 332, 388 370" fill="none" stroke="#03151a" stroke-width="7.5" stroke-linecap="round" opacity="0.22"/>
+        <!-- Прожилки хвои: тёмная тень и светло-зелёный блик на ветвях -->
+        <g fill="none" stroke-linecap="round">
+          <path d="M 304 322 Q 286 336 270 352" stroke="#083a34" stroke-width="2.2" opacity="0.5"/>
+          <path d="M 304 318 Q 286 332 270 348" stroke="#b9f7d4" stroke-width="1.5" opacity="0.42"/>
+          <path d="M 340 322 Q 358 336 374 352" stroke="#083a34" stroke-width="2.2" opacity="0.4"/>
+          <path d="M 340 318 Q 358 332 374 348" stroke="#b9f7d4" stroke-width="1.5" opacity="0.24"/>
+        </g>
+        <path d="M 244 382 Q 259.6 408 275.2 378 Q 290.8 400 306.4 378 Q 322 400 337.6 378 Q 353.2 400 368.8 378 Q 384.4 408 400 382 Q 384.4 386 368.8 358 Q 353.2 380 337.6 358 Q 322 380 306.4 358 Q 290.8 380 275.2 358 Q 259.6 386 244 382 Z" fill="#03151a" opacity="0.2" transform="translate(0 5)"/>
+        <path d="M 244 382 Q 259.6 408 275.2 378 Q 290.8 400 306.4 378 Q 322 400 337.6 378 Q 353.2 400 368.8 378 Q 384.4 408 400 382 Q 384.4 386 368.8 358 Q 353.2 380 337.6 358 Q 322 380 306.4 358 Q 290.8 380 275.2 358 Q 259.6 386 244 382 Z" fill="url(#snowCap)" stroke="#7fb3ca" stroke-width="1.3" stroke-opacity="0.55"/>
+        <!-- Снежинки-блики на снежной шапке яруса -->
+        <g fill="#ffffff" opacity="0.9">
+          <ellipse cx="259.6" cy="394" rx="7.5" ry="2.8" transform="rotate(-8 259.6 394)"/>
+          <ellipse cx="322" cy="390" rx="9" ry="2.8"/>
+          <ellipse cx="384.4" cy="394" rx="7.5" ry="2.8" transform="rotate(8 384.4 394)"/>
+        </g>
+      </g>
+      <!-- Ярус 1 (верхний, у макушки): хвоя, блик и тень, прожилки ветвей, снежная шапка -->
+      <g id="tier-1">
+        <path d="M 322 178 C 308 212, 296 242, 274 300 Q 286 322 298 292 Q 310 314 322 292 Q 334 314 346 292 Q 358 322 370 300 C 348 242, 336 212, 322 178 Z" fill="url(#tierGrad)"/>
+        <path d="M 320 192 C 306 224, 298 250, 286 288" fill="none" stroke="url(#tierSheen)" stroke-width="6.5" stroke-linecap="round"/>
+        <path d="M 324 192 C 338 224, 346 250, 358 288" fill="none" stroke="#03151a" stroke-width="7" stroke-linecap="round" opacity="0.22"/>
+        <!-- Прожилки хвои: тёмная тень и светло-зелёный блик на ветвях -->
+        <g fill="none" stroke-linecap="round">
+          <path d="M 310 248 Q 300 262 294 276" stroke="#083a34" stroke-width="2" opacity="0.5"/>
+          <path d="M 310 244 Q 300 258 294 272" stroke="#b9f7d4" stroke-width="1.4" opacity="0.42"/>
+          <path d="M 334 248 Q 344 262 350 276" stroke="#083a34" stroke-width="2" opacity="0.4"/>
+          <path d="M 334 244 Q 344 258 350 272" stroke="#b9f7d4" stroke-width="1.4" opacity="0.24"/>
+        </g>
+        <path d="M 274 300 Q 286 326 298 296 Q 310 318 322 296 Q 334 318 346 296 Q 358 326 370 300 Q 358 304 346 276 Q 334 298 322 276 Q 310 298 298 276 Q 286 304 274 300 Z" fill="#03151a" opacity="0.2" transform="translate(0 5)"/>
+        <path d="M 274 300 Q 286 326 298 296 Q 310 318 322 296 Q 334 318 346 296 Q 358 326 370 300 Q 358 304 346 276 Q 334 298 322 276 Q 310 298 298 276 Q 286 304 274 300 Z" fill="url(#snowCap)" stroke="#7fb3ca" stroke-width="1.3" stroke-opacity="0.55"/>
+        <!-- Снежинки-блики на снежной шапке яруса -->
+        <g fill="#ffffff" opacity="0.9">
+          <ellipse cx="286" cy="312" rx="6.5" ry="2.4" transform="rotate(-8 286 312)"/>
+          <ellipse cx="322" cy="308" rx="8" ry="2.4"/>
+          <ellipse cx="358" cy="312" rx="6.5" ry="2.4" transform="rotate(8 358 312)"/>
+        </g>
+      </g>
+    <!-- Гирлянды: пять провисающих нитей с лампочками (от макушки к нижним ветвям) -->
+    <g id="garlands">
+      <path d="M 286 250 Q 322 284 358 250" fill="none" stroke="#a56a1c" stroke-width="3.8" stroke-linecap="round" opacity="0.6"/><path d="M 286 250 Q 322 284 358 250" fill="none" stroke="#ffd98a" stroke-width="2.4" stroke-linecap="round" opacity="0.95"/>
+      <path d="M 286 250 Q 322 284 358 250" fill="none" stroke="#fffbe8" stroke-width="1.1" stroke-linecap="round" opacity="0.85" transform="translate(0 -1.5)" stroke-dasharray="2.5 6.5"/>
+      <use href="#bulbWarm" x="296.8" y="262.7"/><use href="#bulbGold" x="313.4" y="270"/><use href="#bulbCoral" x="330.6" y="270"/><use href="#bulbWarm" x="347.2" y="262.7"/>
+      <path d="M 262 326 Q 322 372 382 326" fill="none" stroke="#a56a1c" stroke-width="3.8" stroke-linecap="round" opacity="0.6"/><path d="M 262 326 Q 322 372 382 326" fill="none" stroke="#ffd98a" stroke-width="2.4" stroke-linecap="round" opacity="0.95"/>
+      <path d="M 262 326 Q 322 372 382 326" fill="none" stroke="#fffbe8" stroke-width="1.1" stroke-linecap="round" opacity="0.85" transform="translate(0 -1.5)" stroke-dasharray="2.5 6.5"/>
+      <use href="#bulbGold" x="274" y="338.3"/><use href="#bulbCoral" x="298" y="349.3"/><use href="#bulbWarm" x="322" y="353"/><use href="#bulbGold" x="346" y="349.3"/><use href="#bulbWarm" x="370" y="338.3"/>
+      <path d="M 240 408 Q 322 464 404 408" fill="none" stroke="#a56a1c" stroke-width="3.8" stroke-linecap="round" opacity="0.6"/><path d="M 240 408 Q 322 464 404 408" fill="none" stroke="#ffd98a" stroke-width="2.4" stroke-linecap="round" opacity="0.95"/>
+      <path d="M 240 408 Q 322 464 404 408" fill="none" stroke="#fffbe8" stroke-width="1.1" stroke-linecap="round" opacity="0.85" transform="translate(0 -1.5)" stroke-dasharray="2.5 6.5"/>
+      <use href="#bulbCoral" x="256.4" y="422.1"/><use href="#bulbWarm" x="289.2" y="435.5"/><use href="#bulbGold" x="322" y="440"/><use href="#bulbWarm" x="354.8" y="435.5"/><use href="#bulbGold" x="387.6" y="422.1"/>
+      <path d="M 222 495 Q 322 560 422 495" fill="none" stroke="#a56a1c" stroke-width="3.8" stroke-linecap="round" opacity="0.6"/><path d="M 222 495 Q 322 560 422 495" fill="none" stroke="#ffd98a" stroke-width="2.4" stroke-linecap="round" opacity="0.95"/>
+      <path d="M 222 495 Q 322 560 422 495" fill="none" stroke="#fffbe8" stroke-width="1.1" stroke-linecap="round" opacity="0.85" transform="translate(0 -1.5)" stroke-dasharray="2.5 6.5"/>
+      <use href="#bulbWarm" x="242" y="510.7"/><use href="#bulbGold" x="282" y="526.3"/><use href="#bulbWarm" x="322" y="531.5"/><use href="#bulbGold" x="362" y="526.3"/><use href="#bulbCoral" x="402" y="510.7"/>
+      <path d="M 208 590 Q 322 656 436 590" fill="none" stroke="#a56a1c" stroke-width="3.8" stroke-linecap="round" opacity="0.6"/><path d="M 208 590 Q 322 656 436 590" fill="none" stroke="#ffd98a" stroke-width="2.4" stroke-linecap="round" opacity="0.95"/>
+      <path d="M 208 590 Q 322 656 436 590" fill="none" stroke="#fffbe8" stroke-width="1.1" stroke-linecap="round" opacity="0.85" transform="translate(0 -1.5)" stroke-dasharray="2.5 6.5"/>
+      <use href="#bulbGold" x="230.8" y="605.9"/><use href="#bulbWarm" x="276.4" y="621.7"/><use href="#bulbGold" x="322" y="627"/><use href="#bulbCoral" x="367.6" y="621.7"/><use href="#bulbWarm" x="413.2" y="605.9"/>
+    </g>
+    <!-- Ёлочные игрушки: шары, леденцы, банты, колокольчики, шишки и снежинки на подвесах -->
+    <g id="ornaments">
+      <line x1="306" y1="217.5" x2="306" y2="224.5" stroke="#f6c56b" stroke-width="1.5"/><g transform="translate(306 236) scale(0.75)" filter="url(#ornShadow)"><use href="#ornBGold"/></g>
+      <line x1="338" y1="221.5" x2="338" y2="228.5" stroke="#f6c56b" stroke-width="1.5"/><g transform="translate(338 240) scale(0.75)" filter="url(#ornShadow)"><use href="#ornBRed"/></g>
+      <g transform="translate(296 288) scale(0.85)" filter="url(#ornShadow)"><use href="#ornFlake"/></g>
+      <line x1="322" y1="272.5" x2="322" y2="279.5" stroke="#f6c56b" stroke-width="1.5"/><g transform="translate(322 292) scale(0.85)" filter="url(#ornShadow)"><use href="#ornBSilver"/><g fill="#fff6d5" opacity="0.88"><circle cy="-4.8" r="1.15"/><circle cx="-5" cy="-0.4" r="1.15"/><circle cx="5" cy="-0.4" r="1.15"/><circle cy="4.6" r="1.15"/></g></g>
+      <g transform="translate(349 288) scale(0.8)" filter="url(#ornShadow)"><use href="#ornFlake"/></g>
+      <line x1="286" y1="294.5" x2="286" y2="301.5" stroke="#f6c56b" stroke-width="1.5"/><g transform="translate(286 316) scale(1.05)" filter="url(#ornShadow)"><use href="#ornBPurple"/><path d="M0 -5.4 L1.6 -1.6 L5.6 -1.2 L2.4 1.4 L3.4 5.4 L0 3 L-3.4 5.4 L-2.4 1.4 L-5.6 -1.2 L-1.6 -1.6 Z" fill="#fff8dc" opacity="0.9"/></g>
+      <line x1="322" y1="297.5" x2="322" y2="304.5" stroke="#f6c56b" stroke-width="1.5"/><g transform="translate(322 320) scale(1.15)" filter="url(#ornShadow)"><use href="#ornBGold"/><path d="M-7 -5 Q0 1 7 -5" fill="none" stroke="#fff6d5" stroke-width="1.8" opacity="0.85"/><path d="M-7.6 2 Q0 8.2 7.6 2" fill="none" stroke="#04101d" stroke-width="1.3" opacity="0.28"/></g>
+      <line x1="358" y1="294.5" x2="358" y2="301.5" stroke="#f6c56b" stroke-width="1.5"/><g transform="translate(358 316) scale(1.05)" filter="url(#ornShadow)"><use href="#ornBSilver"/><g fill="#fff6d5" opacity="0.88"><circle cy="-4.8" r="1.15"/><circle cx="-5" cy="-0.4" r="1.15"/><circle cx="5" cy="-0.4" r="1.15"/><circle cy="4.6" r="1.15"/></g></g>
+      <line x1="264" y1="337.5" x2="264" y2="344.5" stroke="#f6c56b" stroke-width="1.5"/><g transform="translate(264 358) scale(0.95)" filter="url(#ornShadow)"><use href="#ornBTeal"/></g>
+      <line x1="378" y1="337.0" x2="378" y2="344.0" stroke="#f6c56b" stroke-width="1.5"/><g transform="translate(378 358) scale(1)" filter="url(#ornShadow)"><use href="#ornBRed"/><g fill="#fff6d5" opacity="0.88"><circle cy="-4.8" r="1.15"/><circle cx="-5" cy="-0.4" r="1.15"/><circle cx="5" cy="-0.4" r="1.15"/><circle cy="4.6" r="1.15"/></g></g>
+      <g transform="translate(266 394) scale(0.95)" filter="url(#ornShadow)"><use href="#ornCane"/></g>
+      <g transform="translate(378 392) scale(0.95)" filter="url(#ornShadow)"><use href="#ornCane"/></g>
+      <g transform="translate(294 380) scale(0.95)" filter="url(#ornShadow)"><use href="#ornBow"/></g>
+      <g transform="translate(352 382) scale(0.9)" filter="url(#ornShadow)"><use href="#ornBell"/></g>
+      <line x1="244" y1="429.5" x2="244" y2="436.5" stroke="#f6c56b" stroke-width="1.5"/><g transform="translate(244 452) scale(1.15)" filter="url(#ornShadow)"><use href="#ornBRed"/><path d="M-7 -5 Q0 1 7 -5" fill="none" stroke="#fff6d5" stroke-width="1.8" opacity="0.85"/><path d="M-7.6 2 Q0 8.2 7.6 2" fill="none" stroke="#04101d" stroke-width="1.3" opacity="0.28"/></g>
+      <line x1="288" y1="437.0" x2="288" y2="444.0" stroke="#f6c56b" stroke-width="1.5"/><g transform="translate(288 460) scale(1.2)" filter="url(#ornShadow)"><use href="#ornBGold"/><g fill="#fff6d5" opacity="0.88"><circle cy="-4.8" r="1.15"/><circle cx="-5" cy="-0.4" r="1.15"/><circle cx="5" cy="-0.4" r="1.15"/><circle cy="4.6" r="1.15"/></g></g>
+      <line x1="330" y1="444.0" x2="330" y2="451.0" stroke="#f6c56b" stroke-width="1.5"/><g transform="translate(330 468) scale(1.3)" filter="url(#ornShadow)"><use href="#ornBTeal"/><path d="M0 -5.4 L1.6 -1.6 L5.6 -1.2 L2.4 1.4 L3.4 5.4 L0 3 L-3.4 5.4 L-2.4 1.4 L-5.6 -1.2 L-1.6 -1.6 Z" fill="#fff8dc" opacity="0.9"/></g>
+      <line x1="368" y1="436.0" x2="368" y2="443.0" stroke="#f6c56b" stroke-width="1.5"/><g transform="translate(368 458) scale(1.1)" filter="url(#ornShadow)"><use href="#ornBSilver"/><path d="M-7 -5 Q0 1 7 -5" fill="none" stroke="#fff6d5" stroke-width="1.8" opacity="0.85"/><path d="M-7.6 2 Q0 8.2 7.6 2" fill="none" stroke="#04101d" stroke-width="1.3" opacity="0.28"/></g>
+      <line x1="404" y1="441.5" x2="404" y2="448.5" stroke="#f6c56b" stroke-width="1.5"/><g transform="translate(404 464) scale(1.15)" filter="url(#ornShadow)"><use href="#ornBPurple"/><g fill="#fff6d5" opacity="0.88"><circle cy="-4.8" r="1.15"/><circle cx="-5" cy="-0.4" r="1.15"/><circle cx="5" cy="-0.4" r="1.15"/><circle cy="4.6" r="1.15"/></g></g>
+      <line x1="322" y1="471.5" x2="322" y2="478.5" stroke="#f6c56b" stroke-width="1.5"/><g transform="translate(322 494) scale(1.15)" filter="url(#ornShadow)"><use href="#ornBGold"/><path d="M0 -5.4 L1.6 -1.6 L5.6 -1.2 L2.4 1.4 L3.4 5.4 L0 3 L-3.4 5.4 L-2.4 1.4 L-5.6 -1.2 L-1.6 -1.6 Z" fill="#fff8dc" opacity="0.9"/></g>
+      <g transform="translate(250 532) scale(0.85)" filter="url(#ornShadow)"><use href="#ornBell"/></g>
+      <g transform="translate(386 530) scale(0.85)" filter="url(#ornShadow)"><use href="#ornBowTeal"/></g>
+      <g transform="translate(268 548) scale(1.1)" filter="url(#ornShadow)"><use href="#ornFlake"/></g>
+      <line x1="292" y1="541.5" x2="292" y2="548.5" stroke="#f6c56b" stroke-width="1.5"/><g transform="translate(292 564) scale(1.15)" filter="url(#ornShadow)"><use href="#ornBRed"/><g fill="#fff6d5" opacity="0.88"><circle cy="-4.8" r="1.15"/><circle cx="-5" cy="-0.4" r="1.15"/><circle cx="5" cy="-0.4" r="1.15"/><circle cy="4.6" r="1.15"/></g></g>
+      <line x1="324" y1="546.5" x2="324" y2="553.5" stroke="#f6c56b" stroke-width="1.5"/><g transform="translate(324 570) scale(1.25)" filter="url(#ornShadow)"><use href="#ornBGold"/><path d="M-7 -5 Q0 1 7 -5" fill="none" stroke="#fff6d5" stroke-width="1.8" opacity="0.85"/><path d="M-7.6 2 Q0 8.2 7.6 2" fill="none" stroke="#04101d" stroke-width="1.3" opacity="0.28"/></g>
+      <line x1="358" y1="541.5" x2="358" y2="548.5" stroke="#f6c56b" stroke-width="1.5"/><g transform="translate(358 564) scale(1.15)" filter="url(#ornShadow)"><use href="#ornBPurple"/><path d="M0 -5.4 L1.6 -1.6 L5.6 -1.2 L2.4 1.4 L3.4 5.4 L0 3 L-3.4 5.4 L-2.4 1.4 L-5.6 -1.2 L-1.6 -1.6 Z" fill="#fff8dc" opacity="0.9"/></g>
+      <line x1="392" y1="530.5" x2="392" y2="537.5" stroke="#f6c56b" stroke-width="1.5"/><g transform="translate(392 552) scale(1.05)" filter="url(#ornShadow)"><use href="#ornBSilver"/><g fill="#fff6d5" opacity="0.88"><circle cy="-4.8" r="1.15"/><circle cx="-5" cy="-0.4" r="1.15"/><circle cx="5" cy="-0.4" r="1.15"/><circle cy="4.6" r="1.15"/></g></g>
+      <line x1="262" y1="572.5" x2="262" y2="579.5" stroke="#f6c56b" stroke-width="1.5"/><g transform="translate(262 594) scale(1.05)" filter="url(#ornShadow)"><use href="#ornBTeal"/><g fill="#fff6d5" opacity="0.88"><circle cy="-4.8" r="1.15"/><circle cx="-5" cy="-0.4" r="1.15"/><circle cx="5" cy="-0.4" r="1.15"/><circle cy="4.6" r="1.15"/></g></g>
+      <line x1="382" y1="572.0" x2="382" y2="579.0" stroke="#f6c56b" stroke-width="1.5"/><g transform="translate(382 594) scale(1.1)" filter="url(#ornShadow)"><use href="#ornBRed"/><path d="M-7 -5 Q0 1 7 -5" fill="none" stroke="#fff6d5" stroke-width="1.8" opacity="0.85"/><path d="M-7.6 2 Q0 8.2 7.6 2" fill="none" stroke="#04101d" stroke-width="1.3" opacity="0.28"/></g>
+      <g transform="translate(322 600) scale(1.05)" filter="url(#ornShadow)"><use href="#ornFlake"/></g>
+      <line x1="256" y1="615.5" x2="256" y2="622.5" stroke="#f6c56b" stroke-width="1.5"/><g transform="translate(256 636) scale(0.95)" filter="url(#ornShadow)"><use href="#ornBPurple"/></g>
+      <line x1="322" y1="624.0" x2="322" y2="631.0" stroke="#f6c56b" stroke-width="1.5"/><g transform="translate(322 646) scale(1.1)" filter="url(#ornShadow)"><use href="#ornBGold"/><path d="M0 -5.4 L1.6 -1.6 L5.6 -1.2 L2.4 1.4 L3.4 5.4 L0 3 L-3.4 5.4 L-2.4 1.4 L-5.6 -1.2 L-1.6 -1.6 Z" fill="#fff8dc" opacity="0.9"/></g>
+      <line x1="386" y1="615.5" x2="386" y2="622.5" stroke="#f6c56b" stroke-width="1.5"/><g transform="translate(386 636) scale(0.95)" filter="url(#ornShadow)"><use href="#ornBSilver"/><g fill="#fff6d5" opacity="0.88"><circle cy="-4.8" r="1.15"/><circle cx="-5" cy="-0.4" r="1.15"/><circle cx="5" cy="-0.4" r="1.15"/><circle cy="4.6" r="1.15"/></g></g>
+      <g transform="translate(246 644) scale(0.75)" filter="url(#ornShadow)"><use href="#ornBell"/></g>
+      <g transform="translate(360 648) scale(0.85)" filter="url(#ornShadow)"><use href="#ornPine"/></g>
+    </g>
+  </g>
+
+  <!-- Золотая звезда на макушке (фиксированный слой поверх ёлки): ореол, восемь лучей, звезда и блик -->
+  <g id="tree-star-fixed" transform="translate(0,96)">
+      <circle cx="322" cy="168" r="58" fill="url(#starHalo)" opacity="1"/>
+      <circle cx="322" cy="168" r="26" fill="#fff4b8" opacity="0.32"/>
+      <g stroke="#fff1a8" stroke-width="2.2" stroke-linecap="round" opacity="0.95">
+        <line x1="322" y1="168" x2="322" y2="124"/>
+        <line x1="322" y1="168" x2="322" y2="212"/>
+        <line x1="322" y1="168" x2="278" y2="168"/>
+        <line x1="322" y1="168" x2="366" y2="168"/>
+        <line x1="322" y1="168" x2="291" y2="137"/>
+        <line x1="322" y1="168" x2="353" y2="199"/>
+        <line x1="322" y1="168" x2="353" y2="137"/>
+        <line x1="322" y1="168" x2="291" y2="199"/>
+      </g>
+      <path d="M322 140 L330 160 L350 161 L334 174 L340 194 L322 182 L304 194 L310 174 L294 161 L314 160 Z" fill="url(#starGrad)" stroke="#fff8d0" stroke-width="1.5" stroke-linejoin="round" filter="url(#starGlowF)"/>
+      <path d="M322 148 L328 162 L343 163 L331 173 L335 187 L322 178 L309 187 L313 173 L301 163 L316 162 Z" fill="#fffbe0" opacity="0.7"/>
+      <circle cx="322" cy="168" r="5" fill="#fffbe6"/>
+    </g>
+
+  <!-- Мелкие искры в свободных участках неба вокруг ёлки (холодные, в тон звёздам) -->
+  <g id="mid-sparkles">
+    <g>
+      <circle cx="110" cy="300" r="10.4" fill="#eaf7ff" opacity="0.10"/>
+      <path d="M 110 296 Q 110.6 299.4 114 300 Q 110.6 300.6 110 304 Q 109.4 300.6 106 300 Q 109.4 299.4 110 296 Z" fill="#eaf7ff" opacity="0.9"/>
+      <circle cx="110" cy="300" r="0.9" fill="#ffffff"/>
+    </g>
+    <g>
+      <circle cx="495" cy="210" r="9.1" fill="#ffe9bd" opacity="0.10"/>
+      <path d="M 495 206.5 Q 495.5 209.5 498.5 210 Q 495.5 210.5 495 213.5 Q 494.5 210.5 491.5 210 Q 494.5 209.5 495 206.5 Z" fill="#ffe9bd" opacity="0.9"/>
+      <circle cx="495" cy="210" r="0.8" fill="#ffffff"/>
+    </g>
+    <g>
+      <circle cx="520" cy="340" r="11.7" fill="#eaf7ff" opacity="0.10"/>
+      <path d="M 520 335.5 Q 520.7 339.3 524.5 340 Q 520.7 340.7 520 344.5 Q 519.3 340.7 515.5 340 Q 519.3 339.3 520 335.5 Z" fill="#eaf7ff" opacity="0.9"/>
+      <circle cx="520" cy="340" r="1" fill="#ffffff"/>
+    </g>
+    <g>
+      <circle cx="585" cy="470" r="10.4" fill="#eaf7ff" opacity="0.10"/>
+      <path d="M 585 466 Q 585.6 469.4 589 470 Q 585.6 470.6 585 474 Q 584.4 470.6 581 470 Q 584.4 469.4 585 466 Z" fill="#eaf7ff" opacity="0.9"/>
+      <circle cx="585" cy="470" r="0.9" fill="#ffffff"/>
+    </g>
+  </g>
+
+  <!-- Дед Мороз: тень на снегу, посох, сапоги, шуба, руки, голова с бородой и шапкой -->
+  <g id="santa">
+    <!-- Мягкая тень под фигурой -->
+    <ellipse cx="106" cy="692" rx="64" ry="12" fill="#04101d" opacity="0.25"/>
+
+    <!-- Посох: сияющая звезда наверху, древко с золотыми кольцами и искры -->
+
+    <g id="staff">
+      <circle cx="166" cy="454" r="38" fill="url(#starHalo)"/>
+      <g stroke="#ffe9a8" stroke-width="1.2" stroke-linecap="round" opacity="0.6">
+        <line x1="166" y1="454" x2="166" y2="428"/><line x1="166" y1="454" x2="166" y2="480"/>
+        <line x1="166" y1="454" x2="140" y2="454"/><line x1="166" y1="454" x2="192" y2="454"/>
+      </g>
+      <path d="M 166 470 C 164 540, 168 620, 166 690" fill="none" stroke="url(#staffGrad)" stroke-width="6" stroke-linecap="round"/>
+      <path d="M 164 474 C 162 540, 166 620, 164 688" fill="none" stroke="#b07a4a" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/>
+      <g stroke="#f6c56b" stroke-width="2.4" stroke-linecap="round">
+        <line x1="162" y1="500" x2="170" y2="500"/><line x1="162" y1="560" x2="170" y2="560"/>
+        <line x1="162" y1="620" x2="170" y2="620"/><line x1="162" y1="660" x2="170" y2="660"/>
+      </g>
+      <rect x="161" y="466" width="10" height="5" rx="2" fill="url(#goldGrad)"/>
+      <path d="M 166 439 L 169.8 448.7 L 180.3 449.4 L 172.2 456 L 174.8 466.1 L 166 460.5 L 157.2 466.1 L 159.8 456 L 151.7 449.4 L 162.2 448.7 Z" fill="url(#starGrad)" stroke="#fff3c9" stroke-width="1.2" stroke-linejoin="round"/>
+      <circle cx="162" cy="450" r="1.8" fill="#ffffff" opacity="0.6"/>
+      <path d="M 150 434.8 Q 150.5 437.5 153.2 438 Q 150.5 438.5 150 441.2 Q 149.5 438.5 146.8 438 Q 149.5 437.5 150 434.8 Z" fill="#fff3c9" opacity="0.85"/>
+      <path d="M 182 441.4 Q 182.4 443.6 184.6 444 Q 182.4 444.4 182 446.6 Q 181.6 444.4 179.4 444 Q 181.6 443.6 182 441.4 Z" fill="#fff3c9" opacity="0.8"/>
+    </g>
+
+    <!-- Сапоги: два тёмных сапога с бликами на носках -->
+
+    <g id="boots">
+      <path d="M 80 646 L 102 646 L 102 678 C 102 686, 96 690, 86 690 L 70 690 C 64 690, 62 684, 68 680 L 80 674 Z" fill="url(#bootGrad)"/>
+      <path d="M 110 646 L 132 646 L 132 674 L 144 680 C 150 684, 148 690, 142 690 L 126 690 C 116 690, 110 686, 110 678 Z" fill="url(#bootGrad)"/>
+      <path d="M 68 684 C 74 688, 82 688, 90 686" fill="none" stroke="#6b4a4a" stroke-width="1.5" opacity="0.5" stroke-linecap="round"/>
+      <path d="M 134 684 C 140 688, 144 688, 146 686" fill="none" stroke="#6b4a4a" stroke-width="1.5" opacity="0.5" stroke-linecap="round"/>
+    </g>
+
+    <!-- Шуба: полы с тенями и бликом, меховая опушка, кушак с пряжкой и пуговицы -->
+
+    <g id="coat">
+      <path d="M 74 500 C 66 530, 58 590, 52 640 C 70 650, 142 650, 160 640 C 154 590, 146 530, 138 500 C 122 490, 90 490, 74 500 Z" fill="url(#coatGrad)"/>
+      <path d="M 138 500 C 146 530, 154 590, 160 640 C 152 645, 144 647, 136 648 C 142 600, 136 540, 126 500 Z" fill="#7a1f2c" opacity="0.35"/>
+      <path d="M 74 500 C 66 530, 58 590, 52 640 C 58 643, 64 645, 70 646 C 68 600, 76 540, 86 500 Z" fill="#ffb3a0" opacity="0.18"/>
+      <path d="M 50 634 C 70 644, 142 644, 162 634 L 164 646 C 158 654, 150 650, 144 654 C 136 658, 128 652, 120 656 C 112 660, 104 654, 96 656 C 88 658, 80 652, 72 654 C 64 656, 56 650, 48 646 Z" fill="url(#furGrad)" stroke="url(#goldGrad)" stroke-width="1.4" stroke-linejoin="round"/>
+      <path d="M 98 500 C 96 550, 96 600, 94 650 L 118 650 C 116 600, 116 550, 114 500 Z" fill="url(#furGrad)" stroke="url(#goldGrad)" stroke-width="1.2"/>
+      <g fill="url(#goldGrad)" stroke="#b8792a" stroke-width="0.6">
+        <circle cx="106" cy="610" r="3.2"/><circle cx="106" cy="630" r="3.2"/>
+      </g>
+      <rect x="56" y="574" width="100" height="16" rx="4" fill="#3a2428"/>
+      <line x1="58" y1="576" x2="154" y2="576" stroke="#f6c56b" stroke-width="1" opacity="0.55"/>
+      <line x1="58" y1="588" x2="154" y2="588" stroke="#f6c56b" stroke-width="1" opacity="0.55"/>
+      <rect x="96" y="570" width="20" height="24" rx="3" fill="#2a1a1e" stroke="url(#goldGrad)" stroke-width="4"/>
+      <rect x="102" y="576" width="8" height="12" rx="1" fill="#f6c56b"/>
+    </g>
+
+    <!-- Меховые отвороты сапог (общая заливка и обводка для двух манжет) -->
+
+    <g fill="url(#furGrad)" stroke="url(#goldGrad)" stroke-width="1.2">
+      <rect x="76" y="648" width="28" height="14" rx="6"/>
+      <rect x="108" y="648" width="28" height="14" rx="6"/>
+    </g>
+
+    <!-- Левая рука в бок: рукав, меховая манжета и варежка -->
+
+    <g id="left-arm">
+      <path d="M 78 500 C 58 510, 38 532, 40 556 C 41 570, 50 582, 62 588 L 74 570 C 66 564, 62 554, 64 544 C 66 532, 76 522, 88 514 Z" fill="url(#coatGrad)"/>
+      <path d="M 78 500 C 58 510, 38 532, 40 556 C 41 562, 44 568, 48 572 C 46 548, 62 526, 84 512 Z" fill="#ffb3a0" opacity="0.16"/>
+      <ellipse cx="68" cy="578" rx="12" ry="7" fill="url(#furGrad)" stroke="url(#goldGrad)" stroke-width="1.2" transform="rotate(35 68 578)"/>
+      <ellipse cx="68" cy="592" rx="13" ry="11" fill="url(#mittenGrad)"/>
+      <ellipse cx="59" cy="586" rx="5" ry="7" fill="url(#mittenGrad)" transform="rotate(-25 59 586)"/>
+      <path d="M 60 594 C 64 598, 70 599, 75 596" fill="none" stroke="#7a1f2c" stroke-width="1.2" opacity="0.5" stroke-linecap="round"/>
+    </g>
+
+    <!-- Правая рука держит посох: рукав, манжета и варежка -->
+
+    <g id="right-arm">
+      <path d="M 136 502 C 150 506, 162 518, 168 534 L 172 548 L 152 556 C 148 544, 142 534, 132 526 Z" fill="url(#coatGrad)"/>
+      <ellipse cx="162" cy="552" rx="11" ry="7" fill="url(#furGrad)" stroke="url(#goldGrad)" stroke-width="1.2" transform="rotate(-20 162 552)"/>
+      <ellipse cx="166" cy="554" rx="12" ry="11" fill="url(#mittenGrad)"/>
+      <ellipse cx="158" cy="548" rx="5" ry="7" fill="url(#mittenGrad)" transform="rotate(20 158 548)"/>
+      <path d="M 160 558 C 164 562, 170 562, 174 558" fill="none" stroke="#7a1f2c" stroke-width="1.2" opacity="0.5" stroke-linecap="round"/>
+    </g>
+
+    <!-- Голова: лицо, борода, черты лица, усы, шапка с меховой опушкой и помпоном -->
+
+    <g id="head">
+      <path d="M 106 436 C 123 436, 134 448, 134 464 C 134 480, 122 492, 106 492 C 90 492, 78 480, 78 464 C 78 448, 89 436, 106 436 Z" fill="url(#skinGrad)"/>
+      <!-- Борода: силуэт и три пряди-линии -->
+      <path d="M 78 468 C 68 486, 68 514, 80 534 C 88 548, 96 552, 100 558 C 103 562, 109 562, 112 558 C 116 552, 124 548, 132 534 C 144 514, 144 486, 134 468 C 128 480, 120 488, 106 490 C 92 488, 84 480, 78 468 Z" fill="url(#beardGrad)"/>
+      <g fill="none" stroke="#c2dbe6" stroke-width="1.5" stroke-linecap="round" opacity="0.7">
+        <path d="M 86 502 C 82 518, 86 534, 94 546"/>
+        <path d="M 126 502 C 130 518, 126 534, 118 546"/>
+        <path d="M 106 506 C 104 522, 106 540, 106 552"/>
+      </g>
+      <circle cx="88" cy="470" r="6.5" fill="#f08a82" opacity="0.45"/>
+      <circle cx="124" cy="470" r="6.5" fill="#f08a82" opacity="0.45"/>
+      <ellipse cx="106" cy="468" rx="8" ry="7" fill="url(#noseGrad)"/>
+      <ellipse cx="103" cy="465" rx="2.5" ry="1.8" fill="#ffffff" opacity="0.5"/>
+      <g fill="#2a1a1c">
+        <circle cx="94" cy="456" r="2.8"/><circle cx="118" cy="456" r="2.8"/>
+      </g>
+      <g fill="#ffffff">
+        <circle cx="93.2" cy="455.2" r="0.9"/><circle cx="117.2" cy="455.2" r="0.9"/>
+      </g>
+      <g fill="none" stroke="#f4fbfd" stroke-width="4" stroke-linecap="round">
+        <path d="M 86 448 Q 94 442 102 447"/><path d="M 110 447 Q 118 442 126 448"/>
+      </g>
+      <path d="M 106 482 C 98 477, 86 479, 80 489 C 88 496, 98 494, 106 488 Z" fill="#ffffff" stroke="#d7e8ef" stroke-width="0.8"/>
+      <path d="M 106 482 C 114 477, 126 479, 132 489 C 124 496, 114 494, 106 488 Z" fill="#ffffff" stroke="#d7e8ef" stroke-width="0.8"/>
+      <path d="M 100 496 Q 106 502 112 496" fill="none" stroke="#8f3b3b" stroke-width="2.2" stroke-linecap="round"/>
+
+      <!-- Шапка: красный колпак, меховая опушка с бликами и помпон справа -->
+      <path d="M 78 426 C 82 410, 100 398, 122 396 C 130 395, 136 400, 134 408 C 132 416, 124 420, 118 424 Z" fill="url(#hatGrad)"/>
+      <path d="M 96 418 C 104 410, 114 406, 124 406" fill="none" stroke="#7a1f2c" stroke-width="2" opacity="0.35" stroke-linecap="round"/>
+      <path d="M 84 420 C 90 408, 104 402, 118 400" fill="none" stroke="#ffb3a0" stroke-width="3" opacity="0.35" stroke-linecap="round"/>
+      <path d="M 72 430 C 72 422, 82 418, 90 422 C 98 416, 114 416, 122 422 C 132 418, 141 424, 140 432 L 139 440 C 132 447, 124 441, 116 445 C 108 449, 100 443, 92 445 C 84 447, 76 443, 72 438 Z" fill="url(#furGrad)" stroke="url(#goldGrad)" stroke-width="1.4" stroke-linejoin="round"/>
+      <g fill="#ffffff" opacity="0.6">
+        <ellipse cx="88" cy="425" rx="5" ry="2.5"/><ellipse cx="106" cy="422" rx="6" ry="2.5"/><ellipse cx="124" cy="425" rx="5" ry="2.5"/>
+      </g>
+      <g fill="url(#furGrad)" stroke="url(#goldGrad)" stroke-width="1">
+        <circle cx="132" cy="405" r="8.5"/>
+        <circle cx="126" cy="401" r="4"/><circle cx="137" cy="400" r="4.5"/><circle cx="138" cy="409" r="4"/><circle cx="128" cy="411" r="4"/>
+      </g>
+    </g>
+  </g>
+</svg>

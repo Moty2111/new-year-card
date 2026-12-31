@@ -1,0 +1,1360 @@
+/* ==========================================================================
+   cover.css — обложка-конверт, кнопка закрытия и диалог желаний.
+   Назначение: стили стартовой обложки (лицевая и оборотная стороны, рамка,
+   печать, заголовок, мини-иллюстрации, угловые украшения с колокольчиками),
+   кнопки закрытия открытки, подсказки под открыткой и модального окна
+   с загаданным желанием.
+   Содержание:
+     1. Каркас обложки и 3D-переворот
+     2. Лицевая сторона: фон, свечения, шум, узор и рамка
+     3. Центральный блок: появление, печать, тексты, кнопка, искры
+     4. Оборотная сторона, кнопка закрытия и подсказка
+     5. Мини-иллюстрации на обложке
+     6. Угловые украшения: колокольчики, остролист, снежинки, искры
+     7. Год над печатью
+     8. Диалог желаний и карточка желания
+     9. Ключевые кадры
+    10. Адаптив и prefers-reduced-motion для блоков этого файла
+   ========================================================================== */
+
+/* ---------- 1. Каркас обложки и 3D-переворот ---------- */
+
+/* Обложка занимает всю площадь открытки и «уходит» влево, как дверца.
+   z-index: 12 — выше текстовой части и сцены (.postcard__inner), но ниже
+   диалога и служебных слоёв, поэтому обложка перекрывает содержимое. */
+.cover {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  border-radius: inherit; /* повторяет скругление открытки, чтобы углы совпадали */
+  cursor: pointer;
+  transform: rotateY(0deg);
+  /* Ось вращения у левого края — открытка раскрывается как створка книги */
+  transform-origin: left center;
+  /* Сохраняем 3D-плоскость, чтобы лицевая и оборотная стороны не «сплющились» */
+  transform-style: preserve-3d;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 1.05s var(--ease-door) 0.16s, /* задержка 0.16s — сначала лёгкий «вдох» */
+    opacity 0.35s ease 0.38s,              /* гаснет, когда створка уже повернулась */
+    visibility 0s linear 0s;               /* мгновенно становится видимой при возврате */
+}
+
+/* Открытое состояние: поворот на -108deg (чуть больше 90deg, чтобы створка
+   точно скрылась за краем) и плавное исчезновение. visibility снимается с
+   задержкой 1.15s — ровно тогда, когда завершился поворот. */
+.postcard.is-open .cover {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transform: rotateY(-108deg);
+  transition:
+    transform 1.15s var(--ease-door) 0s,
+    opacity 0.38s ease 0.82s,
+    visibility 0s linear 1.15s;
+}
+
+/* На время анимации открытия/закрытия (data-locked) клики по обложке
+   игнорируются, чтобы не запустить переворот повторно. */
+.postcard[data-locked="true"] .cover {
+  pointer-events: none;
+}
+
+/* Общие свойства двух сторон обложки: растянуты по родителю, обрезают
+   содержимое по скруглению и скрывают изнанку при 3D-повороте. */
+.cover__front,
+.cover__back {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+/* ---------- 2. Лицевая сторона: фон, свечения, шум, узор и рамка ---------- */
+
+/* Лицевая сторона — вертикальная колонка: сверху и снизу служебные строки,
+   в центре — печать, заголовок и кнопка. */
+.cover__front {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: clamp(34px, 5vh, 52px) clamp(28px, 5vw, 64px) clamp(26px, 4vh, 40px);
+  border: 1px solid rgba(250, 218, 168, 0.38);
+  /* Многослойный фон: тёплые блики в верхних углах, бирюзовый — в левом
+     нижнем, золотое сияние за заголовком, мягкая бирюза справа снизу,
+     тёмная виньетка по краям и базовый северный градиент. */
+  background:
+    radial-gradient(36% 36% at 0% 0%, rgba(246, 197, 107, 0.22) 0%, transparent 72%),
+    radial-gradient(36% 36% at 100% 0%, rgba(246, 197, 107, 0.18) 0%, transparent 72%),
+    radial-gradient(38% 38% at 0% 100%, rgba(99, 230, 200, 0.15) 0%, transparent 72%),
+    radial-gradient(38% 38% at 100% 100%, rgba(246, 197, 107, 0.18) 0%, transparent 72%),
+    radial-gradient(66% 58% at 50% 32%, rgba(246, 197, 107, 0.24) 0%, transparent 64%),
+    radial-gradient(52% 46% at 88% 96%, rgba(95, 227, 196, 0.17) 0%, transparent 70%),
+    radial-gradient(46% 42% at 12% 88%, rgba(255, 190, 120, 0.1) 0%, transparent 72%),
+    radial-gradient(120% 95% at 50% 50%, transparent 50%, rgba(0, 0, 0, 0.44) 100%),
+    linear-gradient(140deg, #103a4e 0%, #0b2939 36%, #061824 68%, #0a2c2a 100%);
+  box-shadow:
+    var(--shadow-card),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),      /* тонкий световой блик по верхней кромке */
+    inset 0 0 0 1px rgba(255, 235, 200, 0.06),   /* внутренняя золотистая окантовка */
+    inset 0 0 120px rgba(0, 0, 0, 0.34);         /* глубина у краёв конверта */
+}
+
+/* «Живой» блик, следующий за курсором: JS пишет в --mx и --my значения
+   от -1 до 1, поэтому пятно смещается в пределах ±38–42% от центра. */
+.cover__front::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0; /* фоновый слой под контентом (у него z-index: 2) */
+  border-radius: inherit;
+  background:
+    radial-gradient(
+      520px circle at calc(50% + var(--mx, 0) * 38%) calc(48% + var(--my, 0) * 38%),
+      rgba(255, 227, 175, 0.2),
+      transparent 62%
+    ),
+    radial-gradient(
+      360px circle at calc(50% - var(--mx, 0) * 42%) calc(52% - var(--my, 0) * 42%),
+      rgba(120, 232, 208, 0.1),
+      transparent 64%
+    );
+  opacity: 0.95;
+  pointer-events: none;
+  transition: opacity 0.6s ease;
+}
+
+/* Зернистая текстура поверх всего: mix-blend-mode overlay делает шум
+   деликатным, а z-index: 5 кладёт его выше рамки и украшений (z-index: 1–2),
+   не перехватывая при этом клики (pointer-events: none). */
+.cover__front::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  border-radius: inherit;
+  background-image: var(--noise-img);
+  background-size: 180px 180px;
+  mix-blend-mode: overlay;
+  opacity: 0.055;
+  pointer-events: none;
+}
+
+/* Узор из звёздочек и снежинок из токена --spark-pattern. Маска-радиал
+   растворяет узор к краям, чтобы он не спорил с рамкой и углами. */
+.cover__pattern {
+  position: absolute;
+  inset: 0;
+  background-image: var(--spark-pattern);
+  background-size: 76px 76px;
+  opacity: 0.45;
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(82% 78% at 50% 46%, #000 0%, transparent 80%);
+  mask-image: radial-gradient(82% 78% at 50% 46%, #000 0%, transparent 80%);
+}
+
+/* Декоративная рамка конверта: внешняя золотая линия с мягким свечением.
+   Повторяет форму обложки и не мешает кликам. */
+.cover__frame {
+  position: absolute;
+  inset: 16px;
+  z-index: 1;
+  border: 1px solid rgba(246, 206, 139, 0.5);
+  border-radius: 24px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 244, 218, 0.2),
+    inset 0 0 0 1px rgba(255, 240, 210, 0.05),
+    inset 0 0 36px rgba(246, 197, 107, 0.08),
+    0 0 36px rgba(246, 197, 107, 0.14);
+  pointer-events: none;
+}
+
+/* Вторая, тонкая линия внутри рамки — эффект тиснения на конверте. */
+.cover__frame::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border: 1px solid rgba(246, 206, 139, 0.22);
+  border-radius: 18px;
+  box-shadow: inset 0 0 18px -8px rgba(255, 224, 160, 0.25);
+}
+
+/* Уголки-штрихи поверх внешней линии рамки: восемь линейных градиентов
+   по 28px рисуют четыре «скобки» в углах, усиливающие золотую оправу. */
+.cover__frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    linear-gradient(90deg, rgba(255, 232, 186, 0.9), rgba(255, 232, 186, 0)) left top / 28px 1px no-repeat,
+    linear-gradient(180deg, rgba(255, 232, 186, 0.9), rgba(255, 232, 186, 0)) left top / 1px 28px no-repeat,
+    linear-gradient(270deg, rgba(255, 232, 186, 0.9), rgba(255, 232, 186, 0)) right top / 28px 1px no-repeat,
+    linear-gradient(180deg, rgba(255, 232, 186, 0.9), rgba(255, 232, 186, 0)) right top / 1px 28px no-repeat,
+    linear-gradient(90deg, rgba(255, 232, 186, 0.9), rgba(255, 232, 186, 0)) left bottom / 28px 1px no-repeat,
+    linear-gradient(0deg, rgba(255, 232, 186, 0.9), rgba(255, 232, 186, 0)) left bottom / 1px 28px no-repeat,
+    linear-gradient(270deg, rgba(255, 232, 186, 0.9), rgba(255, 232, 186, 0)) right bottom / 28px 1px no-repeat,
+    linear-gradient(0deg, rgba(255, 232, 186, 0.9), rgba(255, 232, 186, 0)) right bottom / 1px 28px no-repeat;
+  pointer-events: none;
+}
+
+/* Верхняя строка-мета («Полярная почта · № год»): в текущей композиции
+   скрыта, но разметка и стили сохранены как запасной элемент. */
+.cover__meta {
+  display: none;
+  position: relative;
+  z-index: 2; /* выше фона, узора и рамки */
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  color: rgba(248, 225, 184, 0.72);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.26em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+/* ---------- 3. Центральный блок: появление, печать, тексты, кнопка, искры ---------- */
+
+/* Центральная колонка: печать, год, надзаголовок, заголовок, подпись,
+   мини-иллюстрации и кнопка. margin: auto 0 центрирует её между шапкой и подвалом. */
+.cover__center {
+  position: relative;
+  z-index: 2; /* выше фона (0–1), ниже шумового слоя (5) */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 640px;
+  margin: auto 0;
+  padding: 6px 0;
+  text-align: center;
+}
+
+/* Мягкое золотое сияние за содержимым. z-index: -1 отправляет его за текст,
+   но внутри контекста наложения .cover__center. Дыхание — анимация
+   cover-breathe (см. ключевые кадры), поэтому в кадрах повторён translateX(-50%). */
+.cover__center::before {
+  content: "";
+  position: absolute;
+  top: -10%;
+  left: 50%;
+  z-index: -1;
+  width: min(560px, 96%);
+  aspect-ratio: 1.25; /* держим овал пропорций 1.25:1 без зависимости от высоты */
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 216, 142, 0.21), rgba(255, 214, 140, 0.06) 52%, transparent 74%);
+  transform: translateX(-50%);
+  pointer-events: none;
+  animation: cover-breathe 7s ease-in-out infinite;
+}
+
+/* Каскадное появление элементов центра: каждый получает задержку --rise-d
+   и «залипает» в конечном состоянии благодаря both. Кнопка и год исключены —
+   у них собственные анимации (появление кнопки и появление+свечение года). */
+.cover__center > *:not(.btn--open):not(.cover__year) {
+  animation: cover-rise 0.85s var(--ease-out) var(--rise-d, 0s) both;
+}
+
+/* Ступенчатые задержки: 0.12s → 0.42s с шагом ~0.08s создают волну снизу вверх */
+.cover__center > .seal { --rise-d: 0.12s; }
+.cover__center > .cover__kicker { --rise-d: 0.2s; }
+.cover__center > .cover__title { --rise-d: 0.26s; }
+.cover__center > .cover__sub { --rise-d: 0.34s; }
+.cover__center > .cover__minis { --rise-d: 0.42s; }
+
+/* --- Печать с золотым диском --- */
+
+/* Контейнер печати: квадрат со стороной от 112 до 138px (зависит от высоты окна). */
+.seal {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(112px, 13vh, 138px);
+  aspect-ratio: 1;
+  margin-bottom: clamp(18px, 3.2vh, 30px);
+}
+
+/* Золотой ореол вокруг печати: выходит за пределы диска на 34%,
+   мягко «дышит» (seal-halo) и не перехватывает клики. */
+.seal::before {
+  content: "";
+  position: absolute;
+  inset: -34%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 206, 120, 0.42), rgba(255, 206, 120, 0.1) 58%, transparent 74%);
+  filter: blur(3px);
+  pointer-events: none;
+  animation: seal-halo 6s ease-in-out infinite;
+}
+
+/* Пунктирное кольцо вокруг печати. Вращается из центра (transform-origin
+   по умолчанию 50% 50%), медленно и линейно — как гравировка на штамбе. */
+.seal__ring {
+  position: absolute;
+  inset: -13px;
+  z-index: 1;
+  border: 1px dashed rgba(246, 206, 139, 0.62);
+  border-radius: 50%;
+  box-shadow: 0 0 18px -6px rgba(246, 206, 139, 0.35);
+  animation: spin-slow 46s linear infinite;
+}
+
+/* Два золотых ромбика на кольце (сверху и снизу): квадрат 7px, повёрнутый
+   на 45deg; margin-left: -3.5px центрирует его по горизонтали. */
+.seal__ring::before,
+.seal__ring::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  margin-left: -3.5px;
+  border-radius: 1px;
+  background: var(--gold-300);
+  box-shadow: 0 0 12px rgba(255, 224, 164, 0.85);
+  transform: rotate(45deg);
+}
+
+.seal__ring::before { top: -4px; }
+.seal__ring::after { bottom: -4px; }
+
+/* Сам «восковой» диск печати: многослойный градиент даёт объём,
+   внутренние тени — чеканку, внешнее свечение — тёплый ореол. */
+.seal__disc {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(120% 120% at 32% 24%, #fffaf0 0%, #fde3ad 28%, #efc270 60%, #c98f3c 100%);
+  box-shadow:
+    0 22px 48px -14px rgba(0, 0, 0, 0.68),      /* отрыв от фона */
+    0 0 70px rgba(242, 192, 110, 0.44),         /* золотое свечение вокруг */
+    inset 0 2px 2px rgba(255, 255, 255, 0.76),  /* блик сверху */
+    inset 0 -4px 8px rgba(104, 60, 6, 0.38),    /* затемнение снизу */
+    inset 0 0 0 1px rgba(255, 240, 205, 0.5);   /* тонкая светлая кромка */
+  color: #3a2408; /* цвет снежинки (stroke="currentColor") */
+  transition: transform 0.5s var(--ease-out), box-shadow 0.5s ease;
+}
+
+/* Чеканное кольцо внутри диска, отступает на 9px от края. */
+.seal__disc::before {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border: 1px solid rgba(74, 45, 10, 0.35);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 3px rgba(255, 244, 214, 0.22);
+}
+
+/* Глянцевый блик в верхней левой четверти диска; лежит под снежинкой. */
+.seal__disc::after {
+  content: "";
+  position: absolute;
+  inset: 14%;
+  border-radius: 50%;
+  background: radial-gradient(70% 60% at 32% 24%, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0) 62%);
+  pointer-events: none;
+}
+
+/* Снежинка на печати: z-index: 1 поднимает её над глянцевым бликом. */
+.seal__flake {
+  position: relative;
+  z-index: 1;
+  width: 52%;
+  height: 52%;
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.4)) drop-shadow(0 2px 4px rgba(80, 45, 5, 0.28));
+  animation: seal-pulse 5.5s ease-in-out infinite;
+}
+
+/* Наведение на обложку: диск слегка увеличивается и наклоняется,
+   свечение усиливается. На тач-устройствах правило нейтрализуется
+   в responsive.css (медиазапрос hover: none). */
+.cover:hover .seal__disc {
+  box-shadow:
+    0 26px 56px -14px rgba(0, 0, 0, 0.72),
+    0 0 92px rgba(242, 192, 110, 0.58),
+    inset 0 2px 2px rgba(255, 255, 255, 0.74),
+    inset 0 -4px 8px rgba(104, 60, 6, 0.38),
+    inset 0 0 0 1px rgba(255, 240, 205, 0.5);
+  transform: scale(1.035) rotate(-3deg);
+}
+
+/* --- Надзаголовок, заголовок и подпись --- */
+
+/* Надзаголовок «Персональное послание» с бирюзовым свечением и двумя
+   линиями по бокам (::before — слева, ::after — справа, отражённая). */
+.cover__kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+  color: rgba(164, 244, 227, 0.98);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.32em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  text-shadow: 0 0 20px rgba(99, 230, 200, 0.42);
+}
+
+.cover__kicker::before,
+.cover__kicker::after {
+  content: "";
+  flex: none;
+  width: 24px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(158, 242, 224, 0.8));
+}
+
+.cover__kicker::after {
+  transform: scaleX(-1); /* зеркалим линию, чтобы обе стороны вели к центру */
+}
+
+/* Заголовок «Вам письмо»: крупный антиквенный шрифт, плотный межстрочный
+   интервал 0.92 и многослойная тень (контактная, глубина и тёплый ореол). */
+.cover__title {
+  color: var(--cream);
+  font-family: var(--font-display);
+  font-size: clamp(3.2rem, 6.6vw, 5.7rem);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 0.92;
+  text-wrap: balance;
+  text-shadow:
+    0 2px 0 rgba(0, 0, 0, 0.2),
+    0 22px 50px rgba(0, 0, 0, 0.48),
+    0 0 52px rgba(255, 214, 140, 0.18);
+}
+
+/* Слово-акцент «письмо»: золотой градиент, обрезанный по буквам.
+   -webkit-text-fill-color: transparent открывает градиент сквозь текст;
+   text-shadow отключён (иначе тень рисовалась бы поверх заливки), объём
+   даёт filter: drop-shadow. Небольшие паддинги справа и снизу нужны, чтобы
+   курсивные выносные элементы не обрезались рамкой background-clip: text.
+   Анимация shimmer (из style.css) перекатывает градиент по буквам. */
+.cover__title em {
+  display: inline-block;
+  padding-right: 0.08em;
+  padding-bottom: 0.06em;
+  color: transparent;
+  font-style: italic;
+  font-weight: 500;
+  background: var(--gold-gradient);
+  background-size: 200% 100%;
+  background-position: 0% 50%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: none;
+  filter:
+    drop-shadow(0 10px 24px rgba(226, 169, 86, 0.44))
+    drop-shadow(0 0 18px rgba(255, 224, 160, 0.26));
+  animation: shimmer 6.5s linear infinite;
+}
+
+/* Подпись под заголовком: ограничение 36ch не даёт строке растянуться,
+   text-wrap: pretty избегает коротких «висячих» слов в последней строке. */
+.cover__sub {
+  max-width: 36ch;
+  margin-top: 16px;
+  color: rgba(238, 246, 243, 0.88);
+  font-size: clamp(0.9rem, 1.12vw, 1rem);
+  line-height: 1.6;
+  text-wrap: pretty;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.35);
+}
+
+/* --- Кнопка «Открыть открытку» --- */
+
+/* Кнопка использует базовые стили .btn и .btn--primary из style.css;
+   здесь — увеличенный размер, тёплый ореол и две анимации: появление
+   (cover-btn-in с задержкой 0.5s, чтобы кнопка «всплыла» последней)
+   и бесконечная пульсация свечения (open-pulse с задержкой 1.3s). */
+.btn--open {
+  position: relative;
+  min-height: 56px;
+  margin-top: clamp(20px, 3.4vh, 30px);
+  padding: 0 34px;
+  font-size: 0.94rem;
+  letter-spacing: 0.02em;
+  box-shadow:
+    0 18px 42px -14px rgba(234, 178, 92, 0.72),
+    0 0 34px -6px rgba(255, 214, 130, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    inset 0 -1px 0 rgba(110, 64, 0, 0.22);
+  animation: cover-btn-in 0.7s var(--ease-out) 0.5s both, open-pulse 3.4s ease-in-out 1.3s infinite;
+}
+
+/* Усиленный ореол при наведении: специфичность выше, чем у .btn--primary:hover,
+   поэтому тень не «прыгает» к базовой; подъём на -2px наследуется из style.css. */
+.btn--open:hover {
+  box-shadow:
+    0 22px 52px -14px rgba(234, 178, 92, 0.85),
+    0 0 46px -6px rgba(255, 220, 140, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.82),
+    inset 0 -1px 0 rgba(110, 64, 0, 0.22);
+}
+
+/* Стрелка внутри кнопки плавно сдвигается вправо при наведении. */
+.btn--open .icon {
+  transition: transform 0.35s var(--ease-out);
+}
+
+.btn--open:hover .icon {
+  transform: translateX(4px);
+}
+
+/* --- Нижняя строка и искры --- */
+
+/* Нижняя подпись «Доставить до полуночи» с двумя линиями по бокам.
+   white-space: nowrap не даёт фразе разорваться на узких экранах. */
+.cover__foot {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  width: min(100%, 430px);
+  color: rgba(248, 225, 184, 0.78);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.3);
+}
+
+/* Линия-градиент слева от подписи: гаснет к внешнему краю и заканчивается
+   ромбиком (::after) у текста. */
+.cover__foot-line {
+  position: relative;
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(246, 206, 139, 0.6));
+}
+
+/* Ромбик на конце линии: квадрат 5px, повёрнутый на 45deg и выровненный
+   по вертикали через translateY(-50%). */
+.cover__foot-line::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: -2px;
+  width: 5px;
+  height: 5px;
+  background: #f6ce8b;
+  box-shadow: 0 0 8px rgba(255, 224, 164, 0.7);
+  opacity: 0.85;
+  transform: translateY(-50%) rotate(45deg);
+}
+
+/* Правая линия — зеркальная: градиент идёт от текста к внешнему краю,
+   ромбик перенесён к левому концу. */
+.cover__foot-line:last-child {
+  background: linear-gradient(90deg, rgba(246, 206, 139, 0.6), transparent);
+}
+
+.cover__foot-line:last-child::after {
+  right: auto;
+  left: -2px;
+}
+
+/* Декоративные искры вокруг центрального блока. Форма звезды задана
+   clip-path: восьмиконечная звезда — четыре пары точек на осях и диагоналях
+   (50% 0 / 100% 50% / 50% 100% / 0 50% и промежуточные 39%/61%).
+   z-index: 2 — на одном уровне с контентом, но выше рамки; pointer-events
+   отключены, чтобы искры не мешали нажатию на кнопку. Отрицательные
+   animation-delay в модификаторах разводят мерцание по фазе. */
+.cover__spark {
+  position: absolute;
+  z-index: 2;
+  background: linear-gradient(135deg, #fff8e6 0%, #f8d590 48%, #e9b25c 100%);
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+  filter:
+    drop-shadow(0 0 6px rgba(255, 232, 178, 0.85))
+    drop-shadow(0 0 14px rgba(246, 206, 139, 0.55));
+  pointer-events: none;
+  opacity: 0.92;
+  animation: spark-twinkle 5.2s ease-in-out infinite;
+}
+
+/* Пять искр разного размера и в разных зонах обложки.
+   Часть координат переопределяется в responsive.css на узких экранах. */
+.cover__spark--a { top: 23%; left: 15%; width: 12px; height: 12px; }
+.cover__spark--b { top: 34%; right: 16%; width: 18px; height: 18px; animation-delay: -1.4s; }
+.cover__spark--c { bottom: 24%; left: 23%; width: 9px; height: 9px; animation-delay: -2.6s; }
+.cover__spark--d { top: 18%; right: 27%; width: 8px; height: 8px; animation-delay: -3.3s; }
+.cover__spark--e { bottom: 31%; right: 21%; width: 11px; height: 11px; animation-delay: -1.9s; }
+
+/* ---------- 4. Оборотная сторона, кнопка закрытия и подсказка ---------- */
+
+/* Оборотная сторона обложки: видна в момент разворота, развёрнута на 180deg
+   по Y. Тёмный градиент и крупный водяной знак с годом. */
+.cover__back {
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(250, 218, 168, 0.28);
+  background:
+    radial-gradient(60% 60% at 50% 50%, #123a4a 0%, #081e2b 60%, #04121b 100%);
+  box-shadow: inset 0 0 120px rgba(0, 0, 0, 0.45);
+  transform: rotateY(180deg); /* изнанка смотрит «внутрь», чтобы не зеркалиться */
+}
+
+/* Год на обороте — едва заметный водяной знак. */
+.cover__back-mark {
+  color: rgba(246, 206, 139, 0.18);
+  font-family: var(--font-display);
+  font-size: clamp(5rem, 12vw, 10rem);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  text-shadow: 0 0 44px rgba(246, 197, 107, 0.2);
+}
+
+/* Кнопка «закрыть открытку» (конверт): появляется поверх открытой открытки.
+   z-index: 9 — выше содержимого .postcard__inner, ниже обложки (12).
+   Скрыта по умолчанию и проявляется с задержкой 1.15s, когда створка ушла. */
+.card-close {
+  position: absolute;
+  top: 26px;
+  right: 26px;
+  z-index: 9;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 1px solid rgba(255, 235, 198, 0.26);
+  border-radius: 50%;
+  background: rgba(4, 20, 29, 0.52);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 6px 18px -8px rgba(0, 0, 0, 0.6);
+  color: var(--cream);
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-6px) scale(0.92);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  transition:
+    opacity 0.4s ease,
+    transform 0.4s var(--ease-out),
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    visibility 0s linear 0.4s; /* при скрытии visibility убирается после затухания */
+}
+
+/* Открытая открытка: кнопка становится видимой и кликабельной. */
+.postcard.is-open .card-close {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 0.5s ease 1.15s,
+    transform 0.5s var(--ease-out) 1.15s,
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    visibility 0s linear 1.15s;
+}
+
+.card-close:hover {
+  border-color: rgba(255, 235, 198, 0.58);
+  background: rgba(246, 206, 139, 0.2);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 0 24px -6px rgba(255, 206, 120, 0.6);
+  color: var(--gold-100);
+}
+
+/* Отклик на нажатие: лёгкое сжатие (селектор с .postcard.is-open
+   перебивает transform: none из открытого состояния по специфичности). */
+.postcard.is-open .card-close:active {
+  transform: scale(0.94);
+}
+
+.card-close .icon {
+  width: 19px;
+  height: 19px;
+}
+
+/* Подсказка под открыткой «Двигайте курсором — открытка объёмная».
+   Появляется с задержкой 1.45s после раскрытия и не ловит события мыши. */
+.stage__hint {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 18px;
+  margin: 0;
+  color: rgba(236, 244, 242, 0.74);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  line-height: 1.5;
+  text-align: center;
+  text-transform: uppercase;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.3);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(4px);
+  transition: opacity 0.7s ease 1.45s, transform 0.7s var(--ease-out) 1.45s;
+}
+
+.stage.is-open .stage__hint {
+  opacity: 0.72;
+  transform: none;
+}
+
+.stage__hint .icon {
+  width: 12px;
+  height: 12px;
+  color: var(--gold-300);
+}
+
+/* ---------- 5. Мини-иллюстрации на обложке ---------- */
+
+/* Ряд из пяти миниатюр (ёлка, снеговик, подарок, звезда, колокольчик)
+   под подписью обложки. flex-wrap страхует очень узкие экраны. */
+.cover__minis {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 12px;
+  margin: 8px 0 12px;
+  flex-wrap: wrap;
+}
+
+/* Одна миниатюра: 52px, мягкая тень и золотистый ореол, плавное покачивание
+   mini-float. filter меняется при наведении на обложку. */
+.mini-ill {
+  display: block;
+  width: 52px;
+  height: 52px;
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.22)) drop-shadow(0 0 8px rgba(246, 197, 107, 0.08));
+  animation: mini-float 5.2s ease-in-out infinite;
+  transition: filter 0.35s ease;
+}
+
+/* Разные задержки покачивания (шаг 0.6s) — иллюстрации «дышат» по очереди. */
+.mini-ill:nth-child(2) { animation-delay: 0.6s; }
+.mini-ill:nth-child(3) { animation-delay: 1.2s; }
+.mini-ill:nth-child(4) { animation-delay: 1.8s; }
+.mini-ill:nth-child(5) { animation-delay: 2.4s; }
+
+/* Наведение на обложку подсвечивает миниатюры теплее. */
+.cover:hover .mini-ill {
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.26)) drop-shadow(0 0 14px rgba(246, 197, 107, 0.18));
+}
+
+/* Уважение к настройке «уменьшить движение»: покачивание отключаем. */
+@media (prefers-reduced-motion: reduce) {
+  .mini-ill {
+    animation: none !important;
+  }
+}
+
+/* Узкие экраны: миниатюры меньше и стоят плотнее. */
+@media (max-width: 560px) {
+  .cover__minis {
+    gap: 8px;
+    margin: 8px 0 12px;
+  }
+
+  .mini-ill {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+/* ---------- 6. Угловые украшения: колокольчики, остролист, снежинки, искры ---------- */
+
+/* Угловые SVG-композиции (колокольчики с бантами, остролист, снежинки, искры).
+   Позиции и размеры углов не меняются: они выверены под рамку и адаптив.
+   z-index: 2 — на уровне с центральным блоком, выше рамки (1). */
+.cover__corner {
+  position: absolute;
+  width: clamp(106px, 11.6vw, 148px);
+  height: auto;
+  aspect-ratio: 1;
+  overflow: visible; /* свечения и колокольчики могут выходить за viewBox */
+  color: #f6c56b;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0.97;
+  filter: drop-shadow(0 5px 12px rgba(0, 0, 0, 0.34)) drop-shadow(0 0 14px rgba(246, 197, 107, 0.18));
+}
+
+/* Координаты четырёх углов обложки. */
+.cover__corner--tl { top: 20px; left: 20px; }
+.cover__corner--tr { top: 20px; right: 20px; }
+.cover__corner--bl { bottom: 20px; left: 20px; }
+.cover__corner--br { bottom: 20px; right: 20px; }
+
+/* Лёгкое покачивание колокольчиков вокруг верхней точки подвеса.
+   transform-box: fill-box нужен для SVG-групп: тогда transform-origin
+   top center отсчитывается от собственного bounding box колокольчика,
+   а не от всего viewBox. */
+.corner__bell {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: bell-sway 5.4s ease-in-out infinite;
+}
+
+/* Малый колокольчик качается быстрее (4.4s) и в противофазе (задержка -1.5s). */
+.corner__bell--b {
+  animation-duration: 4.4s;
+  animation-delay: -1.5s;
+}
+
+/* Нижние углы отражены по Y — колокольчики компенсированы scale(1 -1)
+   в SVG и качаются от точки подвеса сверху. */
+.cover__corner--bl .corner__bell,
+.cover__corner--br .corner__bell {
+  transform-origin: top center;
+}
+
+/* Мерцание золотых искр в углах: масштаб и поворот вокруг собственного
+   центра (transform-box: fill-box + transform-origin: center). */
+.corner__spark {
+  fill: #fff3cf;
+  transform-box: fill-box;
+  transform-origin: center;
+  filter: drop-shadow(0 0 4px rgba(255, 226, 150, 0.9));
+  animation: corner-twinkle 3.8s ease-in-out infinite;
+}
+
+/* Индивидуальные длительности и сдвиги фаз для четырёх искр. */
+.corner__spark--1 { animation-duration: 3.2s; animation-delay: -0.5s; }
+.corner__spark--2 { animation-duration: 4.2s; animation-delay: -1.6s; }
+.corner__spark--3 { animation-duration: 2.9s; animation-delay: -2.2s; }
+.corner__spark--4 { animation-duration: 4.7s; animation-delay: -1s; }
+
+/* Медленное вращение снежинок вокруг своего центра. */
+.corner__flake {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: corner-flake-spin 28s linear infinite;
+}
+
+/* Вторая снежинка крупнее и крутится в обратную сторону, третья — быстрее. */
+.corner__flake--2 { animation-duration: 38s; animation-direction: reverse; }
+.corner__flake--3 { animation-duration: 22s; }
+
+/* Когда обложка открыта, анимации в углах не тратим (ставим на паузу). */
+.postcard.is-open .cover__corner * {
+  animation-play-state: paused;
+}
+
+/* Планшеты и небольшие ноутбуки: углы чуть компактнее и ближе к краю. */
+@media (max-width: 980px) {
+  .cover__corner { width: clamp(96px, 17vw, 126px); opacity: 0.95; }
+  .cover__corner--tl { top: 16px; left: 16px; }
+  .cover__corner--tr { top: 16px; right: 16px; }
+  .cover__corner--bl { bottom: 16px; left: 16px; }
+  .cover__corner--br { bottom: 16px; right: 16px; }
+}
+
+/* Телефоны: уменьшаем украшения и упрощаем тень, чтобы не терять
+   производительность и не перекрывать текст. */
+@media (max-width: 560px) {
+  .cover__corner { width: 88px; opacity: 0.9; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.28)); }
+  .cover__corner--tl { top: 10px; left: 10px; }
+  .cover__corner--tr { top: 10px; right: 10px; }
+  .cover__corner--bl { bottom: 10px; left: 10px; }
+  .cover__corner--br { bottom: 10px; right: 10px; }
+}
+
+/* Очень узкие экраны (до 380px): минимальные отступы от краёв. */
+@media (max-width: 380px) {
+  .cover__corner { width: 76px; }
+  .cover__corner--tl, .cover__corner--tr { top: 8px; }
+  .cover__corner--bl, .cover__corner--br { bottom: 8px; }
+  .cover__corner--tl, .cover__corner--bl { left: 8px; }
+  .cover__corner--tr, .cover__corner--br { right: 8px; }
+}
+
+/* «Уменьшить движение»: угловые анимации отключаем, искры оставляем
+   видимыми в спокойном состоянии. */
+@media (prefers-reduced-motion: reduce) {
+  .corner__bell,
+  .corner__spark,
+  .corner__flake {
+    animation: none !important;
+  }
+
+  .corner__spark {
+    opacity: 0.9;
+  }
+}
+
+/* ---------- 7. Год над печатью ---------- */
+
+/* Крупный год «2027» над печатью с золотым свечением.
+   Две анимации: появление cover-rise (с задержкой 0.05s, параллельно печати)
+   и бесконечное мерцание year-glow (стартует через 1.2s, после появления). */
+.cover__year {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.28em;
+  margin: 0 0 14px;
+  padding-left: 0.14em; /* компенсирует letter-spacing, чтобы год был ровно по центру */
+  color: #ffe39a;
+  font-family: var(--font-display);
+  font-size: clamp(2.6rem, 5.5vw, 4.2rem);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  line-height: 1;
+  text-shadow: 0 0 30px rgba(246, 197, 107, 0.52), 0 0 70px rgba(246, 197, 107, 0.26), 0 2px 10px rgba(0, 0, 0, 0.32);
+  animation: cover-rise 0.85s var(--ease-out) 0.05s both, year-glow 5s ease-in-out 1.2s infinite;
+}
+
+/* Два четырёхконечных ромбика-звезды по бокам года. Размер в em (0.26em)
+   масштабируется вместе со шрифтом, clip-path рисует звезду из восьми точек
+   (пары на осях 50%/0%/100% и диагоналях 38%/62%). */
+.cover__year::before,
+.cover__year::after {
+  content: "";
+  flex: none;
+  width: 0.26em;
+  height: 0.26em;
+  background: linear-gradient(135deg, #fff6d8 0%, #f6c56b 55%, #d9943a 100%);
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  filter: drop-shadow(0 0 8px rgba(246, 197, 107, 0.75));
+}
+
+/* ---------- 8. Диалог желаний и карточка желания ---------- */
+
+/* Модальное окно желания: <dialog> с прозрачным фоном, саму карточку
+   рисует .wish-card. max-height по svh учитывает мобильные панели браузера,
+   overflow: visible оставляет место для внешних теней и колец карточки. */
+.wish-dialog {
+  width: min(92vw, 580px);
+  max-width: none;
+  max-height: calc(100svh - 32px);
+  margin: auto;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+  color: var(--cream);
+}
+
+/* Подложка диалога: затемнение с лёгким сине-бирюзовым свечением в центре
+   и размытием фона (backdrop-filter). Второй градиент — виньетка по краям. */
+.wish-dialog::backdrop {
+  background:
+    radial-gradient(72% 62% at 50% 40%, rgba(18, 62, 82, 0.34), transparent 70%),
+    radial-gradient(120% 100% at 50% 50%, transparent 48%, rgba(2, 9, 16, 0.5) 100%),
+    rgba(3, 13, 22, 0.76);
+  -webkit-backdrop-filter: blur(10px) saturate(1.1);
+  backdrop-filter: blur(10px) saturate(1.1);
+}
+
+/* Анимация появления окна и подложки при открытии <dialog>. */
+.wish-dialog[open] {
+  animation: dialog-in 0.5s var(--ease-out) both;
+}
+
+.wish-dialog[open]::backdrop {
+  animation: backdrop-in 0.4s ease both;
+}
+
+/* Карточка желания: многослойный «изумрудно-золотой» фон (тёплый свет
+   сверху, бирюза слева снизу, персиковый справа снизу, виньетка и базовый
+   градиент), двойное внешнее кольцо и глубокие тени для отрыва от подложки. */
+.wish-card {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(30px, 4.8vw, 46px) clamp(22px, 4.4vw, 42px) clamp(24px, 3.4vw, 34px);
+  border: 1px solid rgba(255, 220, 150, 0.56);
+  border-radius: 32px;
+  background:
+    radial-gradient(78% 58% at 50% -4%, rgba(255, 214, 140, 0.28) 0%, transparent 62%),
+    radial-gradient(56% 46% at 4% 102%, rgba(110, 228, 204, 0.17) 0%, transparent 70%),
+    radial-gradient(56% 46% at 96% 102%, rgba(255, 172, 122, 0.15) 0%, transparent 70%),
+    radial-gradient(120% 100% at 50% 50%, transparent 56%, rgba(0, 0, 0, 0.3) 100%),
+    linear-gradient(158deg, #1e5466 0%, #0f3243 46%, #071b28 100%);
+  box-shadow:
+    0 0 0 5px rgba(7, 26, 38, 0.62),          /* тёмный зазор между карточкой и кольцом */
+    0 0 0 6px rgba(255, 220, 150, 0.26),       /* тонкое золотое кольцо */
+    0 0 0 10px rgba(255, 220, 150, 0.05),      /* едва заметный внешний ореол кольца */
+    0 50px 120px -30px rgba(0, 0, 0, 0.94),    /* глубокая тень */
+    0 0 96px -24px rgba(255, 200, 110, 0.55),  /* тёплое свечение вокруг карточки */
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 -24px 60px -30px rgba(0, 0, 0, 0.45);
+  text-align: center;
+}
+
+/* Внутренняя тонкая рамка карточки (декоративная, поверх фона).
+   z-index: 0 — под контентом, который поднят до z-index: 1. */
+.wish-card::before {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  z-index: 0;
+  border: 1px solid rgba(246, 206, 139, 0.24);
+  border-radius: 24px;
+  box-shadow:
+    inset 0 0 32px -12px rgba(255, 210, 120, 0.34),
+    inset 0 0 0 1px rgba(255, 240, 210, 0.04);
+  pointer-events: none;
+}
+
+/* Зернистый шум поверх фона карточки: overlay + малая прозрачность дают
+   бумажную фактуру, не затемняя текст. */
+.wish-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  background-image: var(--noise-img);
+  background-size: 180px 180px;
+  mix-blend-mode: overlay;
+  opacity: 0.05;
+  pointer-events: none;
+}
+
+/* Весь контент карточки поднимаем над фоновыми слоями (кроме ореола
+   и кнопки закрытия — у них собственные координаты и z-index). */
+.wish-card > :not(.wish-card__halo):not(.wish-card__close) {
+  position: relative;
+  z-index: 1;
+}
+
+/* Золотой ореол у верхней кромки карточки: круг 380px, сдвинут вверх на
+   140px и центрирован по горизонтали через translateX(-50%).
+   Анимация wish-halo пульсирует масштабом, сохраняя translateX(-50%)
+   в кадрах. overflow: hidden карточки обрезает нижнюю половину круга,
+   оставляя мягкое свечение сверху. */
+.wish-card__halo {
+  position: absolute;
+  top: -140px;
+  left: 50%;
+  width: 380px;
+  height: 380px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 206, 120, 0.46), transparent 72%);
+  filter: blur(8px);
+  pointer-events: none;
+  transform: translateX(-50%);
+  animation: wish-halo 5.5s ease-in-out infinite;
+}
+
+/* Кнопка закрытия окна желаний: круглая, со стеклянным размытием.
+   z-index: 4 — выше контента карточки (1); при наведении поворачивается
+   на 90deg и подсвечивается золотом. */
+.wish-card__close {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid rgba(255, 235, 198, 0.3);
+  border-radius: 50%;
+  background: rgba(8, 34, 46, 0.44);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  color: var(--cream);
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    color 0.25s ease,
+    transform 0.25s var(--ease-out);
+}
+
+.wish-card__close:hover {
+  border-color: rgba(255, 226, 168, 0.66);
+  background: rgba(246, 206, 139, 0.2);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 0 24px -6px rgba(255, 206, 120, 0.6);
+  color: var(--gold-100);
+  transform: rotate(90deg);
+}
+
+.wish-card__close .icon {
+  width: 17px;
+  height: 17px;
+  transition: transform 0.25s var(--ease-out);
+}
+
+.wish-card__close:hover .icon {
+  transform: scale(1.08);
+}
+
+/* Иконка-искорки над заголовком: золотая, с мягким ореолом и покачиванием
+   wish-icon вокруг центра (transform-origin: center). */
+.wish-card__icon {
+  width: 34px;
+  height: 34px;
+  margin-bottom: 8px;
+  color: var(--gold-300);
+  transform-origin: center;
+  filter: drop-shadow(0 0 16px rgba(242, 192, 110, 0.68));
+  animation: wish-icon 4.2s ease-in-out infinite;
+}
+
+/* Надзаголовок «Минута волшебства» с бирюзовыми линиями по бокам
+   (правая линия — зеркальная через scaleX(-1)). */
+.wish-card__kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 8px;
+  color: #b4f6e7;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  text-shadow: 0 0 18px rgba(99, 230, 200, 0.38);
+}
+
+.wish-card__kicker::before,
+.wish-card__kicker::after {
+  content: "";
+  flex: none;
+  width: 18px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(169, 243, 226, 0.8));
+}
+
+.wish-card__kicker::after {
+  transform: scaleX(-1);
+}
+
+/* Заголовок карточки: антиквенный шрифт, тёплый ореол и контактная тень. */
+.wish-card__title {
+  color: var(--cream);
+  font-family: var(--font-display);
+  font-size: clamp(2.3rem, 5.2vw, 3.25rem);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.02;
+  text-shadow:
+    0 2px 24px rgba(0, 0, 0, 0.38),
+    0 0 40px rgba(255, 214, 140, 0.16);
+}
+
+/* Вводный текст под заголовком: ширина 38ch и text-wrap: pretty
+   для аккуратных переносов. */
+.wish-card__intro {
+  max-width: 38ch;
+  margin: 12px auto 0;
+  color: rgba(230, 241, 239, 0.86);
+  font-size: 0.93rem;
+  line-height: 1.62;
+  text-wrap: pretty;
+}
+
+/* Блок с текстом желания (цитата): фиксированная минимальная высота 6.7em
+   не даёт карточке «прыгать» при смене желания. Сверху — тонкая линия-
+   разделитель с ромбиком по центру (::before), наложенным на линию
+   (top: -4px при ромбике 7px, повёрнутом на 45deg). */
+.wish-card__quote {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 6.7em;
+  max-width: 26em;
+  margin: 24px auto 26px;
+  padding: 24px 8px 0;
+  border-top: 1px solid rgba(246, 206, 139, 0.32);
+  background: radial-gradient(62% 80% at 50% 55%, rgba(255, 214, 140, 0.07), transparent 72%);
+  color: #fff4df;
+  font-family: var(--font-display);
+  font-size: clamp(1.45rem, 3.4vw, 1.85rem);
+  font-style: italic;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  line-height: 1.34;
+  text-wrap: balance;
+  text-shadow: 0 1px 18px rgba(0, 0, 0, 0.34), 0 0 28px rgba(255, 214, 140, 0.12);
+}
+
+/* Ромбик-«заклёпка» по центру верхней линии цитаты. Тёмный ореол
+   box-shadow отделяет его от линии и текста. */
+.wish-card__quote::before {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  background: #f6ce8b;
+  box-shadow:
+    0 0 0 4px rgba(7, 26, 38, 0.85),
+    0 0 12px rgba(255, 224, 164, 0.85);
+  transform: translateX(-50%) rotate(45deg);
+}
+
+/* Кнопки действий: в ряд по центру, переносятся на новую строку,
+   если не помещаются. */
+.wish-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.wish-card__actions .btn {
+  min-height: 48px;
+  padding: 0 22px;
+  font-size: 0.85rem;
+}
+
+.wish-card__actions .btn--ghost {
+  min-width: 110px;
+  border-color: rgba(247, 214, 163, 0.34);
+  background: rgba(255, 255, 255, 0.055);
+}
+
+/* «Спасибо» (ghost-кнопка) при наведении получает мягкий золотой ореол. */
+.wish-card__actions .btn--ghost:hover {
+  border-color: rgba(247, 214, 163, 0.56);
+  background: rgba(246, 206, 139, 0.14);
+  box-shadow:
+    0 0 26px -8px rgba(255, 206, 120, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+/* ---------- 9. Ключевые кадры ---------- */
+
+/* Медленное вращение пунктирного кольца печати. */
+@keyframes spin-slow {
+  to { transform: rotate(360deg); }
+}
+
+/* Пульсация снежинки на печати: лёгкое увеличение и покачивание на 8deg. */
+@keyframes seal-pulse {
+  0%, 100% { opacity: 0.94; transform: scale(1) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1.045) rotate(8deg); }
+}
+
+/* Мерцание искр вокруг центрального блока: от почти невидимой точки
+   к яркой звезде с поворотом на 20deg. */
+@keyframes spark-twinkle {
+  0%, 100% { opacity: 0.25; transform: scale(0.7) rotate(0deg); }
+  50% { opacity: 0.95; transform: scale(1.1) rotate(20deg); }
+}
+
+/* Появление диалога: всплытие на 18px вверх с лёгким масштабированием. */
+@keyframes dialog-in {
+  from { opacity: 0; transform: translateY(18px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Плавное проявление подложки диалога. */
+@keyframes backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Дыхание золотого ореола вокруг печати. */
+@keyframes seal-halo {
+  0%, 100% { opacity: 0.78; transform: scale(0.96); }
+  50% { opacity: 1; transform: scale(1.05); }
+}
+
+/* Пульсация свечения года над печатью: три слоя тени (ближний, дальний
+   и контактная тень) синхронно усиливаются и затухают. */
+@keyframes year-glow {
+  0%, 100% {
+    text-shadow:
+      0 0 30px rgba(246, 197, 107, 0.52),
+      0 0 70px rgba(246, 197, 107, 0.26),
+      0 2px 10px rgba(0, 0, 0, 0.32);
+  }
+  50% {
+    text-shadow:
+      0 0 40px rgba(246, 197, 107, 0.74),
+      0 0 94px rgba(246, 197, 107, 0.4),
+      0 2px 12px rgba(0, 0, 0, 0.36);
+  }
+}
+
+/* Каскадное появление элементов обложки: подъём на 16px и рост из 0.98. */
+@keyframes cover-rise {
+  from { opacity: 0; transform: translateY(16px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Появление кнопки «Открыть открытку»: только прозрачность, чтобы не
+   конфликтовать с hover-трансформацией кнопки из style.css. */
+@keyframes cover-btn-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Бесконечная пульсация золотого ореола кнопки (filter: drop-shadow
+   повторяет форму скруглённой кнопки, в отличие от box-shadow). */
+@keyframes open-pulse {
+  0%, 100% { filter: drop-shadow(0 0 12px rgba(255, 214, 130, 0.46)); }
+  50% { filter: drop-shadow(0 0 24px rgba(255, 214, 130, 0.78)); }
+}
+
+/* Дыхание ореола карточки желания: translateX(-50%) сохраняется в обоих
+   кадрах, иначе круг сместился бы вправо. */
+@keyframes wish-halo {
+  0%, 100% { opacity: 0.78; transform: translateX(-50%) scale(0.96); }
+  50% { opacity: 1; transform: translateX(-50%) scale(1.05); }
+}
+
+/* Покачивание иконки-искорок в карточке желания. */
+@keyframes wish-icon {
+  0%, 100% { opacity: 0.85; transform: scale(0.94) rotate(-5deg); }
+  50% { opacity: 1; transform: scale(1.06) rotate(5deg); }
+}
+
+/* Плавное «дыхание» золотого сияния за центральным блоком обложки.
+   translateX(-50%) обязателен: элемент центрирован этим же сдвигом. */
+@keyframes cover-breathe {
+  0%, 100% { opacity: 0.84; transform: translateX(-50%) scale(0.97); }
+  50% { opacity: 1; transform: translateX(-50%) scale(1.04); }
+}
+
+/* Покачивание мини-иллюстраций на обложке (подъём на 4px). */
+@keyframes mini-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+/* Покачивание колокольчиков в углах вокруг точки подвеса (transform-origin
+   задан на элементе .corner__bell). */
+@keyframes bell-sway {
+  0%, 100% { transform: rotate(-4.5deg); }
+  50% { transform: rotate(4.5deg); }
+}
+
+/* Мерцание золотых искр в угловых SVG. */
+@keyframes corner-twinkle {
+  0%, 100% { opacity: 0.32; transform: scale(0.7) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1.12) rotate(22deg); }
+}
+
+/* Полный оборот снежинок в углах. */
+@keyframes corner-flake-spin {
+  to { transform: rotate(360deg); }
+}

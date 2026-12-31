@@ -1,0 +1,1439 @@
+/* ==========================================================================
+   Зимняя открытка · «Полярная почта»
+   style.css — базовые стили открытки: токены, сброс, фон (сияние, звёзды,
+   зерно), верхняя панель, сцена и карточка, текстовая часть с кнопками,
+   иллюстрация, появление после открытия, тост, ключевые кадры.
+
+   Порядок подключения: fonts.css -> style.css -> cover.css -> responsive.css.
+   Адаптив и prefers-reduced-motion живут в responsive.css и перекрывают
+   правила отсюда, поэтому селекторы и имена классов здесь менять нельзя.
+
+   Карта слоёв (z-index):
+     -2  .bg (фон)
+      1  .scene, .scene__layer
+      2  .greeting, .scene__badge, .scene__side-note, .scene__border
+      3  блик .scene__frame::before
+      6  внутренняя рамка .postcard__inner::before
+      7  зерно .postcard__inner::after
+     12  .cover (обложка, cover.css)
+     25  .snow-canvas (снег поверх карточки, но под панелью и тостом)
+     30  .topbar
+     90  .toast
+    100  .noscript-note
+    200  .skip-link
+   ========================================================================== */
+
+/* ---------- Токены ---------- */
+:root {
+  /* Тёмная «полярная» палитра: ночное небо, лёд, глубина карточки */
+  --ink-950: #030b13;
+  --ink-900: #061621;
+  --ink-800: #0a2433;
+  --ink-700: #0c2a3a;
+  --ink-600: #0f3447;
+
+  /* Тёплые чернила текста и приглушённые оттенки для второстепенных надписей */
+  --cream: #f8f0e2;
+  --cream-soft: #e9e0d0;
+  --muted: rgba(233, 240, 237, 0.7);
+  --muted-soft: rgba(233, 240, 237, 0.5);
+
+  /* Золото: от светлого блика до тёмной бронзы для теней и иконок */
+  --gold-100: #fff4da;
+  --gold-200: #ffe9bd;
+  --gold-300: #f9dca0;
+  --gold-400: #f1c67c;
+  --gold-500: #e2ad55;
+  --gold-600: #b98232;
+  --gold-ink: #26180a; /* тёмный текст на золотых кнопках — контраст выше 7:1 */
+
+  /* Бирюза — акцент переключателя снега, точки бейджа и холодных бликов */
+  --mint: #63e6c8;
+
+  /* Тонкие золотистые линии рамок и разделителей */
+  --line: rgba(246, 208, 147, 0.22);
+  --line-strong: rgba(246, 208, 147, 0.42);
+  --line-soft: rgba(246, 208, 147, 0.14);
+
+  /* Диагональный «переливающийся» градиент для заголовка-акцента и золотых кнопок */
+  --gold-gradient: linear-gradient(
+    100deg,
+    #f9d99c 0%,
+    #ffeecb 16%,
+    #e9b45e 34%,
+    #fff2d4 52%,
+    #e7b25d 70%,
+    #ffe3ae 86%,
+    #f9d99c 100%
+  );
+  --gold-gradient-btn: linear-gradient(135deg, #ffe9bd 0%, #f4c879 42%, #e5ad57 78%, #f7d290 100%);
+  --gold-gradient-btn-hover: linear-gradient(135deg, #fff1cf 0%, #f8d38e 42%, #ecba66 78%, #fbe0a8 100%);
+
+  /* Тени золотых кнопок: тёплый ореол снизу + внутренние блик и подрез для объёма */
+  --shadow-btn:
+    0 14px 34px -12px rgba(234, 178, 92, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    inset 0 -1px 0 rgba(110, 64, 0, 0.2);
+  --shadow-btn-hover:
+    0 20px 40px -14px rgba(234, 178, 92, 0.78),
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    inset 0 -1px 0 rgba(110, 64, 0, 0.2);
+
+  /* Шрифты: антиква с засечками для заголовков, гротеск для интерфейса */
+  --font-display: "Cormorant Garamond", "Times New Roman", Georgia, serif;
+  --font-sans: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --radius-card: 30px;
+
+  /* Кривые движения: ease-out — мягкое торможение, ease-door — разворот обложки */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-door: cubic-bezier(0.72, 0, 0.2, 1);
+
+  /* Двухслойная тень карточки: дальний рассеянный ореол + ближняя контактная */
+  --shadow-card:
+    0 50px 120px -28px rgba(0, 0, 0, 0.85),
+    0 18px 42px -18px rgba(0, 0, 0, 0.65);
+
+  /* Цвет кольца фокуса для клавиатурной навигации */
+  --focus-ring: rgba(255, 227, 160, 0.92);
+
+  /* Плёночное зерно: SVG-шум feTurbulence, зашит в data URI без внешних файлов */
+  --noise-img: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E");
+  /* Узор из звёздочек для фонов (используется в оформлении обложки) */
+  --spark-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='76' height='76' viewBox='0 0 76 76'%3E%3Cg fill='%23f6ce8b' fill-opacity='.55'%3E%3Cpath d='M38 31.8l1.35 3.85L43.2 37l-3.85 1.35L38 42.2l-1.35-3.85L32.8 37l3.85-1.35L38 31.8z'/%3E%3Ccircle cx='10' cy='9' r='1'/%3E%3Ccircle cx='65' cy='57' r='.9'/%3E%3Ccircle cx='58' cy='14' r='.65'/%3E%3Ccircle cx='15' cy='62' r='.7'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* ---------- Сброс и базовые правила ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  position: relative;
+  isolation: isolate; /* создаёт контекст наложения, чтобы фон с z-index: -2 оставался под контентом */
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100svh; /* на мобильных учитывает динамическую высоту адресной строки */
+  margin: 0;
+  overflow-x: hidden;
+  background: #0a2a3d; /* запасной цвет до отрисовки градиентов .bg */
+  color: var(--cream);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+p,
+blockquote {
+  margin: 0;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+img,
+svg,
+canvas {
+  max-width: 100%;
+}
+
+/* Подсветка выделенного текста — тёплое золото с тёмными чернилами */
+::selection {
+  background: rgba(241, 198, 124, 0.9);
+  color: #1c1207;
+}
+
+/* Единое кольцо фокуса для клавиатуры: видно на тёмном фоне и на золоте */
+:focus-visible {
+  outline: 2px solid var(--gold-300);
+  outline-offset: 3px;
+}
+
+/* Программный фокус (например, на заголовке после открытия) не рисует рамку */
+[tabindex="-1"]:focus {
+  outline: none;
+}
+
+/* ---------- Служебные элементы: спрайт, иконки, skip-link ---------- */
+.svg-sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.icon {
+  display: inline-block;
+  flex: none;
+  width: 1em;
+  height: 1em;
+  fill: currentColor;
+}
+
+.skip-link {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 200; /* выше всех слоёв, включая тост и верхнюю панель */
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: var(--gold-300);
+  box-shadow: 0 12px 28px -12px rgba(0, 0, 0, 0.7);
+  color: #241608;
+  font-size: 0.83rem;
+  font-weight: 700;
+  text-decoration: none;
+  transform: translateY(-220%); /* прячется над верхним краем, пока на нём нет фокуса */
+  transition: transform 0.3s var(--ease-out);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+/* ---------- Фон: северное сияние, звёзды, зерно ---------- */
+.bg {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(125% 100% at 50% 6%, #2f7fa3 0%, #1f6284 36%, #113f5c 72%, #0b2c44 100%);
+}
+
+/* Полярное свечение у верхнего края: холодный свет «сверху» и сиреневый отсвет справа */
+.bg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(62% 38% at 50% -6%, rgba(186, 235, 255, 0.22), transparent 70%),
+    radial-gradient(46% 30% at 78% 12%, rgba(190, 170, 255, 0.14), transparent 70%);
+  pointer-events: none;
+}
+
+/* Снежная дымка у нижней кромки: мягко отделяет сцену от «земли» */
+.bg::after {
+  content: "";
+  position: absolute;
+  right: -12%;
+  bottom: -14%;
+  left: -12%;
+  height: 44%;
+  background: radial-gradient(60% 100% at 50% 100%, rgba(206, 240, 255, 0.16), transparent 70%);
+  filter: blur(18px);
+  pointer-events: none;
+}
+
+/* Общее пятно авроры: размытый круг, складывается с фоном в режиме screen */
+.bg__aurora {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(72px);
+  mix-blend-mode: screen;
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* Бирюзовая аврора — верхний левый угол */
+.bg__aurora--teal {
+  top: -22vw;
+  left: -16vw;
+  width: 62vw;
+  height: 52vw;
+  min-width: 520px;
+  min-height: 440px;
+  background: radial-gradient(closest-side, rgba(112, 252, 224, 0.92), rgba(70, 232, 204, 0) 72%);
+  animation: aurora-a 24s ease-in-out infinite alternate;
+}
+
+/* Сиреневая аврора — верхний правый угол */
+.bg__aurora--violet {
+  top: -10vw;
+  right: -18vw;
+  width: 56vw;
+  height: 48vw;
+  min-width: 480px;
+  min-height: 420px;
+  background: radial-gradient(closest-side, rgba(180, 162, 255, 0.86), rgba(140, 120, 252, 0) 72%);
+  animation: aurora-b 30s ease-in-out infinite alternate;
+}
+
+/* Золотая аврора — тёплый отсвет снизу, балансирует холодные тона */
+.bg__aurora--gold {
+  bottom: -24vw;
+  left: 26vw;
+  width: 48vw;
+  height: 40vw;
+  min-width: 420px;
+  min-height: 340px;
+  background: radial-gradient(closest-side, rgba(255, 216, 140, 0.78), rgba(248, 190, 100, 0.2) 48%, rgba(243, 184, 92, 0) 74%);
+  animation: aurora-c 26s ease-in-out infinite alternate;
+  will-change: transform, opacity; /* анимация меняет и положение, и прозрачность */
+}
+
+/* Лента полярного сияния: вытянутый размытый градиент с наклоном -9deg */
+.bg__ribbon {
+  position: absolute;
+  top: 3vh;
+  left: -20%;
+  width: 140%;
+  height: 34vh;
+  background: linear-gradient(
+    100deg,
+    transparent 8%,
+    rgba(124, 252, 226, 0.36) 28%,
+    rgba(186, 168, 255, 0.32) 48%,
+    rgba(255, 222, 162, 0.16) 66%,
+    transparent 88%
+  );
+  filter: blur(46px);
+  mix-blend-mode: screen;
+  transform: rotate(-9deg);
+  animation: ribbon 18s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+/* Звёзды: 12 радиальных точек, замощённых плиткой 620×560px; мерцают лёгкой пульсацией */
+.bg__stars {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(1.6px 1.6px at 12% 16%, rgba(255, 247, 232, 0.95) 50%, transparent 52%),
+    radial-gradient(1px 1px at 26% 36%, rgba(255, 247, 232, 0.7) 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 48% 11%, rgba(212, 243, 255, 0.85) 50%, transparent 52%),
+    radial-gradient(1px 1px at 68% 28%, rgba(255, 247, 232, 0.65) 50%, transparent 52%),
+    radial-gradient(1.8px 1.8px at 84% 14%, rgba(255, 238, 204, 0.9) 50%, transparent 52%),
+    radial-gradient(1px 1px at 91% 43%, rgba(212, 243, 255, 0.6) 50%, transparent 52%),
+    radial-gradient(1.1px 1.1px at 7% 62%, rgba(255, 247, 232, 0.6) 50%, transparent 52%),
+    radial-gradient(1.4px 1.4px at 38% 74%, rgba(255, 247, 232, 0.55) 50%, transparent 52%),
+    radial-gradient(1px 1px at 58% 56%, rgba(212, 243, 255, 0.7) 50%, transparent 52%),
+    radial-gradient(1.5px 1.5px at 77% 68%, rgba(255, 238, 204, 0.75) 50%, transparent 52%),
+    radial-gradient(1px 1px at 95% 82%, rgba(255, 247, 232, 0.55) 50%, transparent 52%),
+    radial-gradient(1.1px 1.1px at 33% 88%, rgba(255, 247, 232, 0.6) 50%, transparent 52%);
+  background-repeat: repeat;
+  background-size: 620px 560px;
+  opacity: 0.85;
+  animation: stars-twinkle 7s ease-in-out infinite alternate;
+  /* Маска растворяет звёзды к нижней трети, чтобы не спорили с карточкой */
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.95), rgba(0, 0, 0, 0.32) 62%, transparent 92%);
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.95), rgba(0, 0, 0, 0.32) 62%, transparent 92%);
+}
+
+/* Плёночное зерно поверх фона: overlay придаёт «бархатную» фактуру */
+.bg__grain {
+  position: absolute;
+  inset: 0;
+  background-image: var(--noise-img);
+  background-size: 180px 180px;
+  mix-blend-mode: overlay;
+  opacity: 0.06;
+}
+
+/* Виньетка: затемняет углы и прижимает взгляд к центру композиции */
+.bg__vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(115% 90% at 50% 45%, transparent 48%, rgba(2, 12, 22, 0.4) 100%),
+    linear-gradient(to bottom, rgba(2, 12, 22, 0.14), transparent 20%, transparent 80%, rgba(2, 10, 18, 0.26));
+}
+
+/* Снег на canvas: фиксированный слой поверх открытки (z-index: 25), но под панелью */
+.snow-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* ---------- Верхняя панель ---------- */
+.topbar {
+  position: relative;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  max-width: 1260px;
+  margin: 0 auto;
+  padding: 24px clamp(18px, 3.2vw, 42px) 10px;
+}
+
+/* Логотип-ссылка «Полярная почта»: золотая искра + подчёркивание при наведении */
+.brand {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 2px;
+  border-radius: 8px;
+  color: var(--cream);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  text-decoration: none;
+  opacity: 0.86;
+  transition: opacity 0.25s ease, color 0.25s ease;
+}
+
+.brand::after {
+  content: "";
+  position: absolute;
+  right: 2px;
+  bottom: 0;
+  left: 2px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(249, 220, 160, 0.75), transparent);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.35s var(--ease-out);
+}
+
+.brand:hover,
+.brand:focus-visible {
+  color: var(--gold-100);
+  opacity: 1;
+}
+
+.brand:hover::after,
+.brand:focus-visible::after {
+  transform: scaleX(1);
+}
+
+.brand__icon {
+  width: 18px;
+  height: 18px;
+  color: var(--gold-300);
+  transition: color 0.25s ease, transform 0.5s var(--ease-out);
+}
+
+.brand:hover .brand__icon,
+.brand:focus-visible .brand__icon {
+  color: var(--gold-100);
+  transform: rotate(-14deg) scale(1.08);
+}
+
+/* Переключатель снега: стеклянная пилюля с иконкой, подписью и тумблером */
+.snow-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  height: 38px;
+  padding: 0 12px 0 13px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(6, 23, 34, 0.5);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 8px 22px -14px rgba(0, 0, 0, 0.6);
+  color: var(--cream-soft);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  transition: border-color 0.25s ease, background-color 0.25s ease, color 0.25s ease, transform 0.25s var(--ease-out);
+}
+
+.snow-toggle:hover {
+  border-color: var(--line-strong);
+  background: rgba(10, 33, 46, 0.66);
+  color: var(--cream);
+}
+
+.snow-toggle:active {
+  transform: scale(0.97);
+}
+
+/* Выключенный снег: подпись и иконка приглушаются */
+.snow-toggle[aria-pressed="false"] {
+  color: var(--muted);
+}
+
+.snow-toggle__icon {
+  width: 16px;
+  height: 16px;
+  color: var(--mint);
+  transition: color 0.25s ease, transform 0.6s var(--ease-out);
+}
+
+/* Когда снег выключен, снежинка «падает»: поворот -45deg и лёгкое сжатие */
+.snow-toggle[aria-pressed="false"] .snow-toggle__icon {
+  color: var(--muted-soft);
+  transform: rotate(-45deg) scale(0.9);
+}
+
+/* Тумблер: дорожка 30×16px, бегунок 12px ходит на 14px (30 - 2×2 - 12) */
+.switch {
+  position: relative;
+  flex: none;
+  width: 30px;
+  height: 16px;
+  border-radius: 999px;
+  background: rgba(99, 230, 200, 0.2);
+  box-shadow: inset 0 0 0 1px rgba(99, 230, 200, 0.32);
+  transition: background-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--mint);
+  box-shadow: 0 0 10px rgba(99, 230, 200, 0.6);
+  transition: transform 0.35s var(--ease-out), background-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.snow-toggle:hover .switch {
+  box-shadow: inset 0 0 0 1px rgba(99, 230, 200, 0.5), 0 0 0 3px rgba(99, 230, 200, 0.08);
+}
+
+.snow-toggle[aria-pressed="true"] .switch::after {
+  transform: translateX(14px);
+}
+
+/* Выключенное состояние тумблера: серая дорожка и приглушённый бегунок */
+.snow-toggle[aria-pressed="false"] .switch {
+  background: rgba(231, 238, 236, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(231, 238, 236, 0.16);
+}
+
+.snow-toggle[aria-pressed="false"]:hover .switch {
+  box-shadow: inset 0 0 0 1px rgba(231, 238, 236, 0.3);
+}
+
+.snow-toggle[aria-pressed="false"] .switch::after {
+  transform: translateX(0);
+  background: rgba(231, 238, 236, 0.55);
+  box-shadow: none;
+}
+
+/* ---------- Сцена и открытка ---------- */
+/* .stage — центрирующая колонка под панелью; perspective задаёт глубину 3D-наклона */
+.stage {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 8px clamp(16px, 4vw, 44px) 20px;
+  perspective: 2400px; /* чем больше значение, тем деликатнее наклон карточки */
+}
+
+/* Карточка: наклоняется за курсором через --rx/--ry (их пишет js/main.js) */
+.postcard {
+  --card-h: clamp(640px, calc(100svh - 132px), 840px); /* высота = экран минус панель и подсказка, но в пределах 640–840px */
+  position: relative;
+  width: min(100%, 1300px);
+  height: var(--card-h);
+  border-radius: var(--radius-card);
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transform-style: preserve-3d;
+  transition: transform 0.55s var(--ease-out); /* сглаживает рывки, если курсор двигается скачками */
+  will-change: transform;
+}
+
+/* Внутренняя поверхность: двухколоночная сетка «текст 53% / иллюстрация 47%» */
+.postcard__inner {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid rgba(250, 218, 168, 0.32);
+  border-radius: inherit;
+  background:
+    radial-gradient(90% 80% at 12% 6%, rgba(255, 211, 145, 0.16) 0%, transparent 48%),
+    radial-gradient(60% 55% at 96% 4%, rgba(255, 220, 160, 0.09) 0%, transparent 62%),
+    radial-gradient(70% 70% at 88% 94%, rgba(74, 214, 188, 0.16) 0%, transparent 55%),
+    radial-gradient(55% 55% at 4% 98%, rgba(99, 230, 200, 0.09) 0%, transparent 62%),
+    radial-gradient(80% 42% at 50% 0%, rgba(255, 228, 176, 0.1) 0%, transparent 70%),
+    linear-gradient(135deg, var(--ink-700) 0%, #08202f 42%, #071d28 72%, #09262c 100%);
+  /* Тени: глубокая внешняя + тёплый золотой ореол + тонкий кант + внутренний блик и подрез снизу */
+  box-shadow:
+    var(--shadow-card),
+    0 0 120px -44px rgba(246, 197, 107, 0.32),
+    0 0 0 1px rgba(255, 231, 178, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.02),
+    inset 0 -60px 90px -60px rgba(0, 0, 0, 0.5);
+  transition: border-color 0.9s ease;
+}
+
+/* После открытия обложки кант карточки становится чуть заметнее — «карточка ожила» */
+.postcard.is-open .postcard__inner {
+  border-color: rgba(250, 218, 168, 0.44);
+}
+
+/* Внутренняя филёнка-рамка (z-index: 6): тонкая линия в 10px от края поверх обеих колонок */
+.postcard__inner::before {
+  content: "";
+  position: absolute;
+  inset: 10px;
+  z-index: 6;
+  border: 1px solid rgba(247, 210, 150, 0.16);
+  border-radius: 22px; /* на 8px меньше радиуса карточки — концентрично скруглению */
+  box-shadow: inset 0 0 30px -14px rgba(255, 214, 140, 0.22);
+  pointer-events: none;
+  transition: border-color 0.9s ease, box-shadow 0.9s ease;
+}
+
+.postcard.is-open .postcard__inner::before {
+  border-color: rgba(247, 210, 150, 0.24);
+  box-shadow: inset 0 0 36px -12px rgba(255, 214, 140, 0.3);
+}
+
+/* Зерно поверх открытки (z-index: 7): overlay на 5% связывает все слои фактурой */
+.postcard__inner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  border-radius: inherit;
+  background-image: var(--noise-img);
+  background-size: 180px 180px;
+  mix-blend-mode: overlay;
+  opacity: 0.05;
+  pointer-events: none;
+}
+
+/* ---------- Текстовая часть ---------- */
+/* Левая колонка: вертикальное центрирование поздравления; isolation держит
+   отрицательные z-index свечения и водяного знака внутри карточки */
+.greeting {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  padding: clamp(30px, 4.4vh, 52px) 18px clamp(28px, 4vh, 46px) clamp(30px, 4.6vw, 60px);
+  isolation: isolate;
+}
+
+/* Тёплое золотое свечение в левом верхнем углу текста (z-index: -2) */
+.greeting::before {
+  content: "";
+  position: absolute;
+  top: -10%;
+  left: -20%;
+  z-index: -2;
+  width: 72%;
+  height: 62%;
+  background: radial-gradient(closest-side, rgba(244, 196, 120, 0.18), transparent 72%);
+  filter: blur(10px);
+  pointer-events: none;
+}
+
+/* Холодный бирюзовый отсвет в правом нижнем углу — второй источник света */
+.greeting::after {
+  content: "";
+  position: absolute;
+  right: -12%;
+  bottom: -18%;
+  z-index: -2;
+  width: 58%;
+  height: 48%;
+  background: radial-gradient(closest-side, rgba(99, 230, 200, 0.08), transparent 72%);
+  filter: blur(12px);
+  pointer-events: none;
+}
+
+/* Крупный полупрозрачный год на фоне (z-index: -1); на мобильных скрыт в responsive.css */
+.greeting__watermark {
+  position: absolute;
+  bottom: -0.18em;
+  left: clamp(16px, 3.6vw, 44px);
+  z-index: -1;
+  color: rgba(246, 208, 147, 0.055);
+  font-family: var(--font-display);
+  font-size: clamp(9rem, 16vw, 14rem);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Надзаголовок: линия — «Новый год» — звезда — год */
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin: 0 0 clamp(14px, 2.4vh, 24px);
+  color: rgba(250, 242, 228, 0.9);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  line-height: 1.4;
+  text-shadow: 0 1px 10px rgba(2, 10, 18, 0.4);
+  text-transform: uppercase;
+}
+
+.eyebrow__line {
+  flex: none;
+  width: 34px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold-400));
+}
+
+.eyebrow__star {
+  width: 9px;
+  height: 9px;
+  color: var(--gold-400);
+  filter: drop-shadow(0 0 6px rgba(246, 206, 139, 0.55));
+  transform-origin: center;
+  animation: star-pulse 4.6s ease-in-out infinite;
+}
+
+/* Заголовок «С Новым годом!»: плотный интерлиньяж 0.84 для «сцепки» двух строк */
+.title {
+  color: var(--cream);
+  font-family: var(--font-display);
+  font-size: clamp(3.9rem, 6.4vw, 6.5rem);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 0.84;
+  text-wrap: balance;
+}
+
+.title__line {
+  display: block;
+  white-space: nowrap;
+}
+
+.title__line--top {
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.16), 0 20px 44px rgba(0, 0, 0, 0.42), 0 0 42px rgba(255, 214, 140, 0.1);
+}
+
+.title__line--accent {
+  margin-top: 0.02em;
+  padding-left: 0.12em; /* курсивному «годом!» нужно чуть больше воздуха слева */
+}
+
+/* Акцентное слово: золотой градиент бежит по буквам (shimmer), тень — через drop-shadow,
+   потому что text-shadow не виден при прозрачной заливке текста */
+.title__line--accent em {
+  display: inline-block;
+  padding-right: 0.08em;
+  padding-bottom: 0.08em;
+  color: transparent;
+  font-style: italic;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  background: var(--gold-gradient);
+  background-size: 200% 100%;
+  background-position: 0% 50%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 10px 26px rgba(226, 169, 86, 0.38));
+  animation: shimmer 6.5s linear infinite;
+}
+
+/* Фолбэк для браузеров без background-clip: text — сплошное золото вместо градиента */
+@supports not ((-webkit-background-clip: text) or (background-clip: text)) {
+  .title__line--accent em {
+    color: var(--gold-300);
+    -webkit-text-fill-color: currentColor;
+    background: none;
+  }
+}
+
+/* Вступительный текст: ширина ограничена 29.5rem для комфортной длины строки */
+.greeting__lead {
+  max-width: 29.5rem;
+  margin-top: clamp(16px, 2.6vh, 26px);
+  color: rgba(238, 244, 242, 0.9);
+  font-size: clamp(0.95rem, 1.1vw, 1.04rem);
+  font-weight: 400;
+  line-height: 1.68;
+  text-shadow: 0 1px 14px rgba(2, 10, 18, 0.45);
+  text-wrap: pretty;
+}
+
+/* ---------- Обратный отсчёт ---------- */
+.countdown-block {
+  margin-top: clamp(18px, 3vh, 28px);
+}
+
+.countdown__caption {
+  margin-bottom: 11px;
+  color: rgba(245, 204, 132, 0.96);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  line-height: 1.4;
+  text-shadow: 0 0 16px rgba(246, 197, 107, 0.22);
+  text-transform: uppercase;
+}
+
+.countdown {
+  display: flex;
+  align-items: flex-start;
+  gap: clamp(8px, 1.15vw, 16px);
+}
+
+/* Ячейка «дни / часы / минуты / секунды»: лёгкая стеклянная плитка с бликом сверху */
+.countdown__cell {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 4.1rem;
+  padding: 8px 10px 9px;
+  border: 1px solid var(--line-soft);
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.015));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 12px 26px -20px rgba(0, 0, 0, 0.85);
+}
+
+.countdown__value {
+  color: #fff7e8;
+  font-family: var(--font-display);
+  font-size: clamp(2.1rem, 2.9vw, 2.7rem);
+  font-variant-numeric: tabular-nums lining-nums; /* одинаковая ширина цифр — секунды не «прыгают» */
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  text-shadow: 0 6px 20px rgba(0, 0, 0, 0.32), 0 0 22px rgba(246, 197, 107, 0.24);
+}
+
+.countdown__label {
+  color: rgba(232, 240, 238, 0.68);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+/* Тонкий вертикальный разделитель между разрядами */
+.countdown__colon {
+  flex: none;
+  width: 1px;
+  height: 42px;
+  margin-top: 8px;
+  background: linear-gradient(to bottom, transparent, rgba(246, 208, 147, 0.52), transparent);
+}
+
+/* ---------- Кнопки и подпись ---------- */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: clamp(18px, 3vh, 28px);
+}
+
+/* Базовая пилюля-кнопка: одинаковая геометрия для основной, «призрачной» и кнопок диалога */
+.btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 50px;
+  padding: 0 24px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: var(--cream);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 0.35s var(--ease-out),
+    box-shadow 0.35s var(--ease-out),
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    color 0.3s ease;
+}
+
+.btn .icon {
+  width: 17px;
+  height: 17px;
+  transition: transform 0.35s var(--ease-out);
+}
+
+/* Основная золотая кнопка: изолированный контекст нужен, чтобы блик ::before с z-index: -1
+   лёг между фоном кнопки и её текстом */
+.btn--primary {
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--gold-gradient-btn);
+  box-shadow: var(--shadow-btn);
+  color: var(--gold-ink);
+}
+
+/* Блик-«зайчик», который проезжает по кнопке при наведении: полоса 110deg внутри */
+.btn--primary::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, 0.55) 45%, transparent 68%);
+  transform: translateX(-130%);
+  transition: transform 0.8s var(--ease-out);
+}
+
+.btn--primary:hover {
+  background: var(--gold-gradient-btn-hover);
+  box-shadow: var(--shadow-btn-hover);
+  transform: translateY(-2px);
+}
+
+.btn--primary:hover::before {
+  transform: translateX(130%);
+}
+
+.btn--primary:hover .icon {
+  transform: rotate(-10deg) scale(1.08);
+}
+
+.btn--primary:active {
+  transform: translateY(0) scale(0.985);
+}
+
+/* «Призрачная» кнопка: стеклянная с золотым кантом (используется в диалоге желаний) */
+.btn--ghost {
+  border-color: rgba(247, 214, 163, 0.28);
+  background: rgba(255, 255, 255, 0.045);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.btn--ghost .icon {
+  color: var(--gold-300);
+}
+
+.btn--ghost:hover {
+  border-color: rgba(247, 214, 163, 0.55);
+  background: rgba(246, 206, 139, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 12px 28px -18px rgba(246, 197, 107, 0.55);
+  transform: translateY(-2px);
+}
+
+.btn--ghost:hover .icon {
+  transform: scale(1.08);
+}
+
+.btn--ghost:active {
+  transform: translateY(0) scale(0.985);
+}
+
+/* Кольцо фокуса для всех кнопок: чуть плотнее общего, чтобы читалось на золоте */
+.btn:focus-visible,
+.btn--open:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+/* Вторичные кнопки на открытке («Подарок», «Поделиться») — в том же золотом
+   стиле с бликом, что и основная кнопка «Загадать желание» (требование дизайна) */
+.actions .btn--ghost {
+  isolation: isolate;
+  overflow: hidden;
+  border-color: transparent;
+  background: var(--gold-gradient-btn);
+  box-shadow: var(--shadow-btn);
+  color: var(--gold-ink);
+}
+
+.actions .btn--ghost::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, 0.55) 45%, transparent 68%);
+  transform: translateX(-130%);
+  transition: transform 0.8s var(--ease-out);
+}
+
+.actions .btn--ghost .icon {
+  color: #5a3a12; /* бронзовый оттенок иконок на золоте — мягче чистого чёрного */
+}
+
+.actions .btn--ghost:hover {
+  border-color: transparent;
+  background: var(--gold-gradient-btn-hover);
+  box-shadow: var(--shadow-btn-hover);
+  transform: translateY(-2px);
+}
+
+.actions .btn--ghost:hover::before {
+  transform: translateX(130%);
+}
+
+.actions .btn--ghost:hover .icon {
+  transform: scale(1.1);
+}
+
+.actions .btn--ghost:active {
+  transform: translateY(0) scale(0.985);
+}
+
+/* Подпись под кнопками: курсивная антиква с золотой линией слева и искрой справа */
+.signature {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: clamp(16px, 2.6vh, 24px);
+  color: rgba(247, 238, 222, 0.76);
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-style: italic;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 1.5;
+}
+
+.signature__line {
+  flex: none;
+  width: 28px;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(241, 198, 124, 0.8), transparent);
+}
+
+/* Ромб-искра в конце подписи: квадрат 6×6px, повёрнутый на 45deg, с мерцанием */
+.signature::after {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  background: linear-gradient(135deg, #fff6d8, #f6c56b);
+  box-shadow: 0 0 10px rgba(246, 197, 107, 0.55);
+  transform: rotate(45deg);
+  animation: signature-shine 3.8s ease-in-out infinite;
+}
+
+/* ---------- Иллюстрация ---------- */
+/* Правая колонка: внешний паддинг 14px по кругу, слева нулевой — стыкуется с текстом */
+.scene {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 14px 14px 14px 0;
+}
+
+/* Рамка иллюстрации: обрезает слои параллакса, держит тени и 3D-origin для появления */
+.scene__frame {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 22px;
+  background: linear-gradient(160deg, #0a2637 0%, #071c2a 55%, #051520 100%);
+  /* Тени: контактная тёмная, золотой кант 1px, мягкое золотое свечение, внутренний блик и глубина */
+  box-shadow:
+    0 28px 60px -24px rgba(0, 0, 0, 0.78),
+    0 0 0 1px rgba(246, 208, 147, 0.36),
+    0 0 54px -16px rgba(246, 197, 107, 0.36),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    inset 0 0 60px -24px rgba(2, 10, 18, 0.7);
+  isolation: isolate;
+  transform-origin: 52% 58%; /* точка роста при появлении — ближе к ёлке и снеговику, а не к геометрическому центру */
+}
+
+/* Блик по стеклу при открытии: полоса 42% ширины, наклон -14deg, проезжает слева направо */
+.scene__frame::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 3;
+  width: 42%;
+  background: linear-gradient(100deg, transparent 0%, rgba(255, 240, 212, 0.3) 50%, transparent 100%);
+  filter: blur(8px);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-140%) skewX(-14deg);
+}
+
+/* Слой параллакса: --mx/--my (от -1 до 1, пишет js) умножаются на --d (глубина в px).
+   inset: -5% даёт запас, чтобы сдвиг слоёв не открывал края рамки */
+.scene__layer {
+  position: absolute;
+  inset: -5%;
+  pointer-events: none;
+  transform: translate3d(
+    calc(var(--mx, 0) * var(--d, 8) * 1px),
+    calc(var(--my, 0) * var(--d, 8) * 1px),
+    0
+  );
+  will-change: transform;
+}
+
+.scene__layer img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 50%;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Затемнение сверху и снизу кадра (z-index: 1): верх — под читаемость бейджа, низ — под подпись */
+.scene__shade {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    to bottom,
+    rgba(3, 14, 23, 0.34) 0%,
+    transparent 19%,
+    transparent 74%,
+    rgba(3, 12, 20, 0.52) 100%
+  );
+  pointer-events: none;
+}
+
+/* Бейдж «Полярная сказка»: тёмное стекло с blur, золотой кант и мягкий ореол */
+.scene__badge {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px 7px 10px;
+  border: 1px solid rgba(255, 235, 198, 0.3);
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(10, 34, 46, 0.62), rgba(4, 20, 29, 0.52));
+  box-shadow:
+    0 8px 22px -12px rgba(0, 0, 0, 0.6),
+    0 0 18px -6px rgba(246, 197, 107, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  color: rgba(253, 245, 231, 0.96);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.17em;
+  line-height: 1.4;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+  text-transform: uppercase;
+  white-space: nowrap;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+/* Бирюзовая точка «онлайн»: пульсирует ореолом (см. pulse-dot) */
+.scene__badge-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--mint);
+  animation: pulse-dot 3.2s ease-in-out infinite;
+}
+
+/* Вертикальная подпись справа: writing-mode vertical-rl + поворот на 180deg,
+   чтобы текст читался снизу вверх; translateY(-50%) центрирует по высоте */
+.scene__side-note {
+  position: absolute;
+  top: 50%;
+  right: 13px;
+  z-index: 2;
+  color: rgba(248, 240, 226, 0.78);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  line-height: 1;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.55);
+  text-transform: uppercase;
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+  transform: translateY(-50%) rotate(180deg);
+}
+
+/* Золотая ниточка под вертикальной подписью */
+.scene__side-note::after {
+  content: "";
+  display: block;
+  width: 1px;
+  height: 26px;
+  margin: 10px auto 0;
+  background: linear-gradient(to bottom, rgba(246, 208, 147, 0.65), transparent);
+}
+
+/* Внутренний бордюр иллюстрации (inset: 10px): тонкая рамка + тень глубины и золотой отсвет */
+.scene__border {
+  position: absolute;
+  inset: 10px;
+  z-index: 2;
+  border: 1px solid rgba(255, 235, 198, 0.26);
+  border-radius: 15px;
+  box-shadow:
+    inset 0 0 26px -12px rgba(0, 0, 0, 0.55),
+    inset 0 0 0 1px rgba(255, 235, 198, 0.05),
+    0 0 18px -8px rgba(246, 197, 107, 0.25);
+  pointer-events: none;
+}
+
+/* Уголки-скобки внутри бордюра: две маленькие Г-образные насечки в золоте */
+.scene__border::before,
+.scene__border::after {
+  content: "";
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border: 1px solid rgba(255, 226, 164, 0.5);
+  pointer-events: none;
+}
+
+.scene__border::before {
+  top: 7px;
+  left: 7px;
+  border-right: 0;
+  border-bottom: 0;
+  border-top-left-radius: 5px;
+}
+
+.scene__border::after {
+  right: 7px;
+  bottom: 7px;
+  border-top: 0;
+  border-left: 0;
+  border-bottom-right-radius: 5px;
+}
+
+/* ---------- Появление содержимого после открытия ---------- */
+/* До открытия (только при работающем JS) текст скрыт и слегка опущен — чтобы не мигал до старта анимации */
+.js .postcard:not(.is-open) .greeting > :not(.greeting__watermark) {
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+/* После открытия каждый блок поднимается снизу вверх (rise-in, 0.9s, ease-out) */
+.postcard.is-open .greeting > :not(.greeting__watermark) {
+  animation: rise-in 0.9s var(--ease-out) both;
+}
+
+/* Каскад задержек: сцена появляется на 0.32s, обложка уходит к ~1s,
+   а текст догоняет её с шагом ~0.1s, чтобы глаз успевал за композицией */
+.postcard.is-open .eyebrow { animation-delay: 0.46s; }
+.postcard.is-open .title { animation-delay: 0.54s; }
+.postcard.is-open .greeting__lead { animation-delay: 0.68s; }
+.postcard.is-open .countdown-block { animation-delay: 0.78s; }
+.postcard.is-open .actions { animation-delay: 0.9s; }
+.postcard.is-open .signature { animation-delay: 1.02s; }
+
+/* Водяной знак года проявляется медленнее остальных (1.6s) и с задержкой 0.9s */
+.js .postcard:not(.is-open) .greeting__watermark {
+  opacity: 0;
+}
+
+.postcard.is-open .greeting__watermark {
+  animation: fade-in 1.6s ease 0.9s both;
+}
+
+/* Иллюстрация до открытия скрыта и чуть уменьшена; после — всплывает за 1.35s с задержкой 0.32s */
+.js .postcard:not(.is-open) .scene__frame {
+  opacity: 0;
+  transform: scale(0.97) translateY(10px);
+}
+
+.postcard.is-open .scene__frame {
+  animation: scene-in 1.35s var(--ease-out) 0.32s both;
+}
+
+/* Блик по стеклу запускается на 0.85s — в момент, когда обложка уже отходит */
+.postcard.is-open .scene__frame::before {
+  animation: scene-sheen 2.3s var(--ease-out) 0.85s both;
+}
+
+/* ---------- Тост ---------- */
+/* Всплывающее уведомление (копирование ссылки и т.п.): плашка-пилюля с золотой точкой */
+.toast {
+  position: fixed;
+  bottom: max(26px, env(safe-area-inset-bottom)); /* на iPhone приподнят над «шторкой» жестов */
+  left: 50%;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100vw - 32px);
+  padding: 12px 18px;
+  border: 1px solid rgba(246, 206, 139, 0.42);
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(12, 36, 50, 0.96), rgba(6, 23, 33, 0.94));
+  box-shadow:
+    0 20px 50px -16px rgba(0, 0, 0, 0.8),
+    0 0 34px -14px rgba(255, 206, 120, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  color: var(--cream);
+  font-size: 0.83rem;
+  font-weight: 500;
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 14px) scale(0.96); /* спрятан чуть ниже и меньше — всплывает при показе */
+  transition: opacity 0.35s ease, transform 0.45s var(--ease-out);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.toast::before {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #fff3cf, #f1c67c);
+  box-shadow: 0 0 10px rgba(246, 197, 107, 0.8);
+}
+
+.toast.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
+}
+
+/* ---------- Без JS ---------- */
+/* Без скриптов прячем обложку-конверт, кнопку закрытия, переключатель снега
+   и подсказку — открытка сразу видна целиком */
+html.no-js .cover,
+html.no-js .card-close,
+html.no-js .snow-toggle,
+html.no-js .stage__hint {
+  display: none;
+}
+
+.noscript-note {
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  z-index: 100;
+  margin: 0;
+  padding: 10px 18px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(6, 23, 33, 0.92);
+  box-shadow: 0 16px 40px -18px rgba(0, 0, 0, 0.8);
+  color: var(--cream);
+  font-size: 0.8rem;
+  text-align: center;
+  transform: translateX(-50%);
+}
+
+/* ---------- Ключевые кадры ---------- */
+
+/* Перелив золотого градиента по слову «годом!»: сдвиг фоновой позиции на 200% */
+@keyframes shimmer {
+  from { background-position: 0% 50%; }
+  to { background-position: 200% 50%; }
+}
+
+/* Подъём блоков текста при открытии: снизу на 22px с растворением */
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(22px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Простое проявление прозрачности (водяной знак года) */
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Появление рамки иллюстрации: из лёгкого размытия и масштаба 0.97 к чёткости.
+   filter снимается к финалу, чтобы не тормозил параллакс */
+@keyframes scene-in {
+  from { opacity: 0; filter: blur(5px); transform: scale(0.97) translateY(10px); }
+  to { opacity: 1; filter: blur(0); transform: scale(1) translateY(0); }
+}
+
+/* Блик по стеклу: проход полосы слева направо (от -140% до 340%), гаснет к концу */
+@keyframes scene-sheen {
+  0% { opacity: 0; transform: translateX(-140%) skewX(-14deg); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: translateX(340%) skewX(-14deg); }
+}
+
+/* Пульсация бирюзовой точки бейджа: кольцо расширяется с 3px до 5px, ореол ярчеет */
+@keyframes pulse-dot {
+  0%, 100% { box-shadow: 0 0 0 3px rgba(99, 230, 200, 0.16), 0 0 10px rgba(99, 230, 200, 0.65); }
+  50% { box-shadow: 0 0 0 5px rgba(99, 230, 200, 0.07), 0 0 16px rgba(99, 230, 200, 0.9); }
+}
+
+/* Мерцание звёздочки в надзаголовке: лёгкий поворот и смена яркости тени */
+@keyframes star-pulse {
+  0%, 100% { opacity: 0.85; transform: scale(0.94) rotate(0deg); filter: drop-shadow(0 0 5px rgba(246, 206, 139, 0.45)); }
+  50% { opacity: 1; transform: scale(1.08) rotate(18deg); filter: drop-shadow(0 0 9px rgba(246, 206, 139, 0.8)); }
+}
+
+/* Искра в конце подписи: ромб «дышит» масштабом 0.92–1.06 и яркостью свечения */
+@keyframes signature-shine {
+  0%, 100% { opacity: 0.75; box-shadow: 0 0 8px rgba(246, 197, 107, 0.45); transform: rotate(45deg) scale(0.92); }
+  50% { opacity: 1; box-shadow: 0 0 14px rgba(246, 197, 107, 0.85); transform: rotate(45deg) scale(1.06); }
+}
+
+/* Дрейф бирюзовой авроры: вправо-вниз на 8vw/5vh с ростом на 12% */
+@keyframes aurora-a {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(8vw, 5vh, 0) scale(1.12); }
+}
+
+/* Дрейф сиреневой авроры: влево-вниз на 7vw/6vh с лёгким сжатием */
+@keyframes aurora-b {
+  from { transform: translate3d(0, 0, 0) scale(1.05); }
+  to { transform: translate3d(-7vw, 6vh, 0) scale(0.95); }
+}
+
+/* Дрейф золотой авроры: влево-вверх на 6vw/4vh, рост до 1.15 и разгорание до opacity 1 */
+@keyframes aurora-c {
+  from { transform: translate3d(0, 0, 0) scale(1); opacity: 0.85; }
+  to { transform: translate3d(-6vw, -4vh, 0) scale(1.15); opacity: 1; }
+}
+
+/* Лента сияния: покачивается на 3° и растягивается по вертикали (0.9 -> 1.1) */
+@keyframes ribbon {
+  from { opacity: 0.7; transform: rotate(-9deg) translateX(-3%) scaleY(0.9); }
+  to { opacity: 1; transform: rotate(-6deg) translateX(3%) scaleY(1.1); }
+}
+
+/* Мерцание звёздного поля: плавная смена прозрачности 0.55–0.95 */
+@keyframes stars-twinkle {
+  from { opacity: 0.55; }
+  to { opacity: 0.95; }
+}
