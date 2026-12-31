@@ -22,8 +22,8 @@
 
   // Значения по умолчанию (можно переопределить в init(canvas, options)).
   var DEFAULTS = {
-    density: 0.78,                              // относительная плотность снега
-    maxFlakes: null,                            // потолок частиц (null => авто: 80 desktop / 42 mobile)
+    density: 0.62,                              // относительная плотность снега (облегчено для слабых ПК)
+    maxFlakes: null,                            // потолок частиц (null => авто: 56 desktop / 30 mobile)
     colors: ['#ffffff', '#edf8ff', '#fff3d6'],  // белые / голубоватые / тёплые
     respectReducedMotion: false                  // уважать prefers-reduced-motion
   };
@@ -39,18 +39,18 @@
       type: 'soft', halo: 1.4, spriteSize: 48, blur: 0
     },
     {
-      // Средний план: небольшие звёздчатые снежинки с лёгким размытием.
+      // Средний план: небольшие звёздчатые снежинки (без размытия — легче рендер).
       share: 0.34, rMin: 2.1, rMax: 3.3, speedMin: 32, speedMax: 52,
       alphaMin: 0.62, alphaMax: 0.84, swayMin: 9, swayMax: 22,
       freqMin: 0.32, freqMax: 0.75, rotSpeed: 0.55, wind: 0.65,
-      type: 'star', halo: 1.6, spriteSize: 72, blur: 0.4
+      type: 'star', halo: 1.6, spriteSize: 64, blur: 0
     },
     {
-      // Ближний план: крупные яркие снежинки, полный ветер и размытие.
+      // Ближний план: крупные яркие снежинки, полный ветер (без размытия).
       share: 0.22, rMin: 3.4, rMax: 5.6, speedMin: 58, speedMax: 90,
       alphaMin: 0.82, alphaMax: 0.98, swayMin: 14, swayMax: 30,
       freqMin: 0.4, freqMax: 0.9, rotSpeed: 0.75, wind: 1,
-      type: 'star', halo: 1.85, spriteSize: 112, blur: 1.1
+      type: 'star', halo: 1.85, spriteSize: 96, blur: 0
     }
   ];
 
@@ -143,9 +143,6 @@
     g.arc(cx, cx, size / 2, 0, TAU);
     g.fill();
 
-    // Лёгкое размытие для ближних слоёв — только при сборке спрайта.
-    if (layer.blur && 'filter' in g) g.filter = 'blur(' + layer.blur + 'px)';
-
     // Центральное ядро снежинки.
     g.fillStyle = 'rgba(' + rgbStr + ',0.92)';
     g.beginPath();
@@ -176,8 +173,6 @@
         g.stroke();
       }
     }
-    // Сбрасываем фильтр, чтобы он не влиял на следующие операции.
-    if (g.filter && g.filter !== 'none') g.filter = 'none';
     return sp;
   }
 
@@ -231,9 +226,9 @@
     var mobile = st.W < 768;
     var max = st.opts.maxFlakes != null
       ? clamp(st.opts.maxFlakes, 1, 400)
-      : (mobile ? 42 : 80);
-    // Базовое количество при density по умолчанию (0.78): 36 (mobile) / 72 (desktop).
-    var base = mobile ? 36 : 72;
+      : (mobile ? 30 : 56);
+    // Базовое количество при density по умолчанию (0.62): 26 (mobile) / 50 (desktop).
+    var base = mobile ? 26 : 50;
     var n = Math.round(base * st.opts.density / DEFAULTS.density);
     return clamp(n, 1, max);
   }
@@ -248,15 +243,15 @@
 
   /* ---------- Размеры и DPR ---------- */
 
-  // Измеряет canvas, выставляет буфер с учётом DPR (не выше 2 — экономия
-  // производительности), переносит снежинки при изменении размера и
-  // синхронизирует их количество.
+  // Измеряет canvas, выставляет буфер с учётом DPR (не выше 1.25 — экономия
+  // производительности на слабом рендере), переносит снежинки при изменении
+  // размера и синхронизирует их количество.
   function measure(st) {
     var canvas = st.canvas;
     var W = canvas.clientWidth || window.innerWidth || 1;
     var H = canvas.clientHeight || window.innerHeight || 1;
-    // Ограничение DPR двойкой: на 3x-экранах полный буфер слишком тяжёлый.
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    // Ограничение DPR: буфер меньше в разы, снег всё равно мягкий и лёгкий.
+    var dpr = Math.min(window.devicePixelRatio || 1, 1.25);
     if (!(dpr > 0)) dpr = 1;
 
     var bw = Math.max(1, Math.round(W * dpr));
@@ -291,7 +286,7 @@
       if (S !== st) return; // состояние уже переинициализировано/уничтожено
       var W = st.canvas.clientWidth || window.innerWidth || 1;
       var H = st.canvas.clientHeight || window.innerHeight || 1;
-      var dpr = Math.min(window.devicePixelRatio || 1, 2) || 1;
+      var dpr = Math.min(window.devicePixelRatio || 1, 1.25) || 1;
       if (W === st.W && H === st.H && dpr === st.dpr) return; // размер не изменился — не трогаем canvas
       measure(st);
     }, 120);
@@ -433,8 +428,17 @@
     if (!shouldRun(st)) {
       st.running = false;
       st.lastTime = null;
+      st.lastPaint = 0;
       return;
     }
+    // Ограничение ~30 кадрами в секунду: на слабом рендере снег остаётся
+    // плавным, но не отнимает каждый кадр у остальной страницы.
+    if (st.lastPaint && now - st.lastPaint < 30) {
+      st.raf = requestAnimationFrame(tick);
+      return;
+    }
+    st.lastPaint = now;
+
     var dt = st.lastTime == null ? 0 : (now - st.lastTime) / 1000;
     st.lastTime = now;
     if (!(dt > 0)) dt = 0;
@@ -447,6 +451,7 @@
       // Последний burst погас, а основной снег выключен — очищаем и встаём.
       st.running = false;
       st.lastTime = null;
+      st.lastPaint = 0;
       if (!st.enabled) clearAll(st);
       return;
     }
@@ -458,6 +463,7 @@
     if (!st || st.running || !shouldRun(st)) return;
     st.running = true;
     st.lastTime = null;
+    st.lastPaint = 0;
     st.raf = requestAnimationFrame(tick);
   }
 

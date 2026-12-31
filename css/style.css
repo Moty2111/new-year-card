@@ -238,18 +238,15 @@ canvas {
   left: -12%;
   height: 44%;
   background: radial-gradient(60% 100% at 50% 100%, rgba(206, 240, 255, 0.16), transparent 70%);
-  filter: blur(18px);
   pointer-events: none;
 }
 
-/* Общее пятно авроры: размытый круг, складывается с фоном в режиме screen */
+/* Общее пятно авроры: статичный круг с радиальным градиентом, без размытия и blend-режима */
 .bg__aurora {
   position: absolute;
   border-radius: 50%;
-  filter: blur(72px);
-  mix-blend-mode: screen;
   pointer-events: none;
-  will-change: transform;
+  opacity: 0.85;
 }
 
 /* Бирюзовая аврора — верхний левый угол */
@@ -261,7 +258,6 @@ canvas {
   min-width: 520px;
   min-height: 440px;
   background: radial-gradient(closest-side, rgba(112, 252, 224, 0.92), rgba(70, 232, 204, 0) 72%);
-  animation: aurora-a 24s ease-in-out infinite alternate;
 }
 
 /* Сиреневая аврора — верхний правый угол */
@@ -273,7 +269,6 @@ canvas {
   min-width: 480px;
   min-height: 420px;
   background: radial-gradient(closest-side, rgba(180, 162, 255, 0.86), rgba(140, 120, 252, 0) 72%);
-  animation: aurora-b 30s ease-in-out infinite alternate;
 }
 
 /* Золотая аврора — тёплый отсвет снизу, балансирует холодные тона */
@@ -285,11 +280,9 @@ canvas {
   min-width: 420px;
   min-height: 340px;
   background: radial-gradient(closest-side, rgba(255, 216, 140, 0.78), rgba(248, 190, 100, 0.2) 48%, rgba(243, 184, 92, 0) 74%);
-  animation: aurora-c 26s ease-in-out infinite alternate;
-  will-change: transform, opacity; /* анимация меняет и положение, и прозрачность */
 }
 
-/* Лента полярного сияния: вытянутый размытый градиент с наклоном -9deg */
+/* Лента полярного сияния: вытянутый градиент с наклоном -9deg и маской по краям */
 .bg__ribbon {
   position: absolute;
   top: 3vh;
@@ -304,14 +297,13 @@ canvas {
     rgba(255, 222, 162, 0.16) 66%,
     transparent 88%
   );
-  filter: blur(46px);
-  mix-blend-mode: screen;
+  opacity: 0.8;
   transform: rotate(-9deg);
-  animation: ribbon 18s ease-in-out infinite alternate;
-  will-change: transform;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 30%, #000 62%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 30%, #000 62%, transparent 100%);
 }
 
-/* Звёзды: 12 радиальных точек, замощённых плиткой 620×560px; мерцают лёгкой пульсацией */
+/* Звёзды: 12 радиальных точек, замощённых плиткой 620×560px; статичный фон без мерцания */
 .bg__stars {
   position: absolute;
   inset: 0;
@@ -331,7 +323,6 @@ canvas {
   background-repeat: repeat;
   background-size: 620px 560px;
   opacity: 0.85;
-  animation: stars-twinkle 7s ease-in-out infinite alternate;
   /* Маска растворяет звёзды к нижней трети, чтобы не спорили с карточкой */
   -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.95), rgba(0, 0, 0, 0.32) 62%, transparent 92%);
   mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.95), rgba(0, 0, 0, 0.32) 62%, transparent 92%);
@@ -343,8 +334,7 @@ canvas {
   inset: 0;
   background-image: var(--noise-img);
   background-size: 180px 180px;
-  mix-blend-mode: overlay;
-  opacity: 0.06;
+  opacity: 0.045;
 }
 
 /* Виньетка: затемняет углы и прижимает взгляд к центру композиции */
@@ -445,7 +435,7 @@ canvas {
   padding: 0 12px 0 13px;
   border: 1px solid var(--line);
   border-radius: 999px;
-  background: rgba(6, 23, 34, 0.5);
+  background: rgba(6, 23, 34, 0.72);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 8px 22px -14px rgba(0, 0, 0, 0.6);
   color: var(--cream-soft);
   font-size: 11.5px;
@@ -453,8 +443,6 @@ canvas {
   letter-spacing: 0.16em;
   text-transform: uppercase;
   cursor: pointer;
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
   transition: border-color 0.25s ease, background-color 0.25s ease, color 0.25s ease, transform 0.25s var(--ease-out);
 }
 
@@ -623,8 +611,7 @@ canvas {
   border-radius: inherit;
   background-image: var(--noise-img);
   background-size: 180px 180px;
-  mix-blend-mode: overlay;
-  opacity: 0.05;
+  opacity: 0.035;
   pointer-events: none;
 }
 
@@ -652,7 +639,6 @@ canvas {
   width: 72%;
   height: 62%;
   background: radial-gradient(closest-side, rgba(244, 196, 120, 0.18), transparent 72%);
-  filter: blur(10px);
   pointer-events: none;
 }
 
@@ -666,7 +652,6 @@ canvas {
   width: 58%;
   height: 48%;
   background: radial-gradient(closest-side, rgba(99, 230, 200, 0.08), transparent 72%);
-  filter: blur(12px);
   pointer-events: none;
 }
 
@@ -714,7 +699,6 @@ canvas {
   color: var(--gold-400);
   filter: drop-shadow(0 0 6px rgba(246, 206, 139, 0.55));
   transform-origin: center;
-  animation: star-pulse 4.6s ease-in-out infinite;
 }
 
 /* Заголовок «С Новым годом!»: плотный интерлиньяж 0.84 для «сцепки» двух строк */
@@ -742,7 +726,7 @@ canvas {
   padding-left: 0.12em; /* курсивному «годом!» нужно чуть больше воздуха слева */
 }
 
-/* Акцентное слово: золотой градиент бежит по буквам (shimmer), тень — через drop-shadow,
+/* Акцентное слово: статичный золотой градиент по буквам, тень — через drop-shadow,
    потому что text-shadow не виден при прозрачной заливке текста */
 .title__line--accent em {
   display: inline-block;
@@ -753,13 +737,11 @@ canvas {
   font-weight: 500;
   letter-spacing: -0.03em;
   background: var(--gold-gradient);
-  background-size: 200% 100%;
-  background-position: 0% 50%;
+  background-size: 100% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
   filter: drop-shadow(0 10px 26px rgba(226, 169, 86, 0.38));
-  animation: shimmer 6.5s linear infinite;
 }
 
 /* Фолбэк для браузеров без background-clip: text — сплошное золото вместо градиента */
@@ -1032,7 +1014,7 @@ canvas {
   background: linear-gradient(90deg, rgba(241, 198, 124, 0.8), transparent);
 }
 
-/* Ромб-искра в конце подписи: квадрат 6×6px, повёрнутый на 45deg, с мерцанием */
+/* Ромб-искра в конце подписи: квадрат 6×6px, повёрнутый на 45deg */
 .signature::after {
   content: "";
   flex: none;
@@ -1041,7 +1023,6 @@ canvas {
   background: linear-gradient(135deg, #fff6d8, #f6c56b);
   box-shadow: 0 0 10px rgba(246, 197, 107, 0.55);
   transform: rotate(45deg);
-  animation: signature-shine 3.8s ease-in-out infinite;
 }
 
 /* ---------- Иллюстрация ---------- */
@@ -1081,8 +1062,7 @@ canvas {
   left: 0;
   z-index: 3;
   width: 42%;
-  background: linear-gradient(100deg, transparent 0%, rgba(255, 240, 212, 0.3) 50%, transparent 100%);
-  filter: blur(8px);
+  background: linear-gradient(100deg, transparent 0%, rgba(255, 240, 212, 0.22) 50%, transparent 100%);
   opacity: 0;
   pointer-events: none;
   transform: translateX(-140%) skewX(-14deg);
@@ -1127,7 +1107,7 @@ canvas {
   pointer-events: none;
 }
 
-/* Бейдж «Полярная сказка»: тёмное стекло с blur, золотой кант и мягкий ореол */
+/* Бейдж «Полярная сказка»: тёмная полупрозрачная плашка, золотой кант и мягкий ореол */
 .scene__badge {
   position: absolute;
   top: 16px;
@@ -1139,7 +1119,7 @@ canvas {
   padding: 7px 12px 7px 10px;
   border: 1px solid rgba(255, 235, 198, 0.3);
   border-radius: 999px;
-  background: linear-gradient(180deg, rgba(10, 34, 46, 0.62), rgba(4, 20, 29, 0.52));
+  background: linear-gradient(180deg, rgba(10, 34, 46, 0.8), rgba(4, 20, 29, 0.74));
   box-shadow:
     0 8px 22px -12px rgba(0, 0, 0, 0.6),
     0 0 18px -6px rgba(246, 197, 107, 0.35),
@@ -1152,18 +1132,16 @@ canvas {
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
   text-transform: uppercase;
   white-space: nowrap;
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
 }
 
-/* Бирюзовая точка «онлайн»: пульсирует ореолом (см. pulse-dot) */
+/* Бирюзовая точка «онлайн»: статичный мягкий ореол */
 .scene__badge-dot {
   flex: none;
   width: 6px;
   height: 6px;
   border-radius: 50%;
   background: var(--mint);
-  animation: pulse-dot 3.2s ease-in-out infinite;
+  box-shadow: 0 0 10px rgba(99, 230, 200, 0.65);
 }
 
 /* Вертикальная подпись справа: writing-mode vertical-rl + поворот на 180deg,
@@ -1310,8 +1288,6 @@ canvas {
   pointer-events: none;
   transform: translate(-50%, 14px) scale(0.96); /* спрятан чуть ниже и меньше — всплывает при показе */
   transition: opacity 0.35s ease, transform 0.45s var(--ease-out);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
 }
 
 .toast::before {
@@ -1358,12 +1334,6 @@ html.no-js .stage__hint {
 
 /* ---------- Ключевые кадры ---------- */
 
-/* Перелив золотого градиента по слову «годом!»: сдвиг фоновой позиции на 200% */
-@keyframes shimmer {
-  from { background-position: 0% 50%; }
-  to { background-position: 200% 50%; }
-}
-
 /* Подъём блоков текста при открытии: снизу на 22px с растворением */
 @keyframes rise-in {
   from { opacity: 0; transform: translateY(22px); }
@@ -1376,11 +1346,11 @@ html.no-js .stage__hint {
   to { opacity: 1; }
 }
 
-/* Появление рамки иллюстрации: из лёгкого размытия и масштаба 0.97 к чёткости.
-   filter снимается к финалу, чтобы не тормозил параллакс */
+/* Появление рамки иллюстрации: из масштаба 0.97 с подъёмом на 10px к чёткости.
+   Без filter: blur — так появление не грузит софтверный рендер */
 @keyframes scene-in {
-  from { opacity: 0; filter: blur(5px); transform: scale(0.97) translateY(10px); }
-  to { opacity: 1; filter: blur(0); transform: scale(1) translateY(0); }
+  from { opacity: 0; transform: scale(0.97) translateY(10px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
 }
 
 /* Блик по стеклу: проход полосы слева направо (от -140% до 340%), гаснет к концу */
@@ -1388,52 +1358,4 @@ html.no-js .stage__hint {
   0% { opacity: 0; transform: translateX(-140%) skewX(-14deg); }
   25% { opacity: 1; }
   100% { opacity: 0; transform: translateX(340%) skewX(-14deg); }
-}
-
-/* Пульсация бирюзовой точки бейджа: кольцо расширяется с 3px до 5px, ореол ярчеет */
-@keyframes pulse-dot {
-  0%, 100% { box-shadow: 0 0 0 3px rgba(99, 230, 200, 0.16), 0 0 10px rgba(99, 230, 200, 0.65); }
-  50% { box-shadow: 0 0 0 5px rgba(99, 230, 200, 0.07), 0 0 16px rgba(99, 230, 200, 0.9); }
-}
-
-/* Мерцание звёздочки в надзаголовке: лёгкий поворот и смена яркости тени */
-@keyframes star-pulse {
-  0%, 100% { opacity: 0.85; transform: scale(0.94) rotate(0deg); filter: drop-shadow(0 0 5px rgba(246, 206, 139, 0.45)); }
-  50% { opacity: 1; transform: scale(1.08) rotate(18deg); filter: drop-shadow(0 0 9px rgba(246, 206, 139, 0.8)); }
-}
-
-/* Искра в конце подписи: ромб «дышит» масштабом 0.92–1.06 и яркостью свечения */
-@keyframes signature-shine {
-  0%, 100% { opacity: 0.75; box-shadow: 0 0 8px rgba(246, 197, 107, 0.45); transform: rotate(45deg) scale(0.92); }
-  50% { opacity: 1; box-shadow: 0 0 14px rgba(246, 197, 107, 0.85); transform: rotate(45deg) scale(1.06); }
-}
-
-/* Дрейф бирюзовой авроры: вправо-вниз на 8vw/5vh с ростом на 12% */
-@keyframes aurora-a {
-  from { transform: translate3d(0, 0, 0) scale(1); }
-  to { transform: translate3d(8vw, 5vh, 0) scale(1.12); }
-}
-
-/* Дрейф сиреневой авроры: влево-вниз на 7vw/6vh с лёгким сжатием */
-@keyframes aurora-b {
-  from { transform: translate3d(0, 0, 0) scale(1.05); }
-  to { transform: translate3d(-7vw, 6vh, 0) scale(0.95); }
-}
-
-/* Дрейф золотой авроры: влево-вверх на 6vw/4vh, рост до 1.15 и разгорание до opacity 1 */
-@keyframes aurora-c {
-  from { transform: translate3d(0, 0, 0) scale(1); opacity: 0.85; }
-  to { transform: translate3d(-6vw, -4vh, 0) scale(1.15); opacity: 1; }
-}
-
-/* Лента сияния: покачивается на 3° и растягивается по вертикали (0.9 -> 1.1) */
-@keyframes ribbon {
-  from { opacity: 0.7; transform: rotate(-9deg) translateX(-3%) scaleY(0.9); }
-  to { opacity: 1; transform: rotate(-6deg) translateX(3%) scaleY(1.1); }
-}
-
-/* Мерцание звёздного поля: плавная смена прозрачности 0.55–0.95 */
-@keyframes stars-twinkle {
-  from { opacity: 0.55; }
-  to { opacity: 0.95; }
 }

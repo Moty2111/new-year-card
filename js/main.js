@@ -448,8 +448,8 @@
       if (isReduced() || typeof quote.animate !== 'function') return;
       quote.animate(
         [
-          { opacity: 0, transform: 'translateY(14px) scale(.985)', filter: 'blur(3px)' },
-          { opacity: 1, transform: 'translateY(0) scale(1)', filter: 'blur(0)' }
+          { opacity: 0, transform: 'translateY(14px) scale(.985)' },
+          { opacity: 1, transform: 'translateY(0) scale(1)' }
         ],
         { duration: 600, delay, easing: EASE_OUT, fill: 'backwards' }
       );
